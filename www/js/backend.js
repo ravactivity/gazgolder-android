@@ -1,7 +1,7 @@
 "use strict";
 (function (root) {
-  const HEADER = ["дата", "время", "фото", "уровень_%", "примечание"];
-  const REFUELS_HEADER = ["id", "дата", "литры", "цена_за_литр", "сумма", "примечание"];
+  const HEADER = ["\u0434\u0430\u0442\u0430", "\u0432\u0440\u0435\u043c\u044f", "\u0444\u043e\u0442\u043e", "\u0443\u0440\u043e\u0432\u0435\u043d\u044c_%", "\u043f\u0440\u0438\u043c\u0435\u0447\u0430\u043d\u0438\u0435"];
+  const REFUELS_HEADER = ["id", "\u0434\u0430\u0442\u0430", "\u043b\u0438\u0442\u0440\u044b", "\u0446\u0435\u043d\u0430_\u0437\u0430_\u043b\u0438\u0442\u0440", "\u0441\u0443\u043c\u043c\u0430", "\u043f\u0440\u0438\u043c\u0435\u0447\u0430\u043d\u0438\u0435"];
   const SUPPLIERS_PATH = "data/suppliers.json";
   const SUPPLIER_FIELDS = { short: 40, full: 200, phone: 100, email: 100, telegram: 100, whatsapp: 100, messenger: 100, address: 200, minOrder: 6, deliveryDays: 7, note: 300, logo: 120000 };
   const phoneOk = (v) => /^\+?[0-9 ().-]+$/.test(v) && v.replace(/[^0-9]/g, "").length >= 5 && v.replace(/[^0-9]/g, "").length <= 15;
@@ -12,7 +12,7 @@
   const NON_NUMERIC = ["modes", "monthThr", "servicePeriod"];
   const MODES = ["both", "dhw", "heat", "off"];
   const MAX_UPLOAD = 40 * 1024 * 1024;
-  const DEFAULT_PROFILE = { id: "default", name: "Основной" };
+  const DEFAULT_PROFILE = { id: "default", name: "Main" };
   const DATA_FILES = ["gas_levels.csv", "refuels.csv", "settings.json", "passport.json", "services.json"];
 
   class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
@@ -46,16 +46,16 @@
   const lt = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   const cmpBy = (...keys) => (x, y) => { for (const k of keys) { const c = lt(x[k] ?? "", y[k] ?? ""); if (c) return c; } return 0; };
 
-  function toFloat(v, what = "значение") {
+  function toFloat(v, what = "value") {
     const n = typeof v === "number" ? v : typeof v === "boolean" ? +v : typeof v === "string" && v.trim() !== "" ? Number(v.trim()) : NaN;
-    if (!Number.isFinite(n)) throw bad(`Неверное число: ${what}`);
+    if (!Number.isFinite(n)) throw bad(`Invalid number: ${what}`);
     return n;
   }
   function numIn(s) {
     s = String(s ?? "").trim().replace(/[\s  ]/g, "").replace(",", ".");
     if (!s) return null;
     const n = Number(s);
-    if (!Number.isFinite(n)) throw bad(`Неверное число: «${s}»`);
+    if (!Number.isFinite(n)) throw bad(`Invalid number: «${s}»`);
     return n;
   }
   function numOut(v) {
@@ -76,15 +76,15 @@
   const stem = (n) => n.replace(/\.[^.]*$/, "");
   const ext = (n) => (/\.[^.]*$/.exec(n)?.[0] || "").toLowerCase();
 
-  function parseDate(s, what = "дата") {
+  function parseDate(s, what = "date") {
     const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s ?? "").trim());
     const d = m && new Date(+m[1], +m[2] - 1, +m[3]);
-    if (!m || d.getFullYear() !== +m[1] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) throw bad(`Неверная ${what}: «${s ?? ""}»`);
+    if (!m || d.getFullYear() !== +m[1] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) throw bad(`Invalid ${what}: «${s ?? ""}»`);
     return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
   }
   function parseTime(t) {
     const m = /^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?$/.exec(t);
-    if (!m || +m[1] > 23 || +m[2] > 59 || +(m[3] || 0) > 59) throw bad(`Неверное время: «${t}»`);
+    if (!m || +m[1] > 23 || +m[2] > 59 || +(m[3] || 0) > 59) throw bad(`Invalid time: «${t}»`);
     return `${pad(+m[1])}:${pad(+m[2])}:${pad(+(m[3] || 0))}`;
   }
   function nameDateTime(name) {
@@ -142,20 +142,20 @@
       const out = {};
       for (const [k, n] of Object.entries(SUPPLIER_FIELDS)) {
         const v = b[k] ?? "";
-        if (typeof v !== "string") throw bad(`Неверное поле поставщика: ${k}`);
+        if (typeof v !== "string") throw bad(`Invalid supplier field: ${k}`);
         const s = v.replace(/\n/g, " ").trim();
-        if (k === "logo" && s.length > n) throw bad("Логотип слишком большой");
+        if (k === "logo" && s.length > n) throw bad("The logo is too large");
         out[k] = s.slice(0, n);
       }
-      if (!out.short) throw bad("Укажите краткое название поставщика");
-      if (out.phone && !phoneOk(out.phone)) throw bad("Неверный формат телефона");
-      if (out.email && !/^[^ @]+@[^ @]+\.[^ @]+$/.test(out.email)) throw bad("Неверный формат e-mail");
+      if (!out.short) throw bad("Enter the supplier's short name");
+      if (out.phone && !phoneOk(out.phone)) throw bad("Invalid phone number format");
+      if (out.email && !/^[^ @]+@[^ @]+\.[^ @]+$/.test(out.email)) throw bad("Invalid e-mail format");
       const tg = out.telegram;
-      if (tg && !(/^@?[A-Za-z0-9_]{4,32}$/.test(tg) || /^(https?:\/\/)?t\.me\/[A-Za-z0-9_+]{4,64}$/.test(tg) || phoneOk(tg))) throw bad("Telegram: укажите @имя, ссылку t.me/… или номер телефона");
-      if (out.whatsapp && !phoneOk(out.whatsapp)) throw bad("WhatsApp: укажите номер телефона");
-      if (out.minOrder && !/^[0-9]{1,6}$/.test(out.minOrder)) throw bad("Мин. заказ — целое число литров");
-      if (out.deliveryDays && !/^[0-9]{1,3}(-[0-9]{1,3})?$/.test(out.deliveryDays)) throw bad("Срок доставки — число дней, например 2 или 1-3");
-      if (out.logo && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(out.logo)) throw bad("Неверный логотип");
+      if (tg && !(/^@?[A-Za-z0-9_]{4,32}$/.test(tg) || /^(https?:\/\/)?t\.me\/[A-Za-z0-9_+]{4,64}$/.test(tg) || phoneOk(tg))) throw bad("Telegram: enter @name, a t.me/… link or a phone number");
+      if (out.whatsapp && !phoneOk(out.whatsapp)) throw bad("WhatsApp: enter a phone number");
+      if (out.minOrder && !/^[0-9]{1,6}$/.test(out.minOrder)) throw bad("Min. order: a whole number of liters");
+      if (out.deliveryDays && !/^[0-9]{1,3}(-[0-9]{1,3})?$/.test(out.deliveryDays)) throw bad("Delivery time: days, e.g. 2 or 1-3");
+      if (out.logo && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(out.logo)) throw bad("Invalid logo");
       return out;
     }
     const usedBy = async (P) => new Set([...(await loadRefuels(P)).map((r) => r.supplier), ...(await loadServices(P)).map((x) => x.supplier)].filter(Boolean));
@@ -175,29 +175,29 @@
 
     async function profilePaths(pid) {
       pid = pid || "default";
-      if (pid !== "default" && (!/^[a-z0-9_-]{1,40}$/.test(pid) || !(await fs.isDir("data/" + pid)))) throw notFound("Нет такого профиля");
+      if (pid !== "default" && (!/^[a-z0-9_-]{1,40}$/.test(pid) || !(await fs.isDir("data/" + pid)))) throw notFound("No such tank");
       const d = "data/" + pid, m = "media/" + pid;
       return { id: pid, dir: d, media: m, csv: d + "/gas_levels.csv", refuels: d + "/refuels.csv", settings: d + "/settings.json",
         passport: d + "/passport.json", services: d + "/services.json", img: m + "/img", pimg: m + "/passport", thumbs: m + "/.thumbs", pthumbs: m + "/.thumbs/passport" };
     }
     function cleanName(name) {
       name = String(name ?? "").replace(/\n/g, " ").trim().slice(0, 60);
-      if (!name) throw bad("Укажите название ёмкости");
+      if (!name) throw bad("Enter the tank name");
       return name;
     }
 
     function cleanModes(items) {
-      if (!Array.isArray(items)) throw bad("Неверный журнал режимов");
+      if (!Array.isArray(items)) throw bad("Invalid mode log");
       const out = {};
       for (const it of items) {
         let d;
-        try { d = parseDate(it?.date); } catch { throw bad("Неверная дата в журнале режимов"); }
-        if (!MODES.includes(it.mode)) throw bad("Неизвестный режим котла");
+        try { d = parseDate(it?.date); } catch { throw bad("Invalid date in the mode log"); }
+        if (!MODES.includes(it.mode)) throw bad("Unknown boiler mode");
         const rec = { date: d, mode: it.mode };
         for (const k of ["tDhw", "tHeat"]) {
           if (it[k] != null && it[k] !== "") {
-            rec[k] = toFloat(it[k], "температура");
-            if (!(rec[k] >= 20 && rec[k] <= 95)) throw bad("Температура должна быть от 20 до 95 °C");
+            rec[k] = toFloat(it[k], "temperature");
+            if (!(rec[k] >= 20 && rec[k] <= 95)) throw bad("The temperature must be between 20 and 95 °C");
           }
         }
         out[d] = rec;
@@ -206,9 +206,9 @@
     }
     function cleanThr(t) {
       if (t == null || t === "") return null;
-      const v = toFloat(t.v, "порог");
-      if (!(v > 0)) throw bad("Порог должен быть больше нуля");
-      if (!["l", "pct"].includes(t.unit) || !["day", "week", "month"].includes(t.per)) throw bad("Неверные единицы порога");
+      const v = toFloat(t.v, "threshold");
+      if (!(v > 0)) throw bad("The threshold must be greater than zero");
+      if (!["l", "pct"].includes(t.unit) || !["day", "week", "month"].includes(t.per)) throw bad("Invalid threshold units");
       return { v, unit: t.unit, per: t.per };
     }
     const loadSettings = async (P) => settingsFrom(await readJSON(P.settings));
@@ -219,21 +219,21 @@
     }
     function cleanPeriod(t) {
       if (t == null || t === "" || (typeof t === "object" && !Array.isArray(t) && (t.n == null || t.n === ""))) return null;
-      if (typeof t !== "object" || Array.isArray(t)) throw bad("Неверный период ТО");
+      if (typeof t !== "object" || Array.isArray(t)) throw bad("Invalid service interval");
       const v = typeof t.n === "number" ? t.n : typeof t.n === "string" && t.n.trim() !== "" ? Number(t.n.trim().replace(",", ".")) : NaN;
-      if (!(Number.isInteger(v) && v >= 1 && v <= 999)) throw bad("Период ТО — целое число от 1 до 999");
-      if (!["day", "month", "year"].includes(t.unit)) throw bad("Неверная единица периода ТО");
+      if (!(Number.isInteger(v) && v >= 1 && v <= 999)) throw bad("Service interval: a whole number from 1 to 999");
+      if (!["day", "month", "year"].includes(t.unit)) throw bad("Invalid service interval unit");
       return { n: v, unit: t.unit };
     }
     function validateSettings(n) {
       for (const k of ["heatOffFrom", "heatOffTo"]) {
         n[k] = Math.trunc(n[k]);
-        if (!(n[k] >= 1 && n[k] <= 12)) throw bad("Месяц должен быть от 1 до 12");
+        if (!(n[k] >= 1 && n[k] <= 12)) throw bad("The month must be between 1 and 12");
       }
-      if (!(n.tDhw >= 20 && n.tDhw <= 95 && n.tHeat >= 20 && n.tHeat <= 95)) throw bad("Температуры ГВС и подачи — от 20 до 95 °C");
-      if (!(n.volume > 0 && n.minPct >= 0 && n.minPct < n.maxPct && n.maxPct <= 100)) throw bad("Проверьте значения: объём > 0, 0 ≤ мин < макс ≤ 100");
-      if (!(n.minDelivery >= 0 && n.minDelivery <= n.volume)) throw bad("Мин. доставка должна быть от 0 до объёма ёмкости");
-      if (!(n.leadDays >= 0 && n.leadDays <= 180)) throw bad("Запас на заправку — от 0 до 180 дней");
+      if (!(n.tDhw >= 20 && n.tDhw <= 95 && n.tHeat >= 20 && n.tHeat <= 95)) throw bad("Hot water and supply temperatures must be 20–95 °C");
+      if (!(n.volume > 0 && n.minPct >= 0 && n.minPct < n.maxPct && n.maxPct <= 100)) throw bad("Check the values: volume > 0, 0 ≤ min < max ≤ 100");
+      if (!(n.minDelivery >= 0 && n.minDelivery <= n.volume)) throw bad("The min. delivery must be between 0 and the tank volume");
+      if (!(n.leadDays >= 0 && n.leadDays <= 180)) throw bad("The refill lead time must be 0–180 days");
       n.servicePeriod = cleanPeriod(n.servicePeriod);
       return n;
     }
@@ -306,7 +306,7 @@
     function refuelsText(items) {
       items.sort(cmpBy("date", "id"));
       const sup = items.some((r) => r.supplier);
-      return csvText([sup ? [...REFUELS_HEADER, "поставщик"] : REFUELS_HEADER,
+      return csvText([sup ? [...REFUELS_HEADER, "\u043f\u043e\u0441\u0442\u0430\u0432\u0449\u0438\u043a"] : REFUELS_HEADER,
         ...items.map((r) => [r.id, r.date, numOut(r.liters), numOut(r.price), numOut(r.total), r.note || "", ...(sup ? [r.supplier || ""] : [])])]);
     }
     const loadRefuels = async (P) => parseRefuels(await readTextSafe(P.refuels));
@@ -333,23 +333,23 @@
     }
     async function readImageBody(q, body) {
       const name = safeName(q.get("name"));
-      if (!name || ![".jpg", ".jpeg", ".png"].includes(ext(name))) throw bad("Нужен файл .jpg или .png");
+      if (!name || ![".jpg", ".jpeg", ".png"].includes(ext(name))) throw bad("A .jpg or .png file is required");
       const data = await toBytes(body);
-      if (data.length > MAX_UPLOAD) throw bad("Файл больше 40 МБ");
-      if (!isImage(data)) throw bad("Не удалось прочитать изображение: это не JPEG и не PNG");
-      try { await verifyImage(data); } catch (e) { throw bad("Не удалось прочитать изображение: " + (e.message || e)); }
+      if (data.length > MAX_UPLOAD) throw bad("The file is larger than 40 MB");
+      if (!isImage(data)) throw bad("Could not read the image: it is neither JPEG nor PNG");
+      try { await verifyImage(data); } catch (e) { throw bad("Could not read the image: " + (e.message || e)); }
       return { name, data };
     }
 
     async function route(method, url, body) {
       const q = url.searchParams, path = url.pathname;
-      const json = () => { try { return JSON.parse(typeof body === "string" ? body || "{}" : "{}"); } catch { throw bad("Неверный JSON"); } };
+      const json = () => { try { return JSON.parse(typeof body === "string" ? body || "{}" : "{}"); } catch { throw bad("Invalid JSON"); } };
       const P = () => profilePaths(q.get("p") || "");
 
       if (path === "/api/profiles/main" && method === "POST") {
         const pid = String(json().id ?? "");
-        if (!pid) throw notFound("Нет такого профиля");
-        if (pid === "default") throw bad("Эта ёмкость уже основная");
+        if (!pid) throw notFound("No such tank");
+        if (pid === "default") throw bad("This tank is already the main one");
         const a = await profilePaths("default"), b = await profilePaths(pid), tmp = "swap-" + stamp();
         const swap = async (x, y) => {
           const hx = await fs.exists(x), hy = await fs.exists(y);
@@ -380,22 +380,22 @@
         if (method === "GET") return { profiles: await loadProfiles() };
         if (method === "POST") {
           const b = json(), name = cleanName(b.name);
-          const volume = b.volume ? toFloat(b.volume, "объём") : DEFAULT_SETTINGS.volume;
-          if (!(volume > 0)) throw bad("Объём должен быть больше нуля");
+          const volume = b.volume ? toFloat(b.volume, "volume") : DEFAULT_SETTINGS.volume;
+          if (!(volume > 0)) throw bad("The volume must be greater than zero");
           const { id } = await createProfile(name, { volume, minDelivery: Math.min(DEFAULT_SETTINGS.minDelivery, volume) });
           return { id, name };
         }
         if (method === "PUT") {
           const b = json(), pid = String(b.id ?? ""), name = cleanName(b.name);
           const items = await loadProfiles(), it = items.find((p) => p.id === pid);
-          if (!it) throw notFound("Нет такого профиля");
+          if (!it) throw notFound("No such tank");
           it.name = name; await saveProfiles(items);
           return it;
         }
         if (method === "DELETE") {
           const pid = q.get("id") || "";
-          if (!pid) throw notFound("Нет такого профиля");
-          if (pid === "default") throw bad("Основную ёмкость удалить нельзя");
+          if (!pid) throw notFound("No such tank");
+          if (pid === "default") throw bad("The main tank cannot be deleted");
           const p = await profilePaths(pid);
           const ts = stamp();
           await fs.rmrf(p.thumbs);
@@ -413,7 +413,7 @@
 
       if (path === "/api/suppliers" && method === "POST") {
         const b = json();
-        if (!b || typeof b !== "object" || Array.isArray(b)) throw bad("Неверные данные поставщика");
+        if (!b || typeof b !== "object" || Array.isArray(b)) throw bad("Invalid supplier data");
         const row = { id: String(b.id || "").replace(/[^\p{L}\p{N}_\-]/gu, "") || `s${stamp()}${pad(new Date().getMilliseconds(), 3)}${pad(idSeq++ % 1000, 3)}`, ...cleanSupplier(b) };
         const items = (await loadSuppliers()).filter((x) => x.id !== row.id);
         items.push(row); await saveSuppliers(items);
@@ -421,8 +421,8 @@
       }
       if (path === "/api/suppliers" && method === "DELETE") {
         const sid = q.get("id") || "", items = await loadSuppliers(), left = items.filter((x) => x.id !== sid);
-        if (left.length === items.length) throw notFound("Нет такого поставщика");
-        if (await supplierInUse(sid)) throw new HttpError(409, "Поставщик указан в заправках или ТО — сначала выберите в них другого");
+        if (left.length === items.length) throw notFound("No such supplier");
+        if (await supplierInUse(sid)) throw new HttpError(409, "The supplier is used in refuels or service records: pick another one there first");
         await saveSuppliers(left);
         return { ok: true };
       }
@@ -440,18 +440,18 @@
 
       if (path === "/api/passport" && method === "PUT") {
         const p = await P(), b = json();
-        if (!b || typeof b !== "object") throw bad("Неверные данные паспорта");
+        if (!b || typeof b !== "object") throw bad("Invalid passport data");
         const n = cleanPassport(b, await loadPassport(p));
         await writeJSON(p.passport, n);
         return n;
       }
       if (path === "/api/services" && method === "POST") {
         const p = await P(), b = json();
-        if (!b || typeof b !== "object" || Array.isArray(b)) throw bad("Неверные данные ТО");
+        if (!b || typeof b !== "object" || Array.isArray(b)) throw bad("Invalid service record");
         const date = parseDate(b.date), cost = numIn(b.cost);
-        if (cost != null && cost < 0) throw bad("Стоимость не может быть отрицательной");
+        if (cost != null && cost < 0) throw bad("The cost cannot be negative");
         const sup = String(b.supplier || "").trim();
-        if (sup && !(await loadSuppliers()).some((x) => x.id === sup)) throw bad("Нет такого поставщика");
+        if (sup && !(await loadSuppliers()).some((x) => x.id === sup)) throw bad("No such supplier");
         const sid = String(b.id || "").replace(/[^\p{L}\p{N}_\-]/gu, "").slice(0, 60) || `t${stamp()}${pad(new Date().getMilliseconds(), 3)}${pad(idSeq++ % 1000, 3)}`;
         const list = [...(await loadServices(p)).filter((x) => x.id !== sid), serviceRow({ id: sid, date, supplier: sup, cost, works: b.works, note: b.note })];
         await saveServices(p, list);
@@ -460,7 +460,7 @@
       if (path === "/api/services" && method === "DELETE") {
         const p = await P(), sid = q.get("id") || "";
         const services = await loadServices(p), left = services.filter((x) => x.id !== sid);
-        if (left.length === services.length) throw notFound("Нет такой записи о ТО");
+        if (left.length === services.length) throw notFound("No such service record");
         await saveServices(p, left);
         return { services: left };
       }
@@ -475,7 +475,7 @@
       if (path === "/api/passport/photo" && method === "DELETE") {
         const p = await P(), name = safeName(q.get("file"));
         const d = await loadPassport(p), left = d.photos.filter((x) => x.file !== name);
-        if (!name || left.length === d.photos.length) throw notFound("Нет такого фото");
+        if (!name || left.length === d.photos.length) throw notFound("No such photo");
         d.photos = left; await writeJSON(p.passport, d);
         if (await fs.exists(`${p.pimg}/${name}`)) await fs.rename(`${p.pimg}/${name}`, `${p.pimg}/.deleted/${stamp()}-${name}`);
         await fs.remove(`${p.pthumbs}/${stem(name)}.jpg`);
@@ -494,18 +494,18 @@
       if (path === "/api/readings" && method === "POST") {
         const p = await P(), b = json();
         const name = b.file ? safeName(b.file) : "";
-        if (b.file && (!name || !(await fs.exists(`${p.img}/${name}`)))) throw bad("Фото не найдено на устройстве");
+        if (b.file && (!name || !(await fs.exists(`${p.img}/${name}`)))) throw bad("Photo not found on the device");
         const date = parseDate(b.date);
         const time = parseTime(String(b.time || "00:00").trim());
-        let lvl = b.level == null || b.level === "" ? null : toFloat(b.level, "уровень");
-        if (lvl != null && !(lvl >= 0 && lvl <= 100)) throw bad("Уровень должен быть от 0 до 100%");
+        let lvl = b.level == null || b.level === "" ? null : toFloat(b.level, "level");
+        if (lvl != null && !(lvl >= 0 && lvl <= 100)) throw bad("The level must be between 0 and 100%");
         const note = String(b.note ?? "").replace(/\n/g, " ").trim();
-        if (!name && lvl == null) throw bad("Для показания без фото укажите уровень");
+        if (!name && lvl == null) throw bad("Enter the level for a reading without a photo");
         const row = readingRow(date, time, name, lvl, note);
         const old = String(b.old || (name ? row.id : ""));
         let rows = await loadReadings(p);
         if (old !== row.id && rows.some((r) => r.id === row.id))
-          throw new HttpError(409, name ? "Это фото уже привязано к другому показанию" : "На эти дату и время уже есть показание без фото");
+          throw new HttpError(409, name ? "This photo is already linked to another reading" : "There is already a reading without a photo at this date and time");
         rows = rows.filter((r) => r.id !== old && r.id !== row.id);
         rows.push(row); await saveReadings(p, rows);
         return row;
@@ -513,7 +513,7 @@
       if (path === "/api/readings" && method === "DELETE") {
         const p = await P(), rid = q.get("id") ?? q.get("file") ?? "";
         const rows = await loadReadings(p), left = rows.filter((r) => r.id !== rid);
-        if (left.length === rows.length) throw notFound("Нет такой записи");
+        if (left.length === rows.length) throw notFound("No such record");
         await saveReadings(p, left);
         return { ok: true };
       }
@@ -525,12 +525,12 @@
         if (liters == null && price && total != null) liters = total / price;
         if (price == null && liters && total != null) price = total / liters;
         if (total == null && liters != null && price != null) total = liters * price;
-        if (!liters || liters <= 0) throw bad("Укажите количество литров (или сумму и цену за литр)");
-        if ([price, total].some((v) => v != null && v < 0)) throw bad("Цена и сумма не могут быть отрицательными");
+        if (!liters || liters <= 0) throw bad("Enter the liters (or the total and the price per liter)");
+        if ([price, total].some((v) => v != null && v < 0)) throw bad("Price and total cannot be negative");
         const note = String(b.note ?? "").replace(/\n/g, " ").trim();
         const rid = String(b.id || "").replace(/[^\p{L}\p{N}_\-]/gu, "") || `r${stamp()}${pad(new Date().getMilliseconds(), 3)}${pad(idSeq++ % 1000, 3)}`;
         const sup = String(b.supplier || "").trim();
-        if (sup && !(await loadSuppliers()).some((x) => x.id === sup)) throw bad("Нет такого поставщика");
+        if (sup && !(await loadSuppliers()).some((x) => x.id === sup)) throw bad("No such supplier");
         const row = { id: rid, date, liters: round2(liters), note, supplier: sup, price: price == null ? null : round2(price), total: total == null ? null : round2(total) };
         const items = (await loadRefuels(p)).filter((r) => r.id !== rid);
         items.push(row); await saveRefuels(p, items);
@@ -539,11 +539,11 @@
       if (path === "/api/refuels" && method === "DELETE") {
         const p = await P(), rid = q.get("id") || "";
         const items = await loadRefuels(p), left = items.filter((r) => r.id !== rid);
-        if (left.length === items.length) throw notFound("Нет такой заправки");
+        if (left.length === items.length) throw notFound("No such refuel");
         await saveRefuels(p, left);
         return { ok: true };
       }
-      throw notFound("Нет такого адреса: " + path);
+      throw notFound("No such address: " + path);
     }
 
     async function createProfile(name, settings = {}) {
@@ -601,7 +601,7 @@
       const p = await profilePaths(pid);
       const prof = (await loadProfiles()).find((x) => x.id === p.id);
       const sups = data ? await loadSuppliers() : [];
-      const meta = { format: "gazgolder", version: 1, name: prof?.name || "Ёмкость", exported: new Date().toISOString(), photos, main: p.id === "default" };
+      const meta = { format: "gazgolder", version: 1, name: prof?.name || "Tank", exported: new Date().toISOString(), photos, main: p.id === "default" };
       if (supplier && sups.some((x) => x.id === supplier)) meta.currentSupplier = supplier;
       await onFile("gazgolder.json", async () => new TextEncoder().encode(JSON.stringify(meta, null, 2)));
       for (const f of data ? DATA_FILES : []) {
@@ -616,7 +616,7 @@
     }
 
     async function importBegin(fallbackName) {
-      const { id } = await locked(() => createProfile(cleanName(fallbackName || "Импорт")));
+      const { id } = await locked(() => createProfile(cleanName(fallbackName || "Import")));
       const p = await profilePaths(id);
       let meta = null, n = 0, sups = null;
       return {
@@ -701,7 +701,7 @@
       apply: (pid, merged, expect) => locked(async () => {
         const P = await profilePaths(pid);
         const cur = await readSnap(P), curTexts = textsOf(cur);
-        if (expect && SYNC_FILES.some((f) => curTexts[f] !== expect[f])) throw new HttpError(409, "Данные изменились во время синхронизации");
+        if (expect && SYNC_FILES.some((f) => curTexts[f] !== expect[f])) throw new HttpError(409, "The data changed during sync");
         const snap = snapOf(merged.texts);
         try { validateSettings(structuredClone(snap.settings)); } catch { snap.settings = cur.settings; }
         const texts = textsOf(snap), files = { "gas_levels.csv": P.csv, "refuels.csv": P.refuels, "settings.json": P.settings, "passport.json": P.passport, "services.json": P.services };
@@ -755,7 +755,7 @@
     if (body instanceof ArrayBuffer) return new Uint8Array(body);
     if (typeof body === "string") return new TextEncoder().encode(body);
     if (typeof body.arrayBuffer === "function") return new Uint8Array(await body.arrayBuffer());
-    throw bad("Неподдерживаемое тело запроса");
+    throw bad("Unsupported request body");
   }
 
   root.gasBackend = { createBackend, DEFAULT_SETTINGS };

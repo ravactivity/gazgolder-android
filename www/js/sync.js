@@ -57,9 +57,9 @@
 
   function parseRemote(bytes) {
     let d;
-    try { d = JSON.parse(new TextDecoder().decode(bytes).replace(/^﻿/, "")); } catch { throw new Error("Файл синхронизации повреждён"); }
-    if (!d || d.format !== FORMAT || typeof d.tables !== "object" || !d.tables) throw new Error("Это не файл синхронизации «Газгольдера»");
-    if (+d.version > VERSION) throw new Error("Файл записан более новой версией приложения — обновите приложение");
+    try { d = JSON.parse(new TextDecoder().decode(bytes).replace(/^﻿/, "")); } catch { throw new Error("The sync file is damaged"); }
+    if (!d || d.format !== FORMAT || typeof d.tables !== "object" || !d.tables) throw new Error("This is not a Gazgolder sync file");
+    if (+d.version > VERSION) throw new Error("The file was written by a newer version of the app: please update the app");
     const tables = {};
     for (const f of TABLES) if (typeof d.tables[f] === "string") tables[f] = d.tables[f];
     const photos = {};
@@ -77,12 +77,12 @@
       const t = await token(false);
       let res;
       try { res = await doFetch(url, { method, body, headers: { Authorization: "Bearer " + t, ...headers } }); }
-      catch (e) { throw new DriveError(0, "Нет связи с Google Диском"); }
+      catch (e) { throw new DriveError(0, "No connection to Google Drive"); }
       if (res.status === 401 && retry) { await token(true); return req(method, url, { body, headers, raw }, false); }
       if (!res.ok) {
         let msg = "";
         try { const j = await res.json(); msg = (j.error && j.error.message) || ""; } catch {}
-        throw new DriveError(res.status, msg || "Google Диск: ошибка " + res.status);
+        throw new DriveError(res.status, msg || "Google Drive: error " + res.status);
       }
       if (raw) return new Uint8Array(await res.arrayBuffer());
       if (res.status === 204) return null;
@@ -264,7 +264,7 @@
       let version = meta.version;
       if (needUpload) {
         const m2 = await drive.get(st.fileId);
-        if (m2.version !== meta.version) { const e = new Error("Файл на Диске изменился во время синхронизации"); e.retry = true; throw e; }
+        if (m2.version !== meta.version) { const e = new Error("The file on Drive changed during sync"); e.retry = true; throw e; }
         const up = await drive.update(st.fileId, { name: fileName(name) },
           body({ name, owner: st.owner || "", members, updated: new Date(now()).toISOString(), tables: texts, photos: manifest }), DATA_MIME);
         version = up.version;
@@ -368,12 +368,12 @@
 
     async function share(pid, email, { message } = {}) {
       email = String(email || "").trim().toLowerCase();
-      if (!EMAIL.test(email)) throw new Error("Неверный адрес почты");
+      if (!EMAIL.test(email)) throw new Error("Invalid e-mail address");
       const st = await loadState(pid);
-      if (!st || st.gone) throw new Error("Эта ёмкость не синхронизируется с Google Диском");
+      if (!st || st.gone) throw new Error("This tank is not synced with Google Drive");
       const cfg = await loadConfig();
-      if (email === low(cfg.account)) throw new Error("Это ваш собственный адрес");
-      if (email === low(st.owner) || (st.members || []).includes(email)) throw new Error("У этого человека уже есть доступ");
+      if (email === low(cfg.account)) throw new Error("This is your own address");
+      if (email === low(st.owner) || (st.members || []).includes(email)) throw new Error("This person already has access");
       let folder = null;
       if (st.folderId) { try { folder = await drive.get(st.folderId); } catch {} }
       const msg = message != null ? message : shareMessage(st);
@@ -392,7 +392,7 @@
       email = low(email);
       const st = await loadState(pid);
       if (!st) return [];
-      if (!isOwner(await loadConfig(), st)) throw new Error("Закрывать доступ может только владелец ёмкости");
+      if (!isOwner(await loadConfig(), st)) throw new Error("Only the tank's owner can stop sharing");
       await revoke(st.folderId, [email]);
       await revoke(st.fileId, [email]);
       st.members = (st.members || []).filter((x) => x !== email);

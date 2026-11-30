@@ -426,3 +426,32 @@ html.m-app :is(#range, #month-range, #stats-col) { display: flex; width: 100%; b
 html.m-app :is(#range, #month-range, #stats-col) button { flex: 1 1 auto; min-width: 0; padding: 0 6px; white-space: nowrap; }
 html.m-app .panel-head > div { min-width: 0; max-width: 100%; }
 html.m-app .panel-head #method { flex: 1; min-width: 0; }
+html:not(.m-app):not(.is-web) body { visibility: hidden; animation: m-boot 0s 4s forwards; }
+html.m-wait #m-main { visibility: hidden; animation: m-boot 0s 4s forwards; }
+@keyframes m-boot { to { visibility: visible; } }
+html.m-app body { overflow-x: hidden; overflow-x: clip; }
+html.m-app .m-days { flex-wrap: wrap; white-space: normal; row-gap: 0; }
+html.m-app .m-days > span { white-space: nowrap; }
+html.m-app .m-rate { white-space: normal; }
+html.m-app #m-log-chips { position: sticky; z-index: 20; top: calc(64px + var(--m-top)); margin: 0 -16px; padding: 4px 16px 8px; background: var(--bg); }
+.m-lvl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+.editor form .m-lvl-row > label { display: contents; }
+.m-lvl-row > label > .label { grid-column: 1 / -1; }
+.m-lvl-row input#ed-level { grid-area: 2 / 1; width: 100%; min-width: 0; }
+.m-lvl-row .m-recog { grid-area: 2 / 2; display: flex; align-items: stretch; }
+.m-lvl-row #m-recog { height: auto; white-space: nowrap; }
+.m-recog-st:empty { display: none; }
+html.m-app #editor #ed-skip { display: none; }
+html.m-app :is(#rd-bulk, #rf-bulk) { display: none; }
+html.m-app #md-table, html.m-app #md-table tbody { display: block; }
+html.m-app #md-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+html.m-app #md-table td { display: block; padding: 0; border: 0; white-space: normal; }
+html.m-app #md-table td:empty { display: none; }
+html.m-app #md-table td:last-child:has(button) { margin-left: auto; }
+html.m-app #editor .editor { max-width: 720px; margin: 0 auto; }
+@media (min-width: 960px) {
+  html.m-app .wrap { max-width: 1200px; }
+  html.m-app .m-tab:not(#m-tab-home):not(#m-tab-stats), html.m-app .m-screen { width: 100%; max-width: 720px; margin-inline: auto; }
+  html.m-app :is(#m-tab-home, #m-tab-stats):not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  html.m-app :is(#m-tab-home, #m-tab-stats) > .m-arr-hint { grid-column: 1 / -1; }
+}

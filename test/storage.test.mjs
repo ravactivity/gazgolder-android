@@ -62,8 +62,8 @@ test("base64 helpers round-trip large binary data", () => {
 test("device storage: read/write text and bytes, append, list, rename, delete", async () => {
   const F = fakeFilesystem(), fs = await capFS(F, Capacitor, "DATA");
   assert.equal(fs.kind, "device");
-  await fs.write("data/default/a.csv", "привет");
-  assert.equal(await fs.readText("data/default/a.csv"), "привет");
+  await fs.write("data/default/a.csv", "\u043f\u0440\u0438\u0432\u0435\u0442");
+  assert.equal(await fs.readText("data/default/a.csv"), "\u043f\u0440\u0438\u0432\u0435\u0442");
   await fs.write("media/x/img/p.jpg", new Uint8Array([1, 2, 3]));
   assert.deepEqual(await fs.read("media/x/img/p.jpg"), new Uint8Array([1, 2, 3]));
   await fs.write("media/x/img/q.blob", new Uint8Array([9]));
@@ -86,7 +86,7 @@ test("device storage: read/write text and bytes, append, list, rename, delete", 
   assert.deepEqual(await fs.list("missing"), []);
   await fs.write("data/default/b.csv", "old");
   await fs.rename("data/default/a.csv", "data/default/b.csv");
-  assert.equal(await fs.readText("data/default/b.csv"), "привет");
+  assert.equal(await fs.readText("data/default/b.csv"), "\u043f\u0440\u0438\u0432\u0435\u0442");
   await fs.rename("data/p1", "data/.deleted/p1-x");
   assert.equal(await fs.isDir("data/.deleted/p1-x"), true);
   await fs.remove("data/default/b.csv");
@@ -96,7 +96,7 @@ test("device storage: read/write text and bytes, append, list, rename, delete", 
   await fs.rmrf("log.bin");
   await fs.rmrf("never-existed");
   assert.equal(await fs.exists("log.bin"), false);
-  assert.equal(fs.url("media/x/img/фото 1.jpg"), "https://localhost/_capacitor_file_/data/data/media/x/img/%D1%84%D0%BE%D1%82%D0%BE%201.jpg");
+  assert.equal(fs.url("media/x/img/\u0444\u043e\u0442\u043e 1.jpg"), "https://localhost/_capacitor_file_/data/data/media/x/img/%D1%84%D0%BE%D1%82%D0%BE%201.jpg");
   assert.equal(await fs.nativeUri("media/x/img/p.jpg"), "file:///data/data/media/x/img/p.jpg");
 });
 

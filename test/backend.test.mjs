@@ -107,25 +107,25 @@ test("settings: partial update and validation", async () => {
   assert.equal((await call("PUT", "/api/settings", { minPct: 21 })).body.servicePeriod.n, 6);
   assert.equal((await call("PUT", "/api/settings", { servicePeriod: { n: "", unit: "year" } })).body.servicePeriod, null);
   assert.equal((await call("PUT", "/api/settings", { servicePeriod: { n: 0, unit: "year" } })).status, 400);
-  assert.equal((await call("PUT", "/api/settings", { servicePeriod: "раз в год" })).status, 400);
+  assert.equal((await call("PUT", "/api/settings", { servicePeriod: "\u0440\u0430\u0437 \u0432 \u0433\u043e\u0434" })).status, 400);
 });
 
 test("profiles and passport", async () => {
   const { call, fs } = await make();
-  const p = (await call("POST", "/api/profiles", { name: "Дача", volume: 2700 })).body;
+  const p = (await call("POST", "/api/profiles", { name: "Cottage", volume: 2700 })).body;
   assert.match(p.id, /^p\d{14}$/);
   const d = (await call("GET", "/api/data?p=" + p.id)).body;
   assert.equal(d.settings.volume, 2700);
   assert.equal(d.settings.minDelivery, 2000);
   assert.equal((await call("GET", "/api/data?p=../x")).status, 404);
-  const pp = await call("PUT", "/api/passport?p=" + p.id, { params: [{ k: "Производитель", v: "X" }, { k: "", v: "y" }], text: "a\r\nb" });
-  assert.deepEqual(pp.body, { params: [{ k: "Производитель", v: "X" }], text: "a\nb", photos: [] });
+  const pp = await call("PUT", "/api/passport?p=" + p.id, { params: [{ k: "\u041f\u0440\u043e\u0438\u0437\u0432\u043e\u0434\u0438\u0442\u0435\u043b\u044c", v: "X" }, { k: "", v: "y" }], text: "a\r\nb" });
+  assert.deepEqual(pp.body, { params: [{ k: "\u041f\u0440\u043e\u0438\u0437\u0432\u043e\u0434\u0438\u0442\u0435\u043b\u044c", v: "X" }], text: "a\nb", photos: [] });
   const ph = await call("POST", `/api/passport/photo?p=${p.id}&name=plate.jpg`, jpegWithExif(), false);
   assert.equal(ph.body.photos[0].file, "plate.jpg");
   const del = await call("DELETE", `/api/passport/photo?p=${p.id}&file=plate.jpg`);
   assert.equal(del.body.photos.length, 0);
   assert.ok((await fs.list(`media/${p.id}/passport/.deleted`)).length === 1);
-  assert.equal((await call("PUT", "/api/profiles", { id: p.id, name: "Дача 2" })).body.name, "Дача 2");
+  assert.equal((await call("PUT", "/api/profiles", { id: p.id, name: "Cottage 2" })).body.name, "Cottage 2");
   assert.equal((await call("DELETE", "/api/profiles?id=default")).status, 400);
   assert.equal((await call("DELETE", "/api/profiles?id=" + p.id)).status, 200);
   assert.deepEqual((await call("GET", "/api/profiles")).body.profiles.map((x) => x.id), ["default"]);
@@ -140,12 +140,12 @@ test("export → import keeps the data", async () => {
   const files = {};
   await be.exportFiles("default", async (path, get) => { files[path] = await get(); });
   assert.deepEqual(Object.keys(files).sort(), ["gas_levels.csv", "gazgolder.json", "img/a.jpg", "refuels.csv", "settings.json"]);
-  const imp = await be.importBegin("Импорт");
-  for (const [k, v] of Object.entries(files)) await imp.add("Основной/" + k, v);
+  const imp = await be.importBegin("Import");
+  for (const [k, v] of Object.entries(files)) await imp.add("Main/" + k, v);
   await imp.add("../../evil.csv", new Uint8Array([1]));
   await imp.add("img/../x.jpg", jpegWithExif());
   const res = await imp.finish();
-  assert.equal(res.name, "Основной");
+  assert.equal(res.name, "Main");
   const d = (await call("GET", "/api/data?p=" + res.id)).body;
   assert.equal(d.readings[0].level, 50);
   assert.equal(d.refuels[0].total, 59000);

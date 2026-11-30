@@ -98,7 +98,7 @@
     return out;
   }
 
-  const SERVICE = "Обслуживание, контакты", MOUNT = "Монтажная организация", NEXT = "Следующее ТО / освидетельствование", LAST = "Последнее ТО / освидетельствование";
+  const SERVICE = "\u041e\u0431\u0441\u043b\u0443\u0436\u0438\u0432\u0430\u043d\u0438\u0435, \u043a\u043e\u043d\u0442\u0430\u043a\u0442\u044b", MOUNT = "\u041c\u043e\u043d\u0442\u0430\u0436\u043d\u0430\u044f \u043e\u0440\u0433\u0430\u043d\u0438\u0437\u0430\u0446\u0438\u044f", NEXT = "\u0421\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0435 \u0422\u041e / \u043e\u0441\u0432\u0438\u0434\u0435\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u043e\u0432\u0430\u043d\u0438\u0435", LAST = "\u041f\u043e\u0441\u043b\u0435\u0434\u043d\u0435\u0435 \u0422\u041e / \u043e\u0441\u0432\u0438\u0434\u0435\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u043e\u0432\u0430\u043d\u0438\u0435";
   function parseDay(v) {
     const s = String(v || "").trim();
     let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
@@ -171,6 +171,8 @@
     return (ls && list.find((x) => x.id === ls.supplier)) || list[0] || null;
   }
 
+  const MAIN_NAMES = ["Main", "\u041e\u0441\u043d\u043e\u0432\u043d\u043e\u0439"];
+  const isMainName = (p) => !!p && p.id === "default" && MAIN_NAMES.includes(p.name);
   const ORDER = ["hero", "level", "order", "to"];
   const STATS = ["plan", "level", "stats", "months"];
   function homeOrder(saved, keys = ORDER) {
@@ -178,5 +180,5 @@
     return out.concat(keys.filter((k) => !out.includes(k)));
   }
 
-  root.gasHome = { PERIODS, plural, status, summary, journal, supplierStats, lastSupplied, currentSupplier, initials, contacts, orgIs, servedTanks, parseDay, dueState, addPeriod, lastService, serviceInfo, serviceDue, homeOrder, ORDER, STATS };
+  root.gasHome = { PERIODS, plural, status, summary, journal, supplierStats, lastSupplied, currentSupplier, initials, contacts, orgIs, servedTanks, parseDay, dueState, addPeriod, lastService, serviceInfo, serviceDue, homeOrder, isMainName, ORDER, STATS };
 })(typeof window !== "undefined" ? window : globalThis);

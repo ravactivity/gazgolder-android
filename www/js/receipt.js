@@ -1,9 +1,9 @@
 "use strict";
 (function (root) {
   const KW = {
-    liters: /(^|[^a-zа-я])(л|l|литр|lit|кол|qty|объ[её]м|vol)/i,
-    price: /(цен|price|руб\s*\/|₽\s*\/|\/\s*л|за\s*л|x|х|\*)/i,
-    total: /(итог|сумм|всего|оплат|total|amount|=)/i,
+    liters: /(^|[^a-z\u0430-\u044f])(\u043b|l|\u043b\u0438\u0442\u0440|lit|\u043a\u043e\u043b|qty|\u043e\u0431\u044a[\u0435\u0451]\u043c|vol)/i,
+    price: /(\u0446\u0435\u043d|price|\u0440\u0443\u0431\s*\/|₽\s*\/|\/\s*\u043b|\u0437\u0430\s*\u043b|x|\u0445|\*)/i,
+    total: /(\u0438\u0442\u043e\u0433|\u0441\u0443\u043c\u043c|\u0432\u0441\u0435\u0433\u043e|\u043e\u043f\u043b\u0430\u0442|total|amount|=)/i,
   };
   const NUM = /\d{1,3}(?:[   ]\d{3})+(?:[.,]\d{1,3})?|\d+(?:[.,]\d{1,3})?/g;
 
@@ -15,7 +15,7 @@
   function numbers(lines) {
     const out = [];
     lines.forEach((text, li) => {
-      const clean = text.replace(/(\d)[oOоО](?=\d)/g, "$10");
+      const clean = text.replace(/(\d)[oO\u043e\u041e](?=\d)/g, "$10");
       for (const m of clean.matchAll(NUM)) {
         const s = m[0].replace(/[   ]/g, "").replace(",", ".");
         const v = Number(s);
@@ -69,7 +69,7 @@
     }
     if (best) return { ...res, liters: round2(best.l.v), price: round2(best.p.v), total: round2(best.t.v), sure: true };
     const kw = (list, re) => list.filter((n) => near(n, re)).sort((a, b) => b.v - a.v)[0];
-    const tl = kw(T, KW.total), ll = nums.find((n) => n.v >= 10 && n.v <= 20000 && /^\s*(л|l)(?![a-zа-я])/i.test(n.after));
+    const tl = kw(T, KW.total), ll = nums.find((n) => n.v >= 10 && n.v <= 20000 && /^\s*(\u043b|l)(?![a-z\u0430-\u044f])/i.test(n.after));
     if (tl) res.total = round2(tl.v);
     if (ll) res.liters = round2(ll.v);
     if (res.total != null && res.liters) res.price = round2(res.total / res.liters);

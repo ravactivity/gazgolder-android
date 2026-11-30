@@ -34,6 +34,6 @@ public class WidgetMathTest {
         assertEquals(100, WidgetMath.percent(130.2));
         assertEquals(0, WidgetMath.percent(-3));
         assertEquals(57, WidgetMath.percent(56.6));
-        assertEquals("до минимума 5 дн.", WidgetMath.fill("до минимума {n} дн.", "n", "5"));
+        assertEquals("5 days to the minimum", WidgetMath.fill("{n} days to the minimum", "n", "5"));
     }
 }

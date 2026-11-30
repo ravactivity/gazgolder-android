@@ -82,7 +82,7 @@ final class ArchiveJob {
             if (!withData && !photos) {
                 if (!app.isEmpty()) list.add(new String[]{"app", "settings"});
             } else {
-                for (String[] p : profiles(data, cfg.optString("defaultName", "Основной"))) if (chosen(pids, p[0])) list.add(p);
+                for (String[] p : profiles(data, cfg.optString("defaultName", "Main"))) if (chosen(pids, p[0])) list.add(p);
             }
             for (String[] p : list) {
                 String pid = p[0], name = p[1];
@@ -246,7 +246,7 @@ final class ArchiveJob {
 
     private static List<String[]> profiles(File data, String defaultName) {
         List<String[]> out = new ArrayList<>();
-        String defName = "Основной";
+        String defName = "Main";
         List<String[]> rest = new ArrayList<>();
         try (InputStream in = new FileInputStream(new File(data, "profiles.json"))) {
             JSONArray items = new JSONObject(new String(readAll(in), StandardCharsets.UTF_8)).optJSONArray("profiles");
@@ -259,7 +259,7 @@ final class ArchiveJob {
             }
         } catch (Exception ignored) {
         }
-        out.add(new String[]{"default", "Основной".equals(defName) ? defaultName : defName});
+        out.add(new String[]{"default", "Main".equals(defName) || "\u041e\u0441\u043d\u043e\u0432\u043d\u043e\u0439".equals(defName) ? defaultName : defName});
         out.addAll(rest);
         return out;
     }

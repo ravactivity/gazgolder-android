@@ -23,7 +23,7 @@ before(async () => {
   } });
   B = await launch();
   await B.startCoverage();
-  await B.goto(`${srv.url}/native.html?lang=ru`);
+  await B.goto(`${srv.url}/native.html?lang=en`);
   await B.eval(`
     window.wait = async (fn, ms = 6000) => { const t = Date.now(); for (;;) { let v; try { v = await fn(); } catch {} if (v) return v; if (Date.now() - t > ms) throw new Error("timeout: " + fn); await new Promise((r) => setTimeout(r, 50)); } };
     window.$ = (id) => document.getElementById(id);
@@ -83,8 +83,8 @@ test("phone shell: tabs, home, journal, add sheets, suppliers, settings list, me
     window.prompt = () => null;
     const pick = async (key) => { await wait(() => $("m-sheet").open); document.querySelector('#m-sheet-b [data-pick="' + key + '"]').click(); await sleep(150); };
     for (const [d, l] of [[-40, 80], [-20, 66], [-3, 50]]) await post("/api/readings", { date: iso(d), time: "09:00", level: l });
-    await post("/api/suppliers", { id: "gs", short: "Газ-Сервис", full: "ООО «Газ-Сервис»", phone: "+7 900 123-45-67", messenger: "@gas_service", email: "gs@example.com", address: "ул. Заводская, 1", note: "мин. 2000 л" });
-    await post("/api/suppliers", { id: "pl", short: "ПропанЛайн" });
+    await post("/api/suppliers", { id: "gs", short: "Gas Service", full: "Gas Service LLC", phone: "+7 900 123-45-67", messenger: "@gas_service", email: "gs@example.com", address: "Factory St., 1", note: "min. 2000 L" });
+    await post("/api/suppliers", { id: "pl", short: "PropaneLine" });
     await post("/api/refuels", { id: "rs1", date: iso(-41), liters: 2000, price: 39.5, supplier: "gs" });
     state = await api("/api/data"); render(); await sleep(200);
     gasShell.show("home");
@@ -117,7 +117,7 @@ test("phone shell: tabs, home, journal, add sheets, suppliers, settings list, me
     $("m-log-chips").querySelector('[data-filter="all"]').click();
     $("m-log").querySelector("[data-refuel]").click(); await sleep(100);
     const rfScreen = gasShell.where + "|" + $("rf-id").value;
-    $("rf-note").value = "из журнала"; submit("rf-form"); await wait(() => gasShell.where === "log");
+    $("rf-note").value = "from the journal"; submit("rf-form"); await wait(() => gasShell.where === "log");
     const snack = $("m-snack").textContent;
     $("m-fab").click(); await pick("refuel");
     $("rf-date").value = iso(-1); $("rf-liters").value = "100"; $("rf-supplier").value = "pl"; submit("rf-form"); await wait(() => gasShell.where === "log" && state.refuels.length === 2);
@@ -158,15 +158,15 @@ test("phone shell: tabs, home, journal, add sheets, suppliers, settings list, me
     const card = { title: $("m-title-t").textContent, links: [...$("m-sup-card").querySelectorAll("a[href]")].map((a) => a.getAttribute("href")), orders: $("m-sup-card").querySelectorAll("[data-refuel]").length };
     $("m-top-edit").click(); await sleep(80);
     const edit = gasShell.where + "|" + $("sp-short").value + "|" + !$("m-sup-del").hidden;
-    $("sp-note").value = "доставка 2 дня"; submit("sp-form"); await wait(() => gasShell.where === "supplier");
-    const noted = $("m-sup-card").textContent.includes("доставка 2 дня");
+    $("sp-note").value = "delivery in 2 days"; submit("sp-form"); await wait(() => gasShell.where === "supplier");
+    const noted = $("m-sup-card").textContent.includes("delivery in 2 days");
     $("m-top-edit").click(); await sleep(50); $("m-sup-del").click(); await sleep(300);
     const inUse = $("m-snack").textContent;
     __cap.fire("App:backButton"); __cap.fire("App:backButton"); await sleep(50);
     $("m-fab").click(); await sleep(50);
     const newSup = gasShell.where + "|" + $("m-sup-del").hidden;
-    $("sp-short").value = "Новый"; submit("sp-form"); await wait(() => gasShell.where === "supplier" && $("m-title-t").textContent === "Новый");
-    const fresh = state.suppliers.find((x) => x.short === "Новый").id;
+    $("sp-short").value = "New"; submit("sp-form"); await wait(() => gasShell.where === "supplier" && $("m-title-t").textContent === "New");
+    const fresh = state.suppliers.find((x) => x.short === "New").id;
     const offActs = [...$("m-sup-card").querySelectorAll(".m-act.off")].length;
     $("m-top-del").click(); await wait(() => gasShell.where === "suppliers");
     const gone = !state.suppliers.some((x) => x.id === fresh);
@@ -195,44 +195,44 @@ test("phone shell: tabs, home, journal, add sheets, suppliers, settings list, me
     gasShell.show("stats"); __cap.fire("App:backButton");
     const toHome = gasShell.where;
     return { ranges, home, photo, fromOrder, orderOpts, menuKeys, menuNew, logAll, logRf, rfScreen, snack, more, moreKeys, navIcon, gear, rate, pctRate, seen, look, lookSub, notify, shareFrom, menuShare, supList, card, edit, noted, inUse, newSup, offActs, gone, missing, pop, popClosed, popAway, bell, reveal, toHome };`);
-  assert.match(r.home.days, /\d+ (день|дня|дней)/);
+  assert.match(r.home.days, /\d+ (day|days|days)/);
   assert.match(r.home.status, /m-status (ok|warn|crit)/);
-  assert.match(r.home.order, /Заказать/);
-  assert.match(r.home.sup, /Газ-Сервис · 39,50 ₽\/л/);
-  assert.match(r.home.rate, /л\/мес/);
+  assert.match(r.home.order, /Order/);
+  assert.match(r.home.sup, /Gas Service · 39.50 ₽\/L/);
+  assert.match(r.home.rate, /L\/mo/);
   assert.ok(r.home.ring && r.home.mini);
   assert.deepEqual(r.ranges, ["week:week:true:week", "month:month:true:month", "year:year:true:year", "half:half:true:half"]);
   assert.equal(r.photo, 1);
   assert.equal(r.fromOrder, "supplier|tel:+79001234567,https://t.me/gas_service|_blank");
-  assert.equal(r.orderOpts, "Связаться: Газ-Сервис,call,sms,msg,mail,card");
-  assert.match(r.menuKeys, /^new=addНовая ёмкость,reading=add_a_photoНовое показание,refuel=local_gas_stationНовая заправка,service=buildНовая запись о ТО,supplier=storefrontНовый поставщик,share=ios_shareПоделиться,import=upload_fileЗагрузить$/);
-  assert.deepEqual(r.menuNew, ["sheet:Добавить показания", "refuel", "service-edit", "supplier-edit"]);
+  assert.equal(r.orderOpts, "Contact: Gas Service,call,sms,msg,mail,card");
+  assert.match(r.menuKeys, /^new=addNew tank,reading=add_a_photoNew reading,refuel=local_gas_stationNew refuel,service=buildNew service record,supplier=storefrontNew supplier,share=ios_shareShare,import=upload_fileLoad$/);
+  assert.deepEqual(r.menuNew, ["sheet:Add reading", "refuel", "service-edit", "supplier-edit"]);
   assert.ok(r.logAll >= 4 && r.logRf === 1);
   assert.equal(r.rfScreen, "refuel|rs1");
-  assert.match(r.snack, /Заправка сохранена/);
-  assert.match(r.more, /Поставщики/);
+  assert.match(r.snack, /Refuel saved/);
+  assert.match(r.more, /Suppliers/);
   assert.equal(r.moreKeys, "tank-new,suppliers,boiler");
   assert.equal(r.navIcon, "menu");
-  assert.deepEqual(r.gear, { where: "settings", title: "Настройки", bell: true, keys: "look,unit,rate,order,order-stats,camera,notify,widget,archive,storage,transfer,load" });
-  assert.match(r.rate, /\/год.*в год/);
-  assert.match(r.pctRate, /%\/год/);
+  assert.deepEqual(r.gear, { where: "settings", title: "Settings", bell: true, keys: "look,unit,rate,order,order-stats,camera,notify,widget,archive,storage,transfer,load" });
+  assert.match(r.rate, /\/yr.*per year/);
+  assert.match(r.pctRate, /%\/yr/);
   assert.deepEqual(r.seen, ["tank", "passport<tank", "boiler", "look", "camera", "widget", "archive", "storage", "transfer", "load"]);
-  assert.equal(r.look, "dark|Тёмная");
-  assert.match(r.lookSub, /Язык и тема.*Русский · Как в системе/);
+  assert.equal(r.look, "dark|Dark");
+  assert.match(r.lookSub, /Language and theme.*English · System/);
   assert.equal(r.notify, true);
   assert.equal(r.shareFrom, "transfer");
   assert.equal(r.menuShare, 0);
-  assert.match(r.supList, /Газ-Сервис[\s\S]*39,50 ₽\/л · 1 заказ/);
-  assert.equal(r.card.title, "Газ-Сервис");
+  assert.match(r.supList, /Gas Service[\s\S]*39.50 ₽\/L · 1 order/);
+  assert.equal(r.card.title, "Gas Service");
   assert.ok(r.card.links.includes("tel:+79001234567") && r.card.links.includes("https://t.me/gas_service") && r.card.links.includes("mailto:gs@example.com"));
   assert.equal(r.card.orders, 1);
-  assert.equal(r.edit, "supplier-edit|Газ-Сервис|true");
+  assert.equal(r.edit, "supplier-edit|Gas Service|true");
   assert.equal(r.noted, true);
-  assert.match(r.inUse, /указан в заправках/);
+  assert.match(r.inUse, /used in refuels/);
   assert.equal(r.newSup, "supplier-edit|true");
   assert.equal(r.offActs, 4);
   assert.equal(r.gone, true);
-  assert.match(r.missing, /Нет такого поставщика/);
+  assert.match(r.missing, /No such supplier/);
   assert.ok(r.pop && r.popClosed && r.popAway);
   assert.equal(r.bell, "inbox");
   assert.deepEqual(r.reveal, ["refuel", "readings", "stats", "stats", "stats", "stats", "boiler", "passport", "settings", "suppliers", "home", "home"]);
@@ -244,7 +244,7 @@ test("journal: select entries, select all, delete several; long press; delete a 
   const r = await B.eval(`
     const pick = async (key) => { await wait(() => $("m-sheet").open); document.querySelector('#m-sheet-b [data-pick="' + key + '"]').click(); await sleep(150); };
     const keep = { readings: state.readings.map((x) => x.id), refuels: state.refuels.map((x) => x.id) };
-    for (const [d, l] of [[-9, 70], [-8, 69], [-7, 68]]) await post("/api/readings", { date: iso(d), time: "08:00", level: l, note: "на удаление" });
+    for (const [d, l] of [[-9, 70], [-8, 69], [-7, 68]]) await post("/api/readings", { date: iso(d), time: "08:00", level: l, note: "to delete" });
     await post("/api/refuels", { id: "del1", date: iso(-9), liters: 300, price: 40 });
     await post("/api/refuels", { id: "del2", date: iso(-8), liters: 200, price: 40 });
     state = await api("/api/data"); render(); await sleep(200);
@@ -264,7 +264,7 @@ test("journal: select entries, select all, delete several; long press; delete a 
     window.confirm = () => false; $("m-sel-del").click(); await sleep(100);
     const kept = state.readings.length + state.refuels.length;
     window.confirm = () => true; $("m-sel-del").click();
-    await wait(() => /Удалено: 4/.test($("m-snack").textContent));
+    await wait(() => /Deleted: 4/.test($("m-snack").textContent));
     const after = { left: extra("[data-reading]").length + extra("[data-refuel]").length, mode: gasShell.selected, title: $("m-title-t").textContent, chip: !$("m-log-sel").hidden && !$("m-log-sel").classList.contains("on") };
     $("m-sel-all").hidden || $("m-sel-all").click();
     $("m-log").querySelector("[data-key]").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })); await sleep(30);
@@ -284,7 +284,7 @@ test("journal: select entries, select all, delete several; long press; delete a 
     window.confirm = () => false; $("m-rf-del").click(); await sleep(50);
     const still = gasShell.where;
     window.confirm = () => true; $("m-rf-del").click();
-    await wait(() => gasShell.where === "log" && /Заправка удалена/.test($("m-snack").textContent));
+    await wait(() => gasShell.where === "log" && /Refuel deleted/.test($("m-snack").textContent));
     const gone = extra("[data-refuel]").length + extra("[data-reading]").length;
     $("m-fab").click(); await pick("refuel");
     const newRf = $("m-rf-del").hidden;
@@ -295,16 +295,16 @@ test("journal: select entries, select all, delete several; long press; delete a 
     return { photos, selHome, toggledOff, btnShown, mode, one, none, empty, chosen, kept, after, longPress, all, cleared, backOut, rfScreen, still, gone, newRf,
       intact: keep.readings.every((id) => state.readings.some((x) => x.id === id)) && keep.refuels.every((id) => state.refuels.some((x) => x.id === id)) };`);
   assert.equal(r.btnShown, true);
-  assert.deepEqual(r.mode, { title: "Выбрано: 0", back: true, del: true, all: true, fab: true, chip: true, boxes: true });
-  assert.deepEqual(r.toggledOff, { mode: null, boxes: 0, all: true, del: true, on: false, title: "Журнал" });
+  assert.deepEqual(r.mode, { title: "Selected: 0", back: true, del: true, all: true, fab: true, chip: true, boxes: true });
+  assert.deepEqual(r.toggledOff, { mode: null, boxes: 0, all: true, del: true, on: false, title: "Log" });
   assert.equal(r.photos.ph, r.photos.files);
   assert.equal(r.selHome, true);
-  assert.deepEqual(r.one, { title: "Выбрано: 1", sel: 1, editor: false });
-  assert.equal(r.none, "Выбрано: 0");
-  assert.equal(r.empty, "Ничего не выбрано");
+  assert.deepEqual(r.one, { title: "Selected: 1", sel: 1, editor: false });
+  assert.equal(r.none, "Selected: 0");
+  assert.equal(r.empty, "Nothing selected");
   assert.equal(r.chosen, 4);
   assert.equal(r.kept > 0, true);
-  assert.deepEqual(r.after, { left: 1, mode: null, title: "Журнал", chip: true });
+  assert.deepEqual(r.after, { left: 1, mode: null, title: "Log", chip: true });
   assert.equal(r.longPress, 1);
   assert.equal(r.all, true, r.dbg);
   assert.equal(r.cleared, 0);
@@ -319,7 +319,7 @@ test("journal: select entries, select all, delete several; long press; delete a 
 test("supplier list shows the logo; the card has Telegram, WhatsApp, min. order, delivery time and comment", { skip }, async () => {
   const r = await B.eval(`
     const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
-    await post("/api/suppliers", { id: "lg", short: "ЛогоГаз", telegram: "@logo_gas", whatsapp: "+7 900 555-44-33", minOrder: "2500", deliveryDays: "3", note: "только безнал", logo: LOGO });
+    await post("/api/suppliers", { id: "lg", short: "LogoGas", telegram: "@logo_gas", whatsapp: "+7 900 555-44-33", minOrder: "2500", deliveryDays: "3", note: "cashless only", logo: LOGO });
     state = await api("/api/data"); render();
     gasShell.show("more"); gasShell.open("suppliers"); await sleep(50);
     const item = $("m-sup-list").querySelector('[data-sup="lg"]');
@@ -332,23 +332,23 @@ test("supplier list shows the logo; the card has Telegram, WhatsApp, min. order,
     return { list, card };`);
   assert.deepEqual(r.list, { img: true, plain: true });
   assert.equal(r.card.head, true);
-  assert.deepEqual(r.card.rows, ["@logo_gasTelegram", "+7 900 555-44-33WhatsApp", "2 500 лминимальный заказ", "3 дн.срок доставки", "только безналкомментарий"]);
+  assert.deepEqual(r.card.rows, ["@logo_gasTelegram", "+7 900 555-44-33WhatsApp", "2,500 Lminimum order", "3 daysdelivery time", "cashless onlycomment"]);
   assert.equal(r.card.write, "https://t.me/logo_gas");
-  assert.deepEqual(r.card.acts, ["Позвонить=off", "WhatsApp=https://wa.me/79005554433", "Telegram=https://t.me/logo_gas", "Почта=off"]);
+  assert.deepEqual(r.card.acts, ["Call=off", "WhatsApp=https://wa.me/79005554433", "Telegram=https://t.me/logo_gas", "E-mail=off"]);
   assert.ok(r.card.wa.includes("https://wa.me/79005554433"));
 });
 
 test("supplier card lists the tanks it services or installed, from every tank passport; a tap opens that passport", { skip }, async () => {
   const r = await B.eval(`
     const put = (path, body, pid) => api(path, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, pid);
-    await post("/api/suppliers", { id: "svc", short: "ТехГаз", phone: "+7 900 000-00-01" });
-    const a = await post("/api/profiles", { name: "Дача", volume: 2700 });
-    const b = await post("/api/profiles", { name: "Баня", volume: 1000 });
+    await post("/api/suppliers", { id: "svc", short: "TechGas", phone: "+7 900 000-00-01" });
+    const a = await post("/api/profiles", { name: "Cottage", volume: 2700 });
+    const b = await post("/api/profiles", { name: "Sauna", volume: 1000 });
     const old = (state.passport && state.passport.params) || [];
-    state.passport = await put("/api/passport", { params: [...old.filter((p) => !/организация|Обслуживание/.test(p.k)), { k: "Обслуживание, контакты", v: "ТехГаз, +7 900 000-00-01" }] });
-    await put("/api/passport", { params: [{ k: "Монтажная организация", v: "ТехГаз" }, { k: "Обслуживание, контакты", v: "техгаз" }, { k: "Следующее ТО / освидетельствование", v: "01.02.2020" }] }, a.id);
+    state.passport = await put("/api/passport", { params: [...old.filter((p) => !/\u043e\u0440\u0433\u0430\u043d\u0438\u0437\u0430\u0446\u0438\u044f|\u041e\u0431\u0441\u043b\u0443\u0436\u0438\u0432\u0430\u043d\u0438\u0435/.test(p.k)), { k: "\u041e\u0431\u0441\u043b\u0443\u0436\u0438\u0432\u0430\u043d\u0438\u0435, \u043a\u043e\u043d\u0442\u0430\u043a\u0442\u044b", v: "TechGas, +7 900 000-00-01" }] });
+    await put("/api/passport", { params: [{ k: "\u041c\u043e\u043d\u0442\u0430\u0436\u043d\u0430\u044f \u043e\u0440\u0433\u0430\u043d\u0438\u0437\u0430\u0446\u0438\u044f", v: "TechGas" }, { k: "\u041e\u0431\u0441\u043b\u0443\u0436\u0438\u0432\u0430\u043d\u0438\u0435, \u043a\u043e\u043d\u0442\u0430\u043a\u0442\u044b", v: "techgas" }, { k: "\u0421\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0435 \u0422\u041e / \u043e\u0441\u0432\u0438\u0434\u0435\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u043e\u0432\u0430\u043d\u0438\u0435", v: "01.02.2020" }] }, a.id);
     await put("/api/settings", { servicePeriod: { n: 1, unit: "year" } }, a.id);
-    await put("/api/passport", { params: [{ k: "Монтажная организация", v: "ТехГазСтрой" }] }, b.id);
+    await put("/api/passport", { params: [{ k: "\u041c\u043e\u043d\u0442\u0430\u0436\u043d\u0430\u044f \u043e\u0440\u0433\u0430\u043d\u0438\u0437\u0430\u0446\u0438\u044f", v: "TechGasBuild" }] }, b.id);
     profiles = (await api("/api/profiles")).profiles; state = await api("/api/data"); render();
     gasShell.show("more"); gasShell.open("suppliers"); await sleep(50);
     $("m-sup-list").querySelector('[data-sup="svc"]').click();
@@ -356,7 +356,7 @@ test("supplier card lists the tanks it services or installed, from every tank pa
     const list = [...$("m-sup-tanks").querySelectorAll("[data-sup-tank]")].map((x) => x.querySelector(".m-h").textContent + ": " + [...x.querySelectorAll(".m-s")].map((y) => y.textContent + (y.classList.contains("over") ? " [over]" : "")).join(" / "));
     $("m-sup-tanks").querySelector('[data-sup-tank="' + a.id + '"]').click();
     await wait(() => view.profile === a.id && gasShell.where === "passport");
-    const opened = { where: gasShell.where, tank: view.profile === a.id, mount: document.querySelector('#pp-params input[data-key="Монтажная организация"]').value };
+    const opened = { where: gasShell.where, tank: view.profile === a.id, mount: document.querySelector('#pp-params input[data-key="\u041c\u043e\u043d\u0442\u0430\u0436\u043d\u0430\u044f \u043e\u0440\u0433\u0430\u043d\u0438\u0437\u0430\u0446\u0438\u044f"]').value };
     gasShell.show("more"); gasShell.open("suppliers"); await sleep(50);
     $("m-sup-list").querySelector('[data-sup="svc"]').click();
     await wait(() => $("m-sup-tanks").querySelectorAll("[data-sup-tank]").length === 2);
@@ -379,8 +379,8 @@ test("supplier card lists the tanks it services or installed, from every tank pa
     await api("/api/suppliers?id=svc", { method: "DELETE" });
     state = await api("/api/data"); render(); gasShell.show("home");
     return { list, opened, same, other, failed };`);
-  assert.deepEqual(r.list, ["Дача: монтаж и обслуживание / warningТО просрочено: 01.02.2020 [over]", "Основной: обслуживание"]);
-  assert.deepEqual(r.opened, { where: "passport", tank: true, mount: "ТехГаз" });
+  assert.deepEqual(r.list, ["Cottage: installation and service / warningservice overdue: 01.02.2020 [over]", "Main: service"]);
+  assert.deepEqual(r.opened, { where: "passport", tank: true, mount: "TechGas" });
   assert.equal(r.same, true);
   assert.equal(r.other, "");
   assert.equal(r.failed, 1);
@@ -392,7 +392,7 @@ test("home shows a reminder about the next service from the passport: soon, toda
     const old = (state.passport && state.passport.params) || [];
     const ru = (d) => { const x = new Date(Date.now() + d * 864e5); return String(x.getDate()).padStart(2, "0") + "." + String(x.getMonth() + 1).padStart(2, "0") + "." + x.getFullYear(); };
     const period = async (p) => { state.settings = await api("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ servicePeriod: p }) }); fillSettings(); render(); };
-    const set = async (next, org) => { state.passport = await put({ params: [{ k: "Следующее ТО / освидетельствование", v: next }, ...(org ? [{ k: "Обслуживание, контакты", v: org }] : [])] }); render(); gasShell.show("home"); await sleep(50); };
+    const set = async (next, org) => { state.passport = await put({ params: [{ k: "\u0421\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0435 \u0422\u041e / \u043e\u0441\u0432\u0438\u0434\u0435\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u043e\u0432\u0430\u043d\u0438\u0435", v: next }, ...(org ? [{ k: "\u041e\u0431\u0441\u043b\u0443\u0436\u0438\u0432\u0430\u043d\u0438\u0435, \u043a\u043e\u043d\u0442\u0430\u043a\u0442\u044b", v: org }] : [])] }); render(); gasShell.show("home"); await sleep(50); };
     const card = () => ({ shown: !$("m-to").hidden, over: $("m-to").classList.contains("over"), h: $("m-to-h").textContent, s: $("m-to-s").textContent, org: $("m-to-org").textContent });
     await set(ru(10)); await period(null); gasShell.show("home"); await sleep(50);
     const none = { ...card(), off: $("m-to").classList.contains("off") };
@@ -404,38 +404,38 @@ test("home shows a reminder about the next service from the passport: soon, toda
     await set("");
     const noDate = { ...card(), off: $("m-to").classList.contains("off") };
     $("m-to").click(); await sleep(80); const toPassport = gasShell.where;
-    state.passport = await put({ params: [{ k: "Последнее ТО / освидетельствование", v: ru(-360) }] }); render(); gasShell.show("home"); await sleep(50);
+    state.passport = await put({ params: [{ k: "\u041f\u043e\u0441\u043b\u0435\u0434\u043d\u0435\u0435 \u0422\u041e / \u043e\u0441\u0432\u0438\u0434\u0435\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u043e\u0432\u0430\u043d\u0438\u0435", v: ru(-360) }] }); render(); gasShell.show("home"); await sleep(50);
     const computed = card();
-    await set(ru(10), "Газ-Сервис, +7 900 123-45-67"); const soon = card();
+    await set(ru(10), "Gas Service, +7 900 123-45-67"); const soon = card();
     await set(ru(0)); const today = card();
     await set(ru(-3)); const over = card();
     $("m-to").click(); await sleep(80); const where = gasShell.where;
     await set(ru(60)); const far = card().shown;
-    await set("после зимы"); const text = card().shown;
+    await set("after winter"); const text = card().shown;
     state.passport = await put({ params: old }); await period(null); gasShell.show("home");
     return { none, toTank, saved, noDate, toPassport, computed, soon, today, over, where, far, text, d10: ru(10), d0: ru(0), d3: ru(-3) };`);
-  assert.deepEqual(r.none, { shown: true, over: false, h: "ТО не проводится", s: "период не задан в настройках ёмкости", org: "", off: true });
+  assert.deepEqual(r.none, { shown: true, over: false, h: "No tank service", s: "the period is not set in the tank settings", org: "", off: true });
   assert.equal(r.toTank, "services");
   assert.deepEqual(r.saved, { n: 6, unit: "month" });
-  assert.deepEqual(r.noDate, { shown: true, over: false, h: "Когда следующее ТО?", s: "добавьте запись о последнем ТО", org: "", off: true });
+  assert.deepEqual(r.noDate, { shown: true, over: false, h: "When is the next service?", s: "add a record of the last service", org: "", off: true });
   assert.equal(r.toPassport, "services");
-  assert.equal(r.computed.h, "Скоро ТО");
-  assert.match(r.computed.s, /^через [45] дн(я|ей) · \d\d\.\d\d\.\d{4}$/);
-  assert.deepEqual(r.soon, { shown: true, over: false, h: "Скоро ТО", s: "через 10 дней · " + r.d10, org: "Газ-Сервис, +7 900 123-45-67" });
-  assert.deepEqual(r.today, { shown: true, over: false, h: "ТО сегодня", s: r.d0, org: "" });
-  assert.deepEqual(r.over, { shown: true, over: true, h: "ТО просрочено", s: "3 дня назад · " + r.d3, org: "" });
+  assert.equal(r.computed.h, "Service due soon");
+  assert.match(r.computed.s, /^in [45] days · \d\d\.\d\d\.\d{4}$/);
+  assert.deepEqual(r.soon, { shown: true, over: false, h: "Service due soon", s: "in 10 days · " + r.d10, org: "Gas Service, +7 900 123-45-67" });
+  assert.deepEqual(r.today, { shown: true, over: false, h: "Service due today", s: r.d0, org: "" });
+  assert.deepEqual(r.over, { shown: true, over: true, h: "service overdue", s: "3 days ago · " + r.d3, org: "" });
   assert.equal(r.where, "services");
   assert.equal(r.far, false);
   assert.equal(r.text, true);
 });
 
-test("switch tanks from the title on every tab and from «Ещё»", { skip }, async () => {
+test("switch tanks from the title on every tab and from «More»", { skip }, async () => {
   const r = await B.eval(`
     const pick = async (key) => { await wait(() => $("m-sheet").open); document.querySelector('#m-sheet-b [data-pick="' + key + '"]').click(); await sleep(150); };
     const sheetItems = () => [...$("m-sheet-b").querySelectorAll("[data-pick]")].map((b) => b.dataset.pick + "=" + b.querySelector(".m-h").textContent + (b.querySelector(".ms").textContent === "radio_button_checked" ? "*" : ""));
     gasShell.show("home");
     const single = { sub: $("m-title-sub").hidden, pick: $("m-title").classList.contains("pick") };
-    const dacha = await post("/api/profiles", { name: "Дача", volume: 2700 });
+    const dacha = await post("/api/profiles", { name: "Cottage", volume: 2700 });
     await post("/api/readings?p=" + dacha.id, { date: iso(-1), time: "10:00", level: 77 });
     profiles = (await api("/api/profiles")).profiles; render(); await sleep(100);
     const n0 = state.readings.length;
@@ -483,20 +483,20 @@ test("switch tanks from the title on every tab and from «Ещё»", { skip }, a
     profiles = (await api("/api/profiles")).profiles; render(); await sleep(100);
     return { single, items, home, log, logSheet, logRefuel, same, back, moreItem, sameTank, fromMore, detail, stats, inScreen, noSheet, clicked, after: profiles.length, subGone: $("m-title-sub").hidden };`);
   assert.deepEqual(r.single, { sub: true, pick: true });
-  assert.ok(r.items.includes("p:default=Основной*") && r.items.some((x) => /^p:p\w+=Дача$/.test(x)) && r.items.slice(-3).join() === "new=Новая ёмкость,share=Поделиться,import=Загрузить", JSON.stringify(r.items));
-  assert.equal(r.home.title, "Дача");
-  assert.equal(r.home.snack, "Ёмкость: Дача");
+  assert.ok(r.items.includes("p:default=Main*") && r.items.some((x) => /^p:p\w+=Cottage$/.test(x)) && r.items.slice(-3).join() === "new=New tank,share=Share,import=Load", JSON.stringify(r.items));
+  assert.equal(r.home.title, "Cottage");
+  assert.equal(r.home.snack, "Tank: Cottage");
   assert.equal(r.home.ring, true);
-  assert.deepEqual(r.log, { title: "Журнал", sub: "Дача", rows: 1 });
-  assert.equal(r.logSheet, "Добавить,reading,refuel");
+  assert.deepEqual(r.log, { title: "Log", sub: "Cottage", rows: 1 });
+  assert.equal(r.logSheet, "Add,reading,refuel");
   assert.equal(r.logRefuel, "refuel");
   assert.equal(r.same, true);
   assert.deepEqual(r.back, { where: "log", rows: true });
-  assert.match(r.moreItem, /^Основнойосновная · текущая · [\d\s\u00a0\u202f]+ л\|Дача\|del:1$/);
+  assert.match(r.moreItem, /^Mainmain · current · [\d\s\u00a0\u202f,]+ L\|Cottage\|del:1$/);
   assert.equal(r.sameTank, "default|more");
-  assert.match(r.fromMore, /Ёмкости[\s\S]*Основнойосновная[\s\S]*Дачатекущая · 2\s700 л[\s\S]*Новая ёмкость[\s\S]*\|more$/);
-  assert.equal(r.detail, "tank|Основной");
-  assert.equal(r.stats, "Дача");
+  assert.match(r.fromMore, /Tanks[\s\S]*Mainmain[\s\S]*Cottagecurrent · 2[\s,]700 L[\s\S]*New tank[\s\S]*\|more$/);
+  assert.equal(r.detail, "tank|Main");
+  assert.equal(r.stats, "Cottage");
   assert.equal(r.inScreen, false);
   assert.equal(r.noSheet, true);
   assert.deepEqual(r.clicked, ["m-import-file"]);
@@ -505,11 +505,11 @@ test("switch tanks from the title on every tab and from «Ещё»", { skip }, a
   assert.deepEqual(B.errors, []);
 });
 
-test("delete a tank from the «Ещё» list and from its settings screen; the main tank cannot be deleted", { skip }, async () => {
+test("delete a tank from the «More» list and from its settings screen; the main tank cannot be deleted", { skip }, async () => {
   const r = await B.eval(`
     const real = window.gasFetch;
-    const a = await post("/api/profiles", { name: "Склад", volume: 1000 });
-    const b = await post("/api/profiles", { name: "Баня", volume: 500 });
+    const a = await post("/api/profiles", { name: "Storehouse", volume: 1000 });
+    const b = await post("/api/profiles", { name: "Sauna", volume: 500 });
     profiles = (await api("/api/profiles")).profiles; render();
     gasShell.show("more"); await sleep(100);
     const rows = $("m-tanks").querySelectorAll("[data-tank]").length;
@@ -521,12 +521,12 @@ test("delete a tank from the «Ещё» list and from its settings screen; the m
     const askText = $("ui-dlg-h").textContent + " | " + $("ui-dlg-t").textContent + " | " + $("ui-dlg-ok").textContent + " | " + $("ui-dlg-ok").classList.contains("danger");
     await answer(false);
     const kept = profiles.some((p) => p.id === a.id);
-    window.gasFetch = async (url, o) => (url.startsWith("/api/profiles?id=") ? new Response(JSON.stringify({ error: "сбой сервера" }), { status: 500 }) : real(url, o));
-    $("m-tanks").querySelector('[data-tank-del="' + a.id + '"]').click(); await answer(true); await wait(() => /сбой/.test($("m-snack").textContent));
+    window.gasFetch = async (url, o) => (url.startsWith("/api/profiles?id=") ? new Response(JSON.stringify({ error: "server failure" }), { status: 500 }) : real(url, o));
+    $("m-tanks").querySelector('[data-tank-del="' + a.id + '"]').click(); await answer(true); await wait(() => /failure/.test($("m-snack").textContent));
     const failed = { snack: $("m-snack").textContent, kept: profiles.some((p) => p.id === a.id) };
     window.gasFetch = real;
     $("m-tanks").querySelector('[data-tank-del="' + a.id + '"]').click(); await answer(true);
-    await wait(() => !profiles.some((p) => p.id === a.id) && /удалена/.test($("m-snack").textContent));
+    await wait(() => !profiles.some((p) => p.id === a.id) && /deleted/.test($("m-snack").textContent));
     const other = { snack: $("m-snack").textContent, cur: view.profile, rows: $("m-tanks").querySelectorAll("[data-tank]").length, sel: [...$("pf-sel").options].map((o) => o.value).includes(a.id) };
     $("m-tanks").querySelector('[data-tank="' + b.id + '"]').click(); await wait(() => view.profile === b.id && gasShell.where === "tank"); await sleep(80);
     const screen = { where: gasShell.where, del: !$("m-pf-del").hidden, sub: $("m-title-sub").hidden ? "" : $("m-title-sub").textContent, title: $("m-title-t").textContent };
@@ -542,9 +542,9 @@ test("delete a tank from the «Ещё» list and from its settings screen; the m
     gasShell.show("more"); await sleep(50);
     const created = [];
     window.dlgManual = false;
-    window.prompt = (() => { const ans = ["Гараж", "800", "20", "85", "500", "10", "2 года"]; return () => ans.shift() ?? null; })();
+    window.prompt = (() => { const ans = ["Garage", "800", "20", "85", "500", "10", "2 years"]; return () => ans.shift() ?? null; })();
     $("m-more").querySelector('[data-more="tank-new"]').click();
-    await wait(() => profiles.some((p) => p.name === "Гараж") && view.profile !== "default");
+    await wait(() => profiles.some((p) => p.name === "Garage") && view.profile !== "default");
     await wait(() => state.settings.volume === 800);
     const gset = [state.settings.minPct, state.settings.maxPct, state.settings.minDelivery, state.settings.leadDays, JSON.stringify(state.settings.servicePeriod)].join("|");
     window.dlgManual = true;
@@ -560,11 +560,11 @@ test("delete a tank from the «Ещё» list and from its settings screen; the m
   assert.equal(r.rows, 3);
   assert.equal(r.noDelForMain, true);
   assert.equal(r.kept, true);
-  assert.deepEqual(r.failed, { snack: "сбой сервера", kept: true });
-  assert.deepEqual(r.other, { snack: "Ёмкость «Склад» удалена", cur: "default", rows: 2, sel: false });
-  assert.deepEqual(r.screen, { where: "tank", del: true, sub: "Баня", title: "Ёмкость" });
-  assert.equal(r.askText, "Удалить ёмкость «Склад»? | Показания, заправки, паспорт и фото этой ёмкости будут удалены из приложения. | Удалить | true");
-  assert.deepEqual(r.current, { where: "more", snack: "Ёмкость «Баня» удалена", rows: 1 });
+  assert.deepEqual(r.failed, { snack: "server failure", kept: true });
+  assert.deepEqual(r.other, { snack: "Tank «Storehouse» deleted", cur: "default", rows: 2, sel: false });
+  assert.deepEqual(r.screen, { where: "tank", del: true, sub: "Sauna", title: "Tank" });
+  assert.equal(r.askText, "Delete tank «Storehouse»? | The readings, refuels, passport and photos of this tank will be removed from the app. | Delete | true");
+  assert.deepEqual(r.current, { where: "more", snack: "Tank «Sauna» deleted", rows: 1 });
   assert.equal(r.mainScreen, true);
   assert.equal(r.mainKept, true);
   assert.equal(r.garage, true);
@@ -572,20 +572,20 @@ test("delete a tank from the «Ещё» list and from its settings screen; the m
   assert.deepEqual(B.errors, []);
 });
 
-test("rename the main tank and make another tank the main one from «Ещё»", { skip }, async () => {
+test("rename the main tank and make another tank the main one from «More»", { skip }, async () => {
   const r = await B.eval(`
     const n0 = state.readings.length;
-    const d = await post("/api/profiles", { name: "Дача", volume: 2700 });
-    await post("/api/readings?p=" + d.id, { date: iso(-2), time: "10:00", level: 64, note: "дача" });
+    const d = await post("/api/profiles", { name: "Cottage", volume: 2700 });
+    await post("/api/readings?p=" + d.id, { date: iso(-2), time: "10:00", level: 64, note: "cottage" });
     profiles = (await api("/api/profiles")).profiles; render();
     gasShell.show("more"); await sleep(80);
     const mainRow = $("m-tanks").querySelector('[data-tank="default"]').textContent;
     const noMainItem = !$("m-tanks").querySelector('[data-tank-main="default"]');
-    window.prompt = (() => { const a = ["Дом"]; return () => a.shift() ?? null; })();
+    window.prompt = (() => { const a = ["House"]; return () => a.shift() ?? null; })();
     $("m-tanks").querySelector('[data-tank="default"]').click(); await sleep(80);
     const nameField = $("m-tank-name").value;
-    $("m-tank-name").value = "Дом"; $("m-top-save").click();
-    await wait(() => profiles.find((p) => p.id === "default").name === "Дом" && $("m-title-sub").textContent === "Дом" && /сохранены/.test($("m-snack").textContent));
+    $("m-tank-name").value = "House"; $("m-top-save").click();
+    await wait(() => profiles.find((p) => p.id === "default").name === "House" && $("m-title-sub").textContent === "House" && /saved/.test($("m-snack").textContent));
     let asked = false; window.confirm = () => { asked = true; return false; };
     $("m-back").click(); await sleep(80);
     const savedBack = !asked && gasShell.where === "more";
@@ -595,35 +595,35 @@ test("rename the main tank and make another tank the main one from «Ещё»", 
     const renamed = { title: $("m-title-sub").textContent, row: $("m-tanks").querySelector('[data-tank="default"]').textContent };
     window.confirm = () => false;
     $("m-tanks").querySelector('[data-tank-main="' + d.id + '"]').click(); await sleep(150);
-    const declined = view.profile === "default" && profiles.find((p) => p.id === "default").name === "Дом";
+    const declined = view.profile === "default" && profiles.find((p) => p.id === "default").name === "House";
     window.confirm = () => true;
     $("m-tanks").querySelector('[data-tank-main="' + d.id + '"]').click();
-    await wait(() => view.profile === "default" && /теперь основная/.test($("m-snack").textContent));
+    await wait(() => view.profile === "default" && /is now the main tank/.test($("m-snack").textContent));
     const swapped = { snack: $("m-snack").textContent, names: profiles.map((p) => p.id === "default" ? "*" + p.name : p.name).join("|"), notes: state.readings.map((x) => x.note).join("|"),
       row: $("m-tanks").querySelector('[data-tank="default"]').textContent, delOld: !!$("m-tanks").querySelector('[data-tank-del="' + d.id + '"]'), noMainItem: !$("m-tanks").querySelector('[data-tank-main="default"]') && !!$("m-tanks").querySelector('[data-tank-main="' + d.id + '"]'), where: gasShell.where };
     const back = await api("/api/profiles/main", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: d.id }) });
-    await api("/api/profiles", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: "default", name: "Основной" }) });
+    await api("/api/profiles", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: "default", name: "Main" }) });
     await api("/api/profiles?id=" + d.id, { method: "DELETE" });
     profiles = (await api("/api/profiles")).profiles; await switchProfile("default");
     window.prompt = () => null;
     gasShell.show("home");
-    return { mainRow, noMainItem, nameField, savedBack, dirtyBack, renamed, declined, swapped, backNames: back.profiles.map((p) => p.name).join("|"), restored: state.readings.length === n0 && profiles.length === 1 && profiles[0].name === "Основной" };`);
-  assert.match(r.mainRow, /Основной\s*основная · текущая/);
+    return { mainRow, noMainItem, nameField, savedBack, dirtyBack, renamed, declined, swapped, backNames: back.profiles.map((p) => p.name).join("|"), restored: state.readings.length === n0 && profiles.length === 1 && profiles[0].name === "Main" };`);
+  assert.match(r.mainRow, /Main\s*main · current/);
   assert.equal(r.noMainItem, true);
-  assert.equal(r.nameField, "Основной");
+  assert.equal(r.nameField, "Main");
   assert.equal(r.savedBack, true, "back after saving the tank does not ask about unsaved changes");
   assert.equal(r.dirtyBack, true);
-  assert.equal(r.renamed.title, "Дом");
-  assert.match(r.renamed.row, /Дом/);
+  assert.equal(r.renamed.title, "House");
+  assert.match(r.renamed.row, /House/);
   assert.equal(r.declined, true);
-  assert.equal(r.swapped.snack, "«Дача» — теперь основная ёмкость");
-  assert.equal(r.swapped.names, "*Дача|Дом");
-  assert.equal(r.swapped.notes, "дача");
-  assert.match(r.swapped.row, /Дача\s*основная · текущая/);
+  assert.equal(r.swapped.snack, "«Cottage» is now the main tank");
+  assert.equal(r.swapped.names, "*Cottage|House");
+  assert.equal(r.swapped.notes, "cottage");
+  assert.match(r.swapped.row, /Cottage\s*main · current/);
   assert.equal(r.swapped.delOld, true);
   assert.equal(r.swapped.noMainItem, true);
   assert.equal(r.swapped.where, "more");
-  assert.equal(r.backNames, "Дом|Дача");
+  assert.equal(r.backNames, "House|Cottage");
   assert.equal(r.restored, true);
   assert.deepEqual(B.errors, []);
 });
@@ -651,7 +651,7 @@ test("several photos from the gallery: names without an extension, progress and 
     await wait(() => !$("editor").open && state.readings.length === n0 + 3);
     const bad = new DataTransfer(); bad.items.add(new File([new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])], "note.txt", { type: "" }));
     $("file").files = bad.files; $("file").dispatchEvent(new Event("change"));
-    await wait(() => /Не загружено фото: 1 из 1/.test($("m-snack").textContent), 8000);
+    await wait(() => /Photos not uploaded: 1 of 1/.test($("m-snack").textContent), 8000);
     const err = $("m-snack").textContent;
     window.gasStatus = real;
     const mine = state.readings.filter((x) => names.includes(x.file));
@@ -665,12 +665,12 @@ test("several photos from the gallery: names without an extension, progress and 
     state = await api("/api/data"); render(); gasShell.show("home");
     return { clicked, first, names, status: status.filter(Boolean)[0], err, delShown, armed, removed };`);
   assert.deepEqual(r.clicked, ["file"]);
-  assert.deepEqual({ ...r.first, file: "" }, { queue: "ещё в очереди: 2", file: "", del: true });
+  assert.deepEqual({ ...r.first, file: "" }, { queue: "in queue: 2", file: "", del: true });
   assert.deepEqual([...r.names].sort(), ["1000012345.png", "1000012346.png", "IMG_20261101_100000.png"]);
-  assert.match(r.status, /^Загружаю 1 из 3: /);
-  assert.match(r.err, /^Не загружено фото: 1 из 1\. note\.txt: /);
+  assert.match(r.status, /^Uploading 1 of 3: /);
+  assert.match(r.err, /^Photos not uploaded: 1 of 1\. note\.txt: /);
   assert.equal(r.delShown, true);
-  assert.equal(r.armed, "Точно удалить?");
+  assert.equal(r.armed, "Delete for sure?");
   assert.equal(r.removed, true);
 });
 
@@ -683,7 +683,7 @@ test("widget data and reminders are produced from the readings", { skip }, async
     const w = JSON.parse(__cap.prefs.get("widget"));
     __cap.notifyDenied = true;
     $("m-rem-photo").checked = true; $("m-rem-photo").dispatchEvent(new Event("change"));
-    await wait(() => /запрещены/.test($("m-next").textContent));
+    await wait(() => /blocked/.test($("m-next").textContent));
     const denied = $("m-rem-photo").checked;
     __cap.notifyDenied = false;
     $("m-notify").checked = true; $("m-notify").dispatchEvent(new Event("change"));
@@ -719,16 +719,16 @@ test("widget data and reminders are produced from the readings", { skip }, async
     const oldP = (state.passport && state.passport.params) || [];
     const due = new Date(Date.now() + 20 * 864e5), dueText = String(due.getDate()).padStart(2, "0") + "." + String(due.getMonth() + 1).padStart(2, "0") + "." + due.getFullYear();
     const nCalls0 = called("LocalNotifications.schedule").length;
-    state.passport = await putP([{ k: "Следующее ТО / освидетельствование", v: dueText }, { k: "Обслуживание, контакты", v: "ТехГаз" }]); render();
+    state.passport = await putP([{ k: "\u0421\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0435 \u0422\u041e / \u043e\u0441\u0432\u0438\u0434\u0435\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u043e\u0432\u0430\u043d\u0438\u0435", v: dueText }, { k: "\u041e\u0431\u0441\u043b\u0443\u0436\u0438\u0432\u0430\u043d\u0438\u0435, \u043a\u043e\u043d\u0442\u0430\u043a\u0442\u044b", v: "TechGas" }]); render();
     await wait(() => called("LocalNotifications.schedule").length > nCalls0);
-    const noPeriod = called("LocalNotifications.schedule").at(-1)[1].notifications.filter((n) => /ТО/.test(n.title)).length;
+    const noPeriod = called("LocalNotifications.schedule").at(-1)[1].notifications.filter((n) => /Service/.test(n.title)).length;
     state.settings = await api("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ servicePeriod: { n: 1, unit: "year" } }) }); render();
-    await wait(() => called("LocalNotifications.schedule").at(-1)[1].notifications.some((n) => /ТО/.test(n.title)));
-    const svc = called("LocalNotifications.schedule").at(-1)[1].notifications.filter((n) => /ТО/.test(n.title)).map((n) => n.title + " | " + n.body + " | " + n.extra.open);
+    await wait(() => called("LocalNotifications.schedule").at(-1)[1].notifications.some((n) => /Service/.test(n.title)));
+    const svc = called("LocalNotifications.schedule").at(-1)[1].notifications.filter((n) => /Service/.test(n.title)).map((n) => n.title + " | " + n.body + " | " + n.extra.open);
     const nCalls = called("LocalNotifications.schedule").length;
     $("m-service-rem").checked = false; $("m-service-rem").dispatchEvent(new Event("change"));
     await wait(() => called("LocalNotifications.schedule").length > nCalls);
-    const svcOff = called("LocalNotifications.schedule").at(-1)[1].notifications.filter((n) => /ТО/.test(n.title)).length;
+    const svcOff = called("LocalNotifications.schedule").at(-1)[1].notifications.filter((n) => /Service/.test(n.title)).length;
     $("m-service-rem").checked = true; $("m-service-rem").dispatchEvent(new Event("change"));
     gasShell.show("home");
     __cap.fire("LN:localNotificationActionPerformed", { notification: { extra: { profile: "default", open: "passport" } } });
@@ -746,36 +746,36 @@ test("widget data and reminders are produced from the readings", { skip }, async
     const pinFail = $("m-widget-st").textContent;
     return { denied, lvlPct, shownL, lvlL, shownPct, cleared, svcDays, wTank, pinned, pinFail, noPeriod, svc, svcOff, tapped, dueText, w, sched, sched2, next, widget: called("GasNative.updateWidget").length, channel: called("LocalNotifications.createChannel").length, nextOff: $("m-next").textContent, sum: $("m-sum").textContent };`);
   assert.deepEqual(r.svc.slice(0, 3), [
-    "Через неделю ТО — Основной | Следующее ТО / освидетельствование: " + r.dueText + " · ТехГаз. | services",
-    "Сегодня ТО — Основной | Следующее ТО / освидетельствование: " + r.dueText + " · ТехГаз. | services",
-    "ТО просрочено — Основной | Срок был " + r.dueText + ". После ТО добавьте запись о нём. | services",
+    "Service in a week — Main | Next service / inspection: " + r.dueText + " · TechGas. | services",
+    "Service today — Main | Next service / inspection: " + r.dueText + " · TechGas. | services",
+    "Service overdue — Main | It was due " + r.dueText + ". After the service, add a record about it. | services",
   ]);
   assert.equal(r.svc.length, 7);
   assert.equal(r.denied, false);
   assert.match(r.lvlPct, /50%/);
-  assert.equal(r.shownL, "2300|л");
-  assert.match(r.lvlL, /1\s?500 л/);
+  assert.equal(r.shownL, "2300|L");
+  assert.match(r.lvlL, /1[\s,]?500 L/);
   assert.equal(r.shownPct, "32.6");
   assert.equal(r.cleared, "|20");
   assert.equal(r.svcDays, "7");
   assert.equal(r.wTank, 3);
   assert.equal(r.pinned, "");
-  assert.match(r.pinFail, /вручную/);
+  assert.match(r.pinFail, /by hand/);
   assert.equal(r.svcOff, 0);
   assert.equal(r.noPeriod, 0);
   assert.equal(r.tapped, "services");
-  assert.equal(r.w.name, "Основной");
+  assert.equal(r.w.name, "Main");
   assert.ok(r.w.levels.length > 10);
-  assert.equal(r.w.labels.liters, "л");
+  assert.equal(r.w.labels.liters, "L");
   assert.ok(r.widget >= 1);
   assert.ok(r.channel >= 1);
   assert.ok(r.sched.length >= 7, JSON.stringify(r.sched.map((n) => n.title)));
   assert.ok(r.sched.every((n) => n.channelId === "gas" && n.extra.profile === "default"));
   assert.ok([...r.sched, ...r.sched2].every((n) => n.isExactNotification === false), "reminders must not ask for the exact-alarm permission");
-  assert.match(r.next, /^Ближайшее: /);
-  assert.equal(r.sched2.filter((n) => /Сфотографируйте/.test(n.title) || n.extra.kind === "level").length, 0);
+  assert.match(r.next, /^Next: /);
+  assert.equal(r.sched2.filter((n) => /Photograph/.test(n.title) || n.extra.kind === "level").length, 0);
   assert.equal(r.nextOff, "");
-  assert.match(r.sum, /^Основной: \d+%$/);
+  assert.match(r.sum, /^Main: \d+%$/);
 });
 
 test("home cards are reordered by long press and drag; the order is kept", { skip }, async () => {
@@ -849,22 +849,22 @@ test("home cards are reordered by long press and drag; the order is kept", { ski
   assert.equal(r.ctxm, true);
   assert.equal(r.o1, "order,hero,level,to");
   assert.equal(r.eaten, true);
-  assert.equal(r.saved, "", "the order is not saved before «Сохранить»");
-  assert.equal(r.saved1, "order,hero,level,to|false|Порядок карточек сохранён");
-  assert.equal(r.kept, "1|home|to,level,hero,order", "back with changes asks; «Остаться» keeps arranging");
+  assert.equal(r.saved, "", "the order is not saved before «Save»");
+  assert.equal(r.saved1, "order,hero,level,to|false|Card order saved");
+  assert.equal(r.kept, "1|home|to,level,hero,order", "back with changes asks; «Stay» keeps arranging");
   assert.equal(r.reverted, "2|settings|to,hero,level,order|to,hero,level,order", "leaving without saving returns to Settings and restores the order");
   assert.equal(r.savedSettings, "settings|to,level,hero,order");
   assert.equal(r.o2, "hero,level,to,order");
   assert.equal(r.scrolled, true);
   assert.equal(r.o3, "hero,level,order,to");
-  assert.deepEqual(r.mode, { on: true, title: "Порядок карточек", save: true, hint: true, bell: true, back: "arrow_back" });
+  assert.deepEqual(r.mode, { on: true, title: "Card order", save: true, hint: true, bell: true, back: "arrow_back" });
   assert.equal(r.up, "level,hero,order,to");
   assert.equal(r.down, "hero,level,order,to");
   assert.equal(r.top, "hero,level,order,to");
   assert.equal(r.now, true);
   assert.equal(r.gripped, "to,hero,level,order");
   assert.equal(r.tapEaten, true);
-  assert.deepEqual(r.off, { on: false, title: "Основной", bell: false, saved: "to,hero,level,order" });
+  assert.deepEqual(r.off, { on: false, title: "Main", bell: false, saved: "to,hero,level,order" });
   assert.equal(r.fromSettings, "home|true");
   assert.equal(r.backOff, "false|settings");
 });
@@ -876,7 +876,7 @@ test("bell: unread count, notification list, long press turns all reminders off 
     const oldP = (state.passport && state.passport.params) || [];
     const due = new Date(Date.now() + 20 * 864e5), dueText = String(due.getDate()).padStart(2, "0") + "." + String(due.getMonth() + 1).padStart(2, "0") + "." + due.getFullYear();
     await post("/api/readings", { date: iso(0), time: "00:01", level: 45 }); state = await api("/api/data");
-    state.passport = await putP([{ k: "Следующее ТО / освидетельствование", v: dueText }]);
+    state.passport = await putP([{ k: "\u0421\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0435 \u0422\u041e / \u043e\u0441\u0432\u0438\u0434\u0435\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u043e\u0432\u0430\u043d\u0438\u0435", v: dueText }]);
     state.settings = await api("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ servicePeriod: { n: 1, unit: "year" }, leadDays: 5 }) }); render();
     gasShell.show("home"); gasShell.open("notify"); await sleep(50);
     const n0 = called("LocalNotifications.schedule").length;
@@ -888,9 +888,9 @@ test("bell: unread count, notification list, long press turns all reminders off 
     const keep = $("m-inbox-days").value + "|" + JSON.parse(localStorage.getItem("gas-mobile")).inboxDays;
     await sleep(700);
     const list = called("LocalNotifications.schedule").at(-1)[1].notifications;
-    const delivery = list.filter((n) => /Пора заказывать газ/.test(n.title) && /запас на заправку — 5 дн\./.test(n.body)).length;
+    const delivery = list.filter((n) => /Time to order gas/.test(n.title) && /refill lead time is 5 days\./.test(n.body)).length;
     const byTitle = (re) => list.find((n) => re.test(n.title));
-    const photo = byTitle(/Сфотографируйте/), svc = byTitle(/Через неделю ТО/), lvl = byTitle(/Пора заказывать/);
+    const photo = byTitle(/Photograph/), svc = byTitle(/Service in a week/), lvl = byTitle(/Time to order/);
     gasShell.show("home");
     const badge0 = $("m-bell-n").hidden;
     __cap.fire("LN:localNotificationReceived", { id: photo.id, extra: { profile: "default" } });
@@ -905,12 +905,12 @@ test("bell: unread count, notification list, long press turns all reminders off 
     const rows = [...$("m-inbox").querySelectorAll("[data-key]")].map((b) => (b.classList.contains("unread") ? "*" : "") + b.querySelector(".m-h").textContent.split(" — ")[0]);
     const allBtn = !$("m-inbox-all").hidden && $("m-log-sel").hidden === false;
     const sects = [...$("m-inbox").querySelectorAll(".m-sect")].map((x) => x.textContent).join(",");
-    [...$("m-inbox").querySelectorAll("[data-inbox]")].find((b) => /Сфотографируйте/.test(b.textContent)).click(); await pick("manual"); await wait(() => $("editor").open); $("ed-close").click();
+    [...$("m-inbox").querySelectorAll("[data-inbox]")].find((b) => /Photograph/.test(b.textContent)).click(); await pick("manual"); await wait(() => $("editor").open); $("ed-close").click();
     const afterTap = $("m-bell-n").textContent;
     gasShell.show("home"); $("m-bell").click(); await sleep(50);
     $("m-inbox").querySelector(".unread [data-inbox]").click(); await wait(() => $("m-sheet").open); $("m-sheet").close(); await sleep(50);
     gasShell.show("home"); $("m-bell").click(); await sleep(50);
-    [...$("m-inbox").querySelectorAll("[data-inbox]")].find((b) => /ТО/.test(b.textContent)).click(); await sleep(80);
+    [...$("m-inbox").querySelectorAll("[data-inbox]")].find((b) => /Service/.test(b.textContent)).click(); await sleep(80);
     const toSvc = gasShell.where;
     gasShell.show("home"); $("m-bell").click(); await sleep(50);
     const other = list.find((n) => n !== photo && n !== lvl && n !== svc);
@@ -936,7 +936,7 @@ test("bell: unread count, notification list, long press turns all reminders off 
     const icon = () => bell.querySelector(".ms").textContent;
     bell.dispatchEvent(new PointerEvent("pointerdown"));
     const ctx = new Event("contextmenu", { cancelable: true }); bell.dispatchEvent(ctx);
-    await wait(() => icon() === "notifications_off" && /выключены/.test($("m-snack").textContent)); await sleep(600);
+    await wait(() => icon() === "notifications_off" && /reminders off/.test($("m-snack").textContent)); await sleep(600);
     bell.click(); await sleep(50);
     const muted = { icon: bell.querySelector(".ms").textContent, off: bell.classList.contains("off"), snack: $("m-snack").textContent, where: gasShell.where, any: $("m-rem-photo").checked || $("m-notify").checked };
     bell.click(); await sleep(50);
@@ -956,18 +956,18 @@ test("bell: unread count, notification list, long press turns all reminders off 
     state.settings = await api("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ servicePeriod: null, leadDays: 14 }) });
     state.passport = await putP(oldP); render(); gasShell.show("home");
     return { when, keep, delivery, badge0, badge, where, rows, allBtn, sects, afterTap, toSvc, live, tapped, actGo, allRead, delOne, short, ctx: ctx.defaultPrevented, muted, tapAfter, back, denied, offIcon };`);
-  assert.equal(r.when, "за 5 дн. до уровня 920 л (запас на заправку)|false");
+  assert.equal(r.when, "5 days before the level 920 L (refill lead time)|false");
   assert.equal(r.keep, "365|365");
   assert.ok(r.delivery >= 1);
   assert.equal(r.badge0, true);
   assert.equal(r.badge, "2|true");
-  assert.equal(r.where, "inbox|Уведомления");
+  assert.equal(r.where, "inbox|Notifications");
   assert.equal(r.rows.length, 3);
   assert.ok(r.rows[0].startsWith("*") && r.rows[1].startsWith("*") && !r.rows[2].startsWith("*"), JSON.stringify(r.rows));
   assert.equal(r.sects, "", "one list, unread first");
   assert.equal(r.allBtn, true);
-  assert.match(r.actGo, /Связаться|Добавить показания|services/);
-  assert.equal(r.delOne, "1|Уведомление удалено");
+  assert.match(r.actGo, /Contact|Add reading|services/);
+  assert.equal(r.delOne, "1|Notification deleted");
   assert.equal(r.afterTap, "1");
   assert.equal(r.toSvc, "services");
   assert.equal(r.live, 1);
@@ -975,26 +975,26 @@ test("bell: unread count, notification list, long press turns all reminders off 
   assert.equal(r.allRead, true);
   assert.equal(r.short, false);
   assert.equal(r.ctx, true);
-  assert.deepEqual(r.muted, { icon: "notifications_off", off: true, snack: "Все напоминания выключены", where: "home", any: false });
+  assert.deepEqual(r.muted, { icon: "notifications_off", off: true, snack: "All reminders off", where: "home", any: false });
   assert.equal(r.tapAfter, "inbox");
-  assert.deepEqual(r.back, { icon: "notifications", snack: "Напоминания включены", all: true, days: "4" });
+  assert.deepEqual(r.back, { icon: "notifications", snack: "Reminders on", all: true, days: "4" });
   assert.equal(r.denied, "notifications_off");
   assert.equal(r.offIcon, "notifications_off");
 });
 
 test("notifications only for the chosen tanks: current, main, all or a list", { skip }, async () => {
   const r = await B.eval(`
-    const d = await post("/api/profiles", { name: "Баня", volume: 2700 });
+    const d = await post("/api/profiles", { name: "Sauna", volume: 2700 });
     await post("/api/readings?p=" + d.id, { date: iso(-30), time: "10:00", level: 64 });
     profiles = (await api("/api/profiles")).profiles;
     gasShell.show("home"); gasShell.open("notify"); await sleep(50);
     $("m-notify").checked = true; $("m-notify").dispatchEvent(new Event("change")); await sleep(200);
     const opts = [...$("m-rem-tanks").options].map((o) => o.value).join(",");
     await switchProfile(d.id); await sleep(700);
-    const ph = called("LocalNotifications.schedule").at(-1)[1].notifications.find((n) => /Сфотографируйте/.test(n.title) && n.extra.profile === d.id);
+    const ph = called("LocalNotifications.schedule").at(-1)[1].notifications.find((n) => /Photograph/.test(n.title) && n.extra.profile === d.id);
     __cap.fire("LN:localNotificationReceived", { id: ph.id, extra: { profile: d.id } }); await sleep(50);
     await switchProfile("default"); await sleep(700);
-    const shown = () => { gasShell.show("home"); gasShell.open("inbox"); return [...$("m-inbox").querySelectorAll(".m-h")].some((x) => x.textContent.includes("Баня")); };
+    const shown = () => { gasShell.show("home"); gasShell.open("inbox"); return [...$("m-inbox").querySelectorAll(".m-h")].some((x) => x.textContent.includes("Sauna")); };
     const all = shown();
     gasShell.open("notify");
     const c0 = called("LocalNotifications.cancel").length;
@@ -1023,7 +1023,7 @@ test("notifications only for the chosen tanks: current, main, all or a list", { 
   assert.deepEqual(B.errors, []);
 });
 
-test("service records: list from the ТО card, add, edit, validation, delete; the next date follows the last record", { skip }, async () => {
+test("service records: list from the Service card, add, edit, validation, delete; the next date follows the last record", { skip }, async () => {
   const r = await B.eval(`
     gasShell.show("home");
     $("m-to").click(); await sleep(80);
@@ -1037,7 +1037,7 @@ test("service records: list from the ТО card, add, edit, validation, delete; t
     const form = { where: gasShell.where, date: $("m-svc-date").value === iso(0), sup: $("m-svc-sup").value, opts: $("m-svc-sup").options.length, del: $("m-svc-del").hidden };
     $("m-svc-date").value = ""; submit("m-svc-form"); await sleep(150);
     const err = $("m-svc-err").textContent;
-    $("m-svc-date").value = iso(-10); $("m-svc-sup").value = "gs"; $("m-svc-cost").value = "2500"; $("m-svc-works").value = "осмотр" + String.fromCharCode(10) + "опрессовка"; $("m-svc-note").value = "без замечаний";
+    $("m-svc-date").value = iso(-10); $("m-svc-sup").value = "gs"; $("m-svc-cost").value = "2500"; $("m-svc-works").value = "inspection" + String.fromCharCode(10) + "pressure test"; $("m-svc-note").value = "no remarks";
     submit("m-svc-form"); await wait(() => gasShell.where === "services" && $("m-svc").querySelector("[data-svc]"));
     const row = $("m-svc").querySelector("[data-svc]").textContent;
     const snack = $("m-snack").textContent;
@@ -1053,7 +1053,7 @@ test("service records: list from the ТО card, add, edit, validation, delete; t
     const kept = gasShell.where;
     window.confirm = () => true;
     const real = window.gasFetch;
-    window.gasFetch = async (p, o) => (/services/.test(p) && o && o.method === "DELETE" ? new Response(JSON.stringify({ error: "нет связи" }), { status: 500 }) : real(p, o));
+    window.gasFetch = async (p, o) => (/services/.test(p) && o && o.method === "DELETE" ? new Response(JSON.stringify({ error: "no connection" }), { status: 500 }) : real(p, o));
     $("m-svc-del").click(); await sleep(150);
     const delErr = $("m-svc-err").textContent;
     window.gasFetch = real;
@@ -1062,23 +1062,23 @@ test("service records: list from the ТО card, add, edit, validation, delete; t
     $("m-svc-id").value = ""; await gasShell.open("service-edit"); $("m-svc-del").click(); await sleep(50);
     state.settings = await api("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ servicePeriod: null }) }); render(); gasShell.show("home");
     return { noPeriod, toTank, empty, form, err, row, snack, head, edit, edited, homeTo, kept, delErr, gone };`);
-  assert.match(r.noPeriod, /^services\|ТО не проводится: период не задан в настройках ёмкости\. Указать/);
+  assert.match(r.noPeriod, /^services\|No service: the period is not set in the tank settings\. Set/);
   assert.equal(r.toTank, "tank|none");
-  assert.match(r.empty, /^Период ТО: 6 месяцев.*Записей о ТО пока нет\. Добавьте кнопкой «\+»\.\|add\|true$/);
+  assert.match(r.empty, /^Service interval: 6 months.*No service records yet\. Add one with “\+”\.\|add\|true$/);
   assert.equal(r.form.where, "service-edit");
   assert.equal(r.form.date, true);
   assert.ok(r.form.opts >= 3);
   assert.equal(r.form.del, true);
-  assert.match(r.err, /Неверная дата/);
-  assert.match(r.row, /Газ-Сервис.*осмотр.*без замечаний.*2.500 ₽/);
-  assert.match(r.snack, /Запись о ТО сохранена/);
-  assert.match(r.head, /следующее ТО: \d\d\.\d\d\.\d{4}/);
+  assert.match(r.err, /Invalid date/);
+  assert.match(r.row, /Gas Service.*inspection.*no remarks.*2.500 ₽/);
+  assert.match(r.snack, /Service record saved/);
+  assert.match(r.head, /next service: \d\d\.\d\d\.\d{4}/);
   assert.equal(r.edit, "service-edit|2500|2|false");
-  assert.ok(!/Газ-Сервис|₽/.test(r.edited), r.edited);
+  assert.ok(!/Gas Service|₽/.test(r.edited), r.edited);
   assert.equal(r.homeTo, true);
   assert.equal(r.kept, "service-edit");
-  assert.equal(r.delErr, "нет связи");
-  assert.match(r.gone, /Запись о ТО удалена/);
+  assert.equal(r.delErr, "no connection");
+  assert.match(r.gone, /Service record deleted/);
 });
 
 test("order now: the current supplier's contacts, a chosen current supplier, no supplier opens the list; share the current tank", { skip }, async () => {
@@ -1096,7 +1096,7 @@ test("order now: the current supplier's contacts, a chosen current supplier, no 
     $("m-sup-list").querySelector('[data-sup="' + other.id + '"]').click(); await sleep(80);
     $("m-top-cur").click(); await sleep(50);
     const fallback = state.suppliers.find((x) => x.id === $("m-order").dataset.curSup) || {};
-    const unstar = [$("m-top-cur").getAttribute("aria-pressed"), $("m-snack").textContent === "Текущий поставщик: " + fallback.short, fallback.id !== other.id, !((view.profile || "default") in (JSON.parse(localStorage.getItem("gas-mobile")).curSup || {}))].join("|");
+    const unstar = [$("m-top-cur").getAttribute("aria-pressed"), $("m-snack").textContent === "Current supplier: " + fallback.short, fallback.id !== other.id, !((view.profile || "default") in (JSON.parse(localStorage.getItem("gas-mobile")).curSup || {}))].join("|");
     $("m-top-cur").click(); await sleep(50); $("m-back").click(); await sleep(50);
     gasShell.show("home");
     const homeSup = $("m-order-sup").textContent;
@@ -1119,7 +1119,7 @@ test("order now: the current supplier's contacts, a chosen current supplier, no 
     $("m-title").click(); await pick("share"); await pick("full"); await sleep(400);
     const cancelled = $("m-snack").hidden || $("m-snack").textContent === "";
     __cap.shareCancel = false;
-    __cap.shareFail = "сбой";
+    __cap.shareFail = "failure";
     $("m-title").click(); await pick("share"); await pick("photos"); await sleep(400);
     const failed = $("m-snack").textContent;
     __cap.shareFail = "";
@@ -1133,17 +1133,17 @@ test("order now: the current supplier's contacts, a chosen current supplier, no 
     gasShell.show("home");
     return { before, after, unstar, homeSup: homeSup.includes(other.short), opts, noSup, types, sent, cancelled, failed, appOnly, round };`);
   assert.equal(r.before, true);
-  assert.equal(r.after, "true|star|Текущий поставщик выбран|false|true|1");
+  assert.equal(r.after, "true|star|Current supplier set|false|true|1");
   assert.equal(r.unstar, "false|true|true|true");
   assert.equal(r.homeSup, true);
   assert.match(r.opts, /card$/);
   assert.equal(r.noSup, "suppliers|add");
-  assert.equal(r.types, "Поделиться: Основной,full,both,data,photos,app");
+  assert.equal(r.types, "Share: Main,full,both,data,photos,app");
   assert.match(r.appOnly, /^gazgolder-settings-.+\.zip:app-settings\.json,gazgolder\.json$/);
   assert.equal(r.round, "50%");
   assert.match(r.sent, /^gazgolder-.+-no-photos\.zip$/);
   assert.equal(r.cancelled, true);
-  assert.match(r.failed, /Не удалось: сбой/);
+  assert.match(r.failed, /Failed: failure/);
 });
 
 test("analytics: dashboards are reordered and saved like home cards; consumption shows one period column, years as cards", { skip }, async () => {
@@ -1183,11 +1183,11 @@ test("analytics: dashboards are reordered and saved like home cards; consumption
   assert.equal(r.long, "true|stats");
   assert.equal(r.dragged, "plan,months,stats,level");
   assert.equal(r.reverted, "1|level,plan,months,stats|false");
-  assert.equal(r.cols, "Средний расход,6 месяцев");
+  assert.equal(r.cols, "Average consumption,6 months");
   assert.equal(r.seg, true);
   assert.equal(r.years, "grid|true|false");
   assert.equal(r.wide, true);
-  assert.equal(r.plan, "grid|Уровень,Влезет,Цена ≈,Сумма ≈|true");
+  assert.equal(r.plan, "grid|Level,Fits,Price ≈,Total ≈|true");
 });
 
 test("the home card order goes into the app settings of an archive and comes back on import", { skip }, async () => {
@@ -1223,35 +1223,35 @@ test("the home card order goes into the app settings of an archive and comes bac
 test("Google Drive: turn on, sync, share, stop sharing, per-tank switch, photos options, turn off", { skip }, async () => {
   const r = await B.eval(`
     $("m-sync").checked = true; $("m-sync").dispatchEvent(new Event("change"));
-    await wait(() => /Синхронизировано/.test($("m-sync-st").textContent));
+    await wait(() => /Synced/.test($("m-sync-st").textContent));
     const files = [...__cap.cloud.files.values()].map((f) => f.name);
     const acc = $("m-sync-acc").textContent;
     $("m-mem-email").value = "b@example.com"; $("m-mem-add").click();
-    await wait(() => /Доступ открыт/.test($("m-mem-st").textContent));
+    await wait(() => /Shared/.test($("m-mem-st").textContent));
     await wait(() => document.querySelector("#m-mem .m-chip"));
     const chip = document.querySelector("#m-mem .m-chip").textContent;
     document.querySelector("#m-mem .m-chip").click();
-    await wait(() => /Доступ закрыт/.test($("m-mem-st").textContent));
+    await wait(() => /Sharing stopped/.test($("m-mem-st").textContent));
     $("m-mem-email").value = "bad"; $("m-mem-add").click();
-    await wait(() => /Неверный адрес/.test($("m-mem-st").textContent));
+    await wait(() => /Invalid e-mail address/.test($("m-mem-st").textContent));
     $("m-sync-photos").checked = false; $("m-sync-photos").dispatchEvent(new Event("change"));
     $("m-sync-wifi").checked = false; $("m-sync-wifi").dispatchEvent(new Event("change"));
     await sleep(300);
     const wifiDisabled = $("m-sync-wifi").disabled;
     $("m-sync-photos").checked = true; $("m-sync-photos").dispatchEvent(new Event("change"));
     $("m-sync-tank").checked = false; $("m-sync-tank").dispatchEvent(new Event("change"));
-    await wait(() => /не синхронизируется/.test($("m-sync-st").textContent));
+    await wait(() => /not synced/.test($("m-sync-st").textContent));
     $("m-sync-tank").checked = true; $("m-sync-tank").dispatchEvent(new Event("change"));
     await sleep(300);
     __cap.authFails = 1;
     const tok = called("GasDrive.clearToken").length;
     $("m-sync-now").click();
-    await wait(() => /Синхронизировано/.test($("m-sync-st").textContent));
+    await wait(() => /Synced/.test($("m-sync-st").textContent));
     $("pf-sel").dispatchEvent(new Event("change"));
     await sleep(400);
     return { files, acc, chip, wifiDisabled };`);
-  assert.ok(r.files.includes("Gazgolder") && r.files.includes("Основной") && r.files.includes("Gazgolder — Основной.json"), r.files.join(", "));
-  assert.equal(r.acc, "Аккаунт: me@example.com");
+  assert.ok(r.files.includes("Gazgolder") && r.files.includes("Main") && r.files.includes("Gazgolder — Main.json"), r.files.join(", "));
+  assert.equal(r.acc, "Account: me@example.com");
   assert.equal(r.chip, "b@example.com ×");
   assert.equal(r.wifiDisabled, true);
 });
@@ -1261,14 +1261,14 @@ test("Google Drive: open a tank shared by someone else and allow access to their
     const other = __cap.cloud.client("other@example.com");
     const png = (await dial(30)).bytes;
     const photo = await other.create({ name: "n1.png", appProperties: { gazgolder: "photo", kind: "img" } }, png);
-    const tables = { "gas_levels.csv": "\\uFEFFдата;время;фото;уровень_%;примечание\\r\\n" + iso(-3) + ";09:00:00;n1.png;66;\\r\\n" };
-    const body = { format: "gazgolder-sync", version: 1, name: "Соседская", owner: "other@example.com", members: ["me@example.com"], tables, photos: { "img/n1.png": { id: photo.id } } };
-    const f = await other.create({ name: "Gazgolder — Соседская.json", appProperties: { gazgolder: "data" } }, new TextEncoder().encode(JSON.stringify(body)));
+    const tables = { "gas_levels.csv": "\\uFEFF\\u0434\\u0430\\u0442\\u0430;\\u0432\\u0440\\u0435\\u043c\\u044f;\\u0444\\u043e\\u0442\\u043e;\\u0443\\u0440\\u043e\\u0432\\u0435\\u043d\\u044c_%;\\u043f\\u0440\\u0438\\u043c\\u0435\\u0447\\u0430\\u043d\\u0438\\u0435\\r\\n" + iso(-3) + ";09:00:00;n1.png;66;\\r\\n" };
+    const body = { format: "gazgolder-sync", version: 1, name: "Neighbours", owner: "other@example.com", members: ["me@example.com"], tables, photos: { "img/n1.png": { id: photo.id } } };
+    const f = await other.create({ name: "Gazgolder — Neighbours.json", appProperties: { gazgolder: "data" } }, new TextEncoder().encode(JSON.stringify(body)));
     await other.share(f.id, "me@example.com");
     await other.share(photo.id, "me@example.com", { role: "reader" });
     __cap.picked = [f.id];
     $("m-join").click();
-    await wait(() => /Готово/.test($("m-mem-st").textContent), 8000);
+    await wait(() => /Done/.test($("m-mem-st").textContent), 8000);
     const name = curProfile().name, levels = state.readings.map((x) => x.level);
     await wait(() => !$("m-sync-access").hidden);
     const label = $("m-sync-access").textContent, owner = $("m-mem").textContent;
@@ -1278,13 +1278,13 @@ test("Google Drive: open a tank shared by someone else and allow access to their
     const got = [...__cap.files.keys()].some((k) => k.endsWith("/img/n1.png"));
     __cap.picked = [f.id];
     $("m-join").click();
-    await wait(() => /уже подключена/.test($("m-mem-st").textContent), 8000);
+    await wait(() => /already connected/.test($("m-mem-st").textContent), 8000);
     await switchProfile("default");
     return { name, levels, label, owner, got };`);
-  assert.equal(r.name, "Соседская");
+  assert.equal(r.name, "Neighbours");
   assert.deepEqual(r.levels, [66]);
-  assert.equal(r.label, "Открыть доступ к фото (1)…");
-  assert.match(r.owner, /Владелец: other@example.com/);
+  assert.equal(r.label, "Allow access to photos (1)…");
+  assert.match(r.owner, /Owner: other@example.com/);
   assert.equal(r.got, true);
 });
 
@@ -1296,22 +1296,22 @@ test("Google Drive: a deleted data file can be uploaded again; turning sync off 
     await wait(() => !$("m-sync-reup").hidden);
     const gone = $("m-sync-st").textContent;
     $("m-sync-reup").click();
-    await wait(() => /Синхронизировано/.test($("m-sync-st").textContent), 8000);
+    await wait(() => /Synced/.test($("m-sync-st").textContent), 8000);
     const live = [...__cap.cloud.files.values()].filter((f) => f.appProperties.gazgolder === "data" && !f.trashed).length;
     $("m-sync").checked = false; $("m-sync").dispatchEvent(new Event("change"));
-    await wait(() => /выключена/.test($("m-sync-st").textContent));
+    await wait(() => /Sync is off/.test($("m-sync-st").textContent));
     return { gone, live, hidden: $("m-sync-opts").hidden };`);
-  assert.match(r.gone, /удалён или закрыт/);
+  assert.match(r.gone, /deleted or closed/);
   assert.equal(r.live, 2);
   assert.equal(r.hidden, true);
 });
 
 test("archive: default folder or a chosen one, which tanks, which parts, save now", { skip }, async () => {
   const r = await B.eval(`
-    await post("/api/profiles", { name: "Дача" });
+    await post("/api/profiles", { name: "Cottage" });
     profiles = (await api("/api/profiles")).profiles; render(); await sleep(500);
     $("m-arch").checked = true; $("m-arch").dispatchEvent(new Event("change"));
-    await wait(() => /Сохранено архивов: 2/.test($("m-arch-st").textContent));
+    await wait(() => /Archives saved: 2/.test($("m-arch-st").textContent));
     const def = JSON.parse(__cap.prefs.get("gas-archive"));
     const where0 = $("m-arch-where").closest(".m-pick").querySelector(".m-s").textContent + "|" + $("m-arch-pick").hidden;
     $("m-arch-days").value = "30"; $("m-arch-days").dispatchEvent(new Event("change"));
@@ -1346,7 +1346,7 @@ test("archive: default folder or a chosen one, which tanks, which parts, save no
     await sleep(300);
     $("m-arch-st").textContent = "";
     $("m-arch-now").click();
-    await wait(() => /Сохранено архивов/.test($("m-arch-st").textContent));
+    await wait(() => /Archives saved/.test($("m-arch-st").textContent));
     await api("/api/profiles?id=" + other, { method: "DELETE" }); profiles = (await api("/api/profiles")).profiles; render();
     const nTanks = profiles.length + 1;
     return { nTanks, def, where0, main, boxes, listed, back, full, cfg, tree: tree.tree + "|" + tree.where, dir: $("m-arch-dir").textContent, runs: called("GasFolder.run").length, sched: called("GasFolder.schedule").length };`);
@@ -1359,7 +1359,7 @@ test("archive: default folder or a chosen one, which tanks, which parts, save no
   assert.equal(r.back, true);
   assert.equal(r.full, true);
   assert.deepEqual({ on: r.cfg.on, days: r.cfg.days, photos: r.cfg.photos, data: r.cfg.data, app: r.cfg.app, keep: r.cfg.keep, defaultName: r.cfg.defaultName },
-    { on: true, days: 30, photos: false, data: true, app: "", keep: 5, defaultName: "Основной" });
+    { on: true, days: 30, photos: false, data: true, app: "", keep: 5, defaultName: "Main" });
   assert.equal(r.tree, "content://tree/backups|tree");
   assert.equal(r.dir, "Backups");
   assert.ok(r.runs >= 2 && r.sched >= 1);
@@ -1389,7 +1389,7 @@ test("photos shared from another app open in the reading editor and leave the ca
     __cap.sharedBroken = true; __cap.fire("GasNative:shared", {}); await sleep(200);
     __cap.sharedBroken = false; __cap.fire("GasNative:shared", {}); await sleep(200);
     return { first, second, left, quiet: !$("editor").open, taken: called("GasNative.takeShared").length };`);
-  assert.deepEqual(r.first, { file: "telegram-photo.png", date: "", queue: "ещё в очереди: 1" });
+  assert.deepEqual(r.first, { file: "telegram-photo.png", date: "", queue: "in queue: 1" });
   assert.deepEqual(r.second, { file: "IMG-20261108-WA0003.png", date: "2026-11-08" });
   assert.deepEqual(r.left, []);
   assert.equal(r.quiet, true);
@@ -1419,7 +1419,7 @@ test("guided camera → automatic recognition → saved reading → a recognitio
     $("m-guided").checked = true; $("m-guided").dispatchEvent(new Event("change"));
     $("m-autorecog").checked = true; $("m-autorecog").dispatchEvent(new Event("change"));
     return { res, lvl, stats };`);
-  assert.match(r.res, /Уровень по стрелке: 4[6-8]%/);
+  assert.match(r.res, /Level by the needle: 4[6-8]%/);
   assert.match(r.lvl, /^4[6-8]$/);
   assert.ok(r.stats >= 1);
 });
@@ -1435,7 +1435,7 @@ test("camera shots are saved to the phone gallery: guided camera, system camera,
     await wait(() => __cap.gallery.length === 1 && $("editor").open);
     $("ed-close").click();
     const guided = __cap.gallery[0];
-    const shot = new File([d.bytes], "камера 1.png", { type: "image/png" });
+    const shot = new File([d.bytes], "câmara 1.png", { type: "image/png" });
     const inp = $("m-camera-file"), dt = new DataTransfer(); dt.items.add(shot); inp.files = dt.files; inp.dispatchEvent(new Event("change"));
     await wait(() => __cap.gallery.length === 2 && $("editor").open);
     $("ed-close").click(); await sleep(100);
@@ -1445,7 +1445,7 @@ test("camera shots are saved to the phone gallery: guided camera, system camera,
     await wait(() => /Android 10/.test($("m-snack").textContent)); const old = $("m-snack").textContent;
     await wait(() => $("editor").open); $("ed-close").click();
     __cap.galleryFail = "FAILED"; $("m-camera").click();
-    await wait(() => /галерею: no space/.test($("m-snack").textContent)); const failed = $("m-snack").textContent;
+    await wait(() => /gallery: no space/.test($("m-snack").textContent)); const failed = $("m-snack").textContent;
     await wait(() => $("editor").open); $("ed-close").click();
     __cap.galleryFail = "";
     $("m-gallery").value = "app"; $("m-gallery").dispatchEvent(new Event("change", { bubbles: true }));
@@ -1459,13 +1459,13 @@ test("camera shots are saved to the phone gallery: guided camera, system camera,
     __cap.capturePath = "";
     return { guided, sys, left, old, failed, off, album };`);
   assert.deepEqual(r.guided, { path: "file:///fake/cache/camera/IMG_20261114_090000.png", name: "IMG_20261114_090000.png", album: "camera", exists: true });
-  assert.equal(r.album, "app|в галерею, в папку «Gazgolder»");
-  assert.equal(r.sys.name, "камера 1.png");
-  assert.match(r.sys.path, /^file:\/\/\/fake\/cache\/gallery\/\d+-_+_1\.png$/);
+  assert.equal(r.album, "app|to the gallery, “Gazgolder” folder");
+  assert.equal(r.sys.name, "câmara 1.png");
+  assert.match(r.sys.path, /^file:\/\/\/fake\/cache\/gallery\/\d+-c_mara_1\.png$/);
   assert.equal(r.sys.exists, true);
   assert.equal(r.left, 0);
-  assert.match(r.old, /с Android 10/);
-  assert.match(r.failed, /Не удалось сохранить фото в галерею: no space/);
+  assert.match(r.old, /Android 10\+/);
+  assert.match(r.failed, /Could not save the photo to the gallery: no space/);
   assert.deepEqual(r.off, { calls: 0, saved: "off" });
 });
 
@@ -1476,15 +1476,15 @@ test("recognition failure is explained; a broken photo gives an error message", 
     await uploadFiles([new File([d.bytes], "few.png", { type: "image/png" })]);
     await wait(() => !$("m-recog-row").hidden);
     $("m-recog").click();
-    await wait(() => /цифры шкалы/.test($("m-recog-st").textContent));
+    await wait(() => /Scale digits/.test($("m-recog-st").textContent));
     const few = $("m-recog-st").textContent;
     __cap.ocr = null;
     $("m-recog").click();
-    await wait(() => /Не удалось распознать/.test($("m-recog-st").textContent));
+    await wait(() => /Recognition failed/.test($("m-recog-st").textContent));
     const fail = $("m-recog-st").textContent;
     $("ed-close").click();
     return { few, fail };`);
-  assert.match(r.few, /Не нашёл цифры шкалы/);
+  assert.match(r.few, /Scale digits not found/);
   assert.match(r.fail, /no text/);
 });
 
@@ -1495,19 +1495,19 @@ test("receipt photo fills the refuel form", { skip }, async () => {
       const dt = new DataTransfer(); dt.items.add(new File([(await dial(1)).bytes], "check.jpg"));
       $("rf-err").textContent = ""; $("m-rf-receipt-file").files = dt.files;
       $("m-rf-receipt-file").dispatchEvent(new Event("change"));
-      await wait(() => $("rf-err").textContent && !/Читаю/.test($("rf-err").textContent));
+      await wait(() => $("rf-err").textContent && !/Reading/.test($("rf-err").textContent));
       return { l: $("rf-liters").value, p: $("rf-price").value, t: $("rf-total").value, d: $("rf-date").value, msg: $("rf-err").textContent };
     };
     $("m-rf-receipt").click();
-    const a = await fill(["2 150,00 л x 32,50", "ИТОГО 69 875,00", "12.10.2026 14:31"]);
-    const b = await fill(["Отпущено 2000 л", "ИТОГО 61000"]);
-    const c = await fill(["Спасибо!"]);
+    const a = await fill(["2 150,00 \\u043b x 32,50", "\\u0418\\u0422\\u041e\\u0413\\u041e 69 875,00", "12.10.2026 14:31"]);
+    const b = await fill(["\\u041e\\u0442\\u043f\\u0443\\u0449\\u0435\\u043d\\u043e 2000 \\u043b", "\\u0418\\u0422\\u041e\\u0413\\u041e 61000"]);
+    const c = await fill(["Thank you!"]);
     $("rf-form").reset();
     return { a, b, c };`);
   assert.deepEqual([+r.a.l, +r.a.p, +r.a.t, r.a.d], [2150, 32.5, 69875, "2026-10-12"]);
-  assert.match(r.a.msg, /проверьте перед сохранением/);
-  assert.match(r.b.msg, /частично/);
-  assert.match(r.c.msg, /не нашлось/);
+  assert.match(r.a.msg, /check before saving/);
+  assert.match(r.b.msg, /Partly/);
+  assert.match(r.c.msg, /No liters or total found/);
 });
 
 test("app links from shortcuts and the widget, back button, resume", { skip }, async () => {
@@ -1564,22 +1564,22 @@ test("send a tank archive and import it back as a new tank", { skip }, async () 
 
     const fz = window.fflate;
     const zip = fz.zipSync({
-      "Дача/gazgolder.json": fz.strToU8(JSON.stringify({ format: "gazgolder", version: 1, name: "Импортная" })),
-      "Дача/gas_levels.csv": fz.strToU8("\\uFEFFдата;время;фото;уровень_%;примечание\\r\\n2026-10-01;09:00:00;a.png;55;\\r\\n"),
-      "Дача/img/a.png": (await dial(55)).bytes,
-      "Дача/img/../evil.png": (await dial(55)).bytes,
-      "Дача/notes.txt": fz.strToU8("skip"),
+      "Cottage/gazgolder.json": fz.strToU8(JSON.stringify({ format: "gazgolder", version: 1, name: "Imported" })),
+      "Cottage/gas_levels.csv": fz.strToU8("\\uFEFF\\u0434\\u0430\\u0442\\u0430;\\u0432\\u0440\\u0435\\u043c\\u044f;\\u0444\\u043e\\u0442\\u043e;\\u0443\\u0440\\u043e\\u0432\\u0435\\u043d\\u044c_%;\\u043f\\u0440\\u0438\\u043c\\u0435\\u0447\\u0430\\u043d\\u0438\\u0435\\r\\n2026-10-01;09:00:00;a.png;55;\\r\\n"),
+      "Cottage/img/a.png": (await dial(55)).bytes,
+      "Cottage/img/../evil.png": (await dial(55)).bytes,
+      "Cottage/notes.txt": fz.strToU8("skip"),
     });
-    const dt = new DataTransfer(); dt.items.add(new File([zip], "Дача.zip", { type: "application/zip" }));
+    const dt = new DataTransfer(); dt.items.add(new File([zip], "Cottage.zip", { type: "application/zip" }));
     $("m-import").click();
     $("m-import-file").files = dt.files; $("m-import-file").dispatchEvent(new Event("change"));
-    await wait(() => /Загружено/.test($("m-load-st").textContent), 8000);
+    await wait(() => /Imported/.test($("m-load-st").textContent), 8000);
     const msg = $("m-load-st").textContent, name = curProfile().name, levels = state.readings.map((x) => x.level);
     const bad = new DataTransfer(); bad.items.add(new File([new Uint8Array([1, 2, 3])], "bad.zip"));
     $("m-import-file").files = bad.files; $("m-import-file").dispatchEvent(new Event("change"));
-    await wait(() => /В архиве нет данных газгольдера/.test($("m-load-st").textContent), 8000);
+    await wait(() => /The archive has no tank data/.test($("m-load-st").textContent), 8000);
     const after = profiles.length;
-    const appSet = { format: "gazgolder-app", version: 1, lang: "ru", theme: "dark", view: { unit: "pct" }, mobile: { homeRate: "week", arch: { days: 30 }, rem: { photo: { on: false, days: 9 } } } };
+    const appSet = { format: "gazgolder-app", version: 1, lang: "en", theme: "dark", view: { unit: "pct" }, mobile: { homeRate: "week", arch: { days: 30 }, rem: { photo: { on: false, days: 9 } } } };
     const only = fz.zipSync({ "gazgolder.json": fz.strToU8(JSON.stringify({ format: "gazgolder", kind: "app" })), "app-settings.json": fz.strToU8(JSON.stringify(appSet)) });
     const feed = async (bytes, name) => { const d = new DataTransfer(); d.items.add(new File([bytes], name)); $("m-import-file").files = d.files; $("m-import-file").dispatchEvent(new Event("change")); };
     await feed(only, "settings.zip");
@@ -1587,8 +1587,8 @@ test("send a tank archive and import it back as a new tank", { skip }, async () 
     const applied = { unit: view.unit, theme: document.documentElement.dataset.theme, days: $("m-photo-days").value, arch: $("m-arch-days").value, tanks: (await api("/api/profiles")).profiles.length };
     window.confirm = () => false;
     appSet.mobile.homeRate = "day";
-    await feed(fz.zipSync({ "x/gazgolder.json": fz.strToU8(JSON.stringify({ format: "gazgolder", name: "С настройками", main: true, currentSupplier: "s20260101000000" })), "x/suppliers.json": fz.strToU8(JSON.stringify({ suppliers: [{ id: "s20260101000000", short: "Импортёр" }] })), "x/gas_levels.csv": fz.strToU8("\\uFEFFдата;время;фото;уровень_%;примечание\\r\\n2026-10-01;09:00:00;;40;\\r\\n"), "x/app-settings.json": fz.strToU8(JSON.stringify(appSet)) }), "x.zip");
-    await wait(() => curProfile().name === "С настройками", 8000); await sleep(300);
+    await feed(fz.zipSync({ "x/gazgolder.json": fz.strToU8(JSON.stringify({ format: "gazgolder", name: "With settings", main: true, currentSupplier: "s20260101000000" })), "x/suppliers.json": fz.strToU8(JSON.stringify({ suppliers: [{ id: "s20260101000000", short: "Importer" }] })), "x/gas_levels.csv": fz.strToU8("\\uFEFF\\u0434\\u0430\\u0442\\u0430;\\u0432\\u0440\\u0435\\u043c\\u044f;\\u0444\\u043e\\u0442\\u043e;\\u0443\\u0440\\u043e\\u0432\\u0435\\u043d\\u044c_%;\\u043f\\u0440\\u0438\\u043c\\u0435\\u0447\\u0430\\u043d\\u0438\\u0435\\r\\n2026-10-01;09:00:00;;40;\\r\\n"), "x/app-settings.json": fz.strToU8(JSON.stringify(appSet)) }), "x.zip");
+    await wait(() => curProfile().name === "With settings", 8000); await sleep(300);
     const declined = JSON.parse(localStorage.getItem("gas-mobile")).homeRate;
     const cs = () => JSON.parse(localStorage.getItem("gas-mobile")).curSup, impId = view.profile;
     const impSup = cs()[impId], impMain = impId !== "default";
@@ -1597,7 +1597,7 @@ test("send a tank archive and import it back as a new tank", { skip }, async () 
     await makeMain(impId); const moved = { main: cs().default, other: cs()[impId] };
     window.confirm = () => false;
     await feed(fz.zipSync({ "app-settings.json": fz.strToU8("{broken") }), "y.zip");
-    await wait(() => /нет данных/.test($("m-load-st").textContent), 8000);
+    await wait(() => /no tank data/.test($("m-load-st").textContent), 8000);
     window.confirm = () => true;
     await feed(only, "settings.zip");
     await wait(() => document.documentElement.dataset.theme === "dark"); await sleep(200);
@@ -1606,11 +1606,11 @@ test("send a tank archive and import it back as a new tank", { skip }, async () 
     return { msg, name, levels, after, count: (await api("/api/profiles")).profiles.length, lite, full: full.length, appOnly, all, appEntries, fullEntries, applied, declined, impSup, impMain, swapped, moved };`);
   assert.equal(r.impSup, "s20260101000000");
   assert.equal(r.impMain, true, "declining «make main» keeps the imported tank as a regular one");
-  assert.deepEqual(r.swapped, { main: "s20260101000000", other: r.swapped.other, name: "С настройками" });
+  assert.deepEqual(r.swapped, { main: "s20260101000000", other: r.swapped.other, name: "With settings" });
   assert.notEqual(r.swapped.other, "s20260101000000");
   assert.deepEqual(r.moved, { main: r.swapped.other, other: "s20260101000000" });
-  assert.match(r.msg, /Загружено: «Импортная», файлов: 2/);
-  assert.equal(r.name, "Импортная");
+  assert.match(r.msg, /Imported: «Imported», files: 2/);
+  assert.equal(r.name, "Imported");
   assert.deepEqual(r.levels, [55]);
   assert.equal(r.count, r.after + 1, "a broken archive leaves no empty tank");
   assert.match(r.lite[0], /-no-photos\.zip$/);
@@ -1638,29 +1638,29 @@ test("Google sign-in: a failed sign-in, an expired token, a consent request and 
   const r = await B.eval(`
     __cap.authFails = 1;
     $("m-sync").checked = true; $("m-sync").dispatchEvent(new Event("change"));
-    await wait(() => /Не удалось войти/.test($("m-sync-st").textContent));
+    await wait(() => /Could not sign in/.test($("m-sync-st").textContent));
     const failed = $("m-sync-st").textContent;
     $("m-sync").checked = true; $("m-sync").dispatchEvent(new Event("change"));
-    await wait(() => /Синхронизировано/.test($("m-sync-st").textContent), 8000);
+    await wait(() => /Synced/.test($("m-sync-st").textContent), 8000);
     const clears = called("GasDrive.clearToken").length;
     __cap.expireOnce = true; __cap.authFails = 1;
     $("m-sync-st").textContent = "";
     $("m-sync-now").click();
-    await wait(() => /Синхронизировано/.test($("m-sync-st").textContent), 8000);
+    await wait(() => /Synced/.test($("m-sync-st").textContent), 8000);
     const cleared = called("GasDrive.clearToken").length - clears;
     const interactive = called("GasDrive.authorize").filter((c) => c[1] && c[1].interactive).length;
     $("m-sync").checked = false; $("m-sync").dispatchEvent(new Event("change"));
-    await wait(() => /выключена/.test($("m-sync-st").textContent));
+    await wait(() => /Sync is off/.test($("m-sync-st").textContent));
     __cap.user = "new@example.com";
     $("m-sync").checked = true; $("m-sync").dispatchEvent(new Event("change"));
-    await wait(() => /new@example.com/.test($("m-sync-acc").textContent) && /Синхронизировано/.test($("m-sync-st").textContent), 8000);
+    await wait(() => /new@example.com/.test($("m-sync-acc").textContent) && /Synced/.test($("m-sync-st").textContent), 8000);
     const mine = [...__cap.cloud.files.values()].filter((f) => f.owner === "new@example.com" && f.appProperties.gazgolder === "data").length;
     __cap.expireOnce = true;
     $("m-sync-st").textContent = "";
     $("m-sync-now").click();
-    await wait(() => /Синхронизировано/.test($("m-sync-st").textContent), 8000);
+    await wait(() => /Synced/.test($("m-sync-st").textContent), 8000);
     return { failed, cleared, interactive, mine };`);
-  assert.match(r.failed, /Не удалось войти: Google access needs confirmation/);
+  assert.match(r.failed, /Could not sign in: Google access needs confirmation/);
   assert.equal(r.cleared, 1);
   assert.ok(r.interactive >= 3);
   assert.ok(r.mine >= 1);
@@ -1669,7 +1669,7 @@ test("Google sign-in: a failed sign-in, an expired token, a consent request and 
 test("archive errors are shown; the camera falls back to the system camera app", { skip }, async () => {
   const r = await B.eval(`
     __cap.archNoAccess = true; $("m-arch-now").click();
-    await wait(() => /Нет доступа к папке/.test($("m-arch-st").textContent));
+    await wait(() => /No access to the folder/.test($("m-arch-st").textContent));
     const a = $("m-arch-st").textContent;
     __cap.archNoAccess = false; __cap.archFail = true; $("m-arch-now").click();
     await wait(() => /disk full/.test($("m-arch-st").textContent));
@@ -1681,8 +1681,8 @@ test("archive errors are shown; the camera falls back to the system camera app",
     $("m-arch").checked = false; $("m-arch").dispatchEvent(new Event("change"));
     await sleep(200);
     return { a, b, clicked, off: JSON.parse(__cap.prefs.get("gas-archive")).on };`);
-  assert.match(r.a, /выберите её заново/);
-  assert.match(r.b, /Не удалось сохранить архив: disk full/);
+  assert.match(r.a, /choose it again/);
+  assert.match(r.b, /Could not save the archive: disk full/);
   assert.equal(r.clicked, true);
   assert.equal(r.off, false);
 });
@@ -1694,13 +1694,13 @@ test("data that arrives by sync while a dialog is open is reloaded after the dia
     const st = JSON.parse(new TextDecoder().decode(__cap.files.get("/fake/data/data/.sync/default.json")));
     const c = __cap.cloud.client(__cap.user);
     const d = JSON.parse(new TextDecoder().decode(await c.download(st.fileId)));
-    d.tables["gas_levels.csv"] += iso(-1) + ";07:00:00;;33;с другого телефона" + String.fromCharCode(13, 10);
+    d.tables["gas_levels.csv"] += iso(-1) + ";07:00:00;;33;from another phone" + String.fromCharCode(13, 10);
     await c.update(st.fileId, {}, new TextEncoder().encode(JSON.stringify(d)));
     $("manual").click();
     await wait(() => $("editor").open);
     $("m-sync-st").textContent = "";
     $("m-sync-now").click();
-    await wait(() => /Синхронизировано/.test($("m-sync-st").textContent), 8000);
+    await wait(() => /Synced/.test($("m-sync-st").textContent), 8000);
     const during = state.readings.length;
     $("ed-close").click();
     await wait(() => state.readings.length > before, 8000);
@@ -1709,19 +1709,19 @@ test("data that arrives by sync while a dialog is open is reloaded after the dia
   assert.equal(r.after, r.before + 1);
 });
 
-test("journal shows ТО; lists select and delete several; edit screens save and delete from the app bar and ask before leaving; date and time pickers; sheets close on a tap outside; supplier logo circle", { skip }, async () => {
+test("journal shows Service; lists select and delete several; edit screens save and delete from the app bar and ask before leaving; date and time pickers; sheets close on a tap outside; supplier logo circle", { skip }, async () => {
   const r = await B.eval(`
     const pick = async (key) => { await wait(() => $("m-sheet").open); document.querySelector('#m-sheet-b [data-pick="' + key + '"]').click(); await sleep(150); };
     const put = (body) => api("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     state.settings = await put({ servicePeriod: { n: 1, unit: "year" } });
-    await post("/api/services", { date: iso(-30), works: "осмотр\\nпроверка", cost: "1500" });
+    await post("/api/services", { date: iso(-30), works: "inspection\\ncheck", cost: "1500" });
     state = await api("/api/data"); render(); gasShell.show("log"); await sleep(50);
     const log = { chip: !$("m-log-chips").querySelector('[data-filter="services"]').hidden, rows: $("m-log").querySelectorAll("[data-svc]").length, text: $("m-log").querySelector("[data-svc]").textContent.replace(/\\s+/g, " ") };
     $("m-log-chips").querySelector('[data-filter="services"]').click(); await sleep(30);
     log.only = $("m-log").querySelectorAll("[data-key]").length === 1;
     $("m-log").querySelector("[data-svc]").click(); await sleep(50);
     const bar = { where: gasShell.where, save: !$("m-top-save").hidden, del: !$("m-top-del").hidden, fab: $("m-fab").hidden, readonly: $("m-svc-date").readOnly };
-    $("m-svc-note").value = "изменено";
+    $("m-svc-note").value = "edited";
     window.confirm = () => false; $("m-back").click(); await sleep(100);
     const stayed = gasShell.where;
     window.confirm = () => true; __cap.fire("App:backButton"); await wait(() => gasShell.where === "log");
@@ -1746,7 +1746,7 @@ test("journal shows ТО; lists select and delete several; edit screens save and
     const marked = !!$("m-sheet-b").querySelector('.m-day.on[data-day="' + picked + '"]') && !$("m-sheet-b").querySelector('[data-day="-"]');
     $("m-sheet-b").querySelector('[data-day="' + iso(0) + '"]').click(); await sleep(50);
     const todayPicked = $("m-svc-date").value === iso(0);
-    $("m-svc-works").value = "замена клапана";
+    $("m-svc-works").value = "valve replacement";
     $("m-top-save").click(); await wait(() => gasShell.where === "log" && state.services.length === 2);
     $("m-log-sel").click(); await sleep(30); $("m-sel-all").click(); await sleep(30);
     const selN = $("m-title-t").textContent + "|" + $("m-log").querySelectorAll(".m-li.sel").length;
@@ -1760,13 +1760,13 @@ test("journal shows ТО; lists select and delete several; edit screens save and
     const svcMode = $("m-title-t").textContent + "|" + $("m-svc").querySelectorAll(".m-check").length;
     $("m-svc").querySelectorAll("[data-key]")[1].click(); await sleep(30);
     $("m-sel-del").click(); await wait(() => state.services.length === 0);
-    await post("/api/suppliers", { id: "x1", short: "Альфа" }); await post("/api/suppliers", { id: "x2", short: "Бета" });
+    await post("/api/suppliers", { id: "x1", short: "Alpha" }); await post("/api/suppliers", { id: "x2", short: "Beta" });
     const rf = await post("/api/refuels", { date: iso(-2), liters: 100, price: 40, supplier: "x1" });
     state = await api("/api/data"); render();
     gasShell.show("more"); gasShell.open("suppliers"); await sleep(50);
     $("m-log-sel").click(); await sleep(20);
     $("m-sup-list").querySelector('[data-key="x1"]').click(); $("m-sup-list").querySelector('[data-key="x2"]').click(); await sleep(20);
-    $("m-sel-del").click(); await wait(() => /Ошибка/.test($("m-snack").textContent));
+    $("m-sel-del").click(); await wait(() => /Error/.test($("m-snack").textContent));
     const sup = { snack: $("m-snack").textContent, left: state.suppliers.some((x) => x.id === "x1") && !state.suppliers.some((x) => x.id === "x2"), still: (gasShell.selected || []).join(",") };
     __cap.fire("App:backButton"); await sleep(20);
     sup.off = gasShell.selected + "|" + gasShell.where;
@@ -1830,16 +1830,16 @@ test("journal shows ТО; lists select and delete several; edit screens save and
     pp.sheet = $("m-sheet-h").textContent + "|" + !!$("m-pk");
     $("m-sheet-b").querySelector('[data-p="ok"]').click(); await sleep(30);
     pp.err = $("m-pk-err").textContent + "|" + $("m-sheet").open;
-    $("m-pk").value = "Клапан"; $("m-pv").value = "СППК"; $("m-sheet-b").querySelector('[data-p="ok"]').click(); await sleep(50);
+    $("m-pk").value = "Valve"; $("m-pv").value = "PRV"; $("m-sheet-b").querySelector('[data-p="ok"]').click(); await sleep(50);
     $("pp-add").click(); await wait(() => $("m-sheet").open); $("m-sheet-b").querySelector('[data-p="no"]').click(); await sleep(50);
     const last = [...$("pp-params").querySelectorAll(".pp-custom")].at(-1);
     pp.added = ($("pp-params").querySelectorAll(".pp-custom").length - rows0) + "|" + last.querySelector("[data-pk]").value + "=" + last.querySelector("[data-pv]").value;
-    document.querySelector('#pp-params input[data-key="Заводской номер"]').value = "SN-1";
-    $("m-top-save").click(); await wait(() => /Паспорт сохранён/.test($("m-snack").textContent));
+    document.querySelector('#pp-params input[data-key="\u0417\u0430\u0432\u043e\u0434\u0441\u043a\u043e\u0439 \u043d\u043e\u043c\u0435\u0440"]').value = "SN-1";
+    $("m-top-save").click(); await wait(() => /Passport saved/.test($("m-snack").textContent));
     pp.saved = state.passport.params.some((x) => x.v === "SN-1");
     $("m-back").click(); await sleep(50); pp.back = gasShell.where;
     gasShell.open("passport"); window.confirm = () => false; $("m-top-del").click(); await sleep(100); pp.kept = state.passport.params.length > 0;
-    window.confirm = () => true; $("m-top-del").click(); await wait(() => /Паспорт очищен/.test($("m-snack").textContent)); pp.cleared = state.passport.params.length;
+    window.confirm = () => true; $("m-top-del").click(); await wait(() => /Passport cleared/.test($("m-snack").textContent)); pp.cleared = state.passport.params.length;
     state.passport = await api("/api/passport", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ params: oldPP }) }); renderPassport();
     gasShell.show("home");
     await api("/api/refuels?id=" + encodeURIComponent(rf.id), { method: "DELETE" });
@@ -1850,22 +1850,22 @@ test("journal shows ТО; lists select and delete several; edit screens save and
     gasShell.show("home");
     return { pp, log, bar, stayed, fabItems, fresh, miss, years, calTitle, today, picked, marked, todayPicked, selN, svcBtn, svcMode, sup, inbox0, inbox1, inside, outside, ed, ava, tank, chipGone, y0 };`);
   assert.deepEqual({ ...r.log, text: "" }, { chip: true, rows: 1, text: "", only: true });
-  assert.match(r.log.text, /ТО.*осмотр.*1\s500 ₽/);
+  assert.match(r.log.text, /Service.*inspection.*1[\s,]500 ₽/);
   assert.deepEqual(r.bar, { where: "service-edit", save: true, del: true, fab: true, readonly: true });
   assert.equal(r.stayed, "service-edit");
   assert.equal(r.fabItems, "reading,refuel,service");
   assert.equal(r.fresh, "service-edit|true");
-  assert.equal(r.miss, "Заполните поле «Дата»|true");
+  assert.equal(r.miss, "Fill in “Date”|true");
   assert.equal(r.years, 22);
   assert.match(r.calTitle, new RegExp(String(r.y0 - 1)));
   assert.equal(r.today, "");
   assert.match(r.picked, new RegExp("^" + (r.y0 - 1) + "-\\d\\d-01$"));
   assert.equal(r.marked, true);
   assert.equal(r.todayPicked, true);
-  assert.equal(r.selN, "Выбрано: 2|2");
+  assert.equal(r.selN, "Selected: 2|2");
   assert.equal(r.svcBtn, true);
-  assert.equal(r.svcMode, "Выбрано: 1|2");
-  assert.match(r.sup.snack, /^Удалено: 1\. Ошибка: /);
+  assert.equal(r.svcMode, "Selected: 1|2");
+  assert.match(r.sup.snack, /^Deleted: 1\. Error: /);
   assert.equal(r.sup.left, true);
   assert.equal(r.sup.still, "x1");
   assert.equal(r.sup.off, "null|suppliers");
@@ -1873,10 +1873,10 @@ test("journal shows ТО; lists select and delete several; edit screens save and
   assert.equal(r.inbox1, r.inbox0 - 1);
   assert.equal(r.inside, true);
   assert.equal(r.outside, true);
-  assert.deepEqual(r.ed, { title: "Новое показание", del: true, focus: true, time: "07:35:00", kept: true, delShown: true, notDeleted: true, deleted: true });
+  assert.deepEqual(r.ed, { title: "New reading", del: true, focus: true, time: "07:35:00", kept: true, delShown: true, notDeleted: true, deleted: true });
   assert.deepEqual(r.ava, { where: "supplier-edit", icon: "add_a_photo", plus: "add", save: true, del: true, has: "true|edit|true", removed: true, clicked: "sp-logo-file,sp-logo-file" });
   assert.equal(r.tank, "true|true");
-  assert.deepEqual(r.pp, { save: true, del: true, drop: "none", photo: "pp-file", sheet: "Свой параметр|true", err: "Заполните наименование и значение|true", added: "1|Клапан=СППК", saved: true, back: "tank", kept: true, cleared: 0 });
+  assert.deepEqual(r.pp, { save: true, del: true, drop: "none", photo: "pp-file", sheet: "Own parameter|true", err: "Fill in the name and the value|true", added: "1|Valve=PRV", saved: true, back: "tank", kept: true, cleared: 0 });
   assert.equal(r.chipGone, true);
   assert.deepEqual(B.errors, []);
 });
@@ -1884,7 +1884,7 @@ test("journal shows ТО; lists select and delete several; edit screens save and
 test("browser demo mode, first launch and language switch", { skip }, async () => {
   await goto(`${srv.url}/index.html?demo`);
   await B.eval("localStorage.clear(); sessionStorage.clear();");
-  await goto(`${srv.url}/index.html?demo&lang=ru`);
+  await goto(`${srv.url}/index.html?demo&lang=en`);
   const web = await B.eval(`
     for (let i = 0; i < 100 && !(typeof profiles !== "undefined" && profiles.length); i++) await new Promise((r) => setTimeout(r, 50));
     const s = document.querySelector('section[data-panel="phone"]').textContent;
@@ -1896,9 +1896,9 @@ test("browser demo mode, first launch and language switch", { skip }, async () =
     await new Promise((r) => setTimeout(r, 50));
     const pinWeb = document.getElementById("m-widget-st").textContent;
     HTMLAnchorElement.prototype.click = orig;
-    return { onlyApp: /только в приложении/.test(s), href, pinWeb };`);
+    return { onlyApp: /only in the phone app/.test(s), href, pinWeb };`);
   assert.equal(web.onlyApp, true);
-  assert.match(web.pinWeb, /вручную/);
+  assert.match(web.pinWeb, /by hand/);
   assert.match(web.href, /^gazgolder-.*-no-photos\.zip$/);
   await B.eval("localStorage.removeItem('gas-lang');");
   await goto(`${srv.url}/native.html`);
@@ -1911,18 +1911,18 @@ test("browser demo mode, first launch and language switch", { skip }, async () =
     document.getElementById("m-welcome-ok").click();
     return { open, closed: !document.getElementById("m-welcome").open, theme: document.documentElement.dataset.theme, lang: localStorage.getItem("gas-lang") };`);
   assert.deepEqual(first, { open: true, closed: true, theme: "dark", lang: "ru" });
-  await goto(`${srv.url}/native.html?lang=ru`);
+  await goto(`${srv.url}/native.html?lang=en`);
   const lang = await B.eval(`
     for (let i = 0; i < 100 && !(typeof profiles !== "undefined" && profiles.length); i++) await new Promise((r) => setTimeout(r, 50));
     const l = document.getElementById("m-lang"); l.value = "ru"; l.dispatchEvent(new Event("change"));
     window.dispatchEvent(Object.assign(new Event("error"), { message: "SyntaxError: Unexpected token" }));
     return document.body.textContent;`);
   assert.match(lang, /Android System WebView/);
-  await goto(`${srv.url}/native.html?lang=ru`);
+  await goto(`${srv.url}/native.html?lang=en`);
   await B.eval(`for (let i = 0; i < 100 && !(typeof profiles !== "undefined" && profiles.length); i++) await new Promise((r) => setTimeout(r, 50));
     const l = document.getElementById("m-lang"); l.value = "en"; l.dispatchEvent(new Event("change"));`);
   runs.push(await B.takeCoverage());
   await new Promise((r) => setTimeout(r, 1500));
-  assert.equal(await B.eval(`return localStorage.getItem("gas-lang");`), "en");
+  assert.equal(await B.eval(`return localStorage.getItem("gas-lang");`), "ru");
 });
 

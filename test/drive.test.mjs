@@ -40,14 +40,14 @@ test("requests carry the token, the right URLs and fields", async () => {
   assert.deepEqual(await d.download("f1"), new Uint8Array([1, 2]));
   await d.createFolder("Gazgolder", null, { gazgolder: "root" });
   assert.deepEqual(JSON.parse(f.calls.at(-1).body), { name: "Gazgolder", mimeType: "application/vnd.google-apps.folder", appProperties: { gazgolder: "root" } });
-  await d.createFolder("Дача", "root1", { gazgolder: "tank" });
+  await d.createFolder("Cottage", "root1", { gazgolder: "tank" });
   assert.deepEqual(JSON.parse(f.calls.at(-1).body).parents, ["root1"]);
-  await d.rename("f1", "Новое");
+  await d.rename("f1", "New");
   assert.equal(f.calls.at(-1).method, "PATCH");
-  assert.deepEqual(JSON.parse(f.calls.at(-1).body), { name: "Новое" });
-  await d.share("f1", "b@c.d", { message: "привет" });
+  assert.deepEqual(JSON.parse(f.calls.at(-1).body), { name: "New" });
+  await d.share("f1", "b@c.d", { message: "hello" });
   assert.equal(f.calls.at(-1).q.sendNotificationEmail, "true");
-  assert.equal(f.calls.at(-1).q.emailMessage, "привет");
+  assert.equal(f.calls.at(-1).q.emailMessage, "hello");
   assert.deepEqual(JSON.parse(f.calls.at(-1).body), { type: "user", role: "writer", emailAddress: "b@c.d" });
   await d.share("f1", "b@c.d", { notify: false, role: "reader", message: "x" });
   assert.equal(f.calls.at(-1).q.sendNotificationEmail, "false");
@@ -96,9 +96,9 @@ test("an expired token is refreshed once; errors carry the status and Google's m
   const always401 = driveClient({ token: tokens(), fetchFn: fakeFetch(() => ({ status: 401, json: { error: { message: "Invalid Credentials" } } })) });
   await assert.rejects(always401.get("x"), (e) => e.status === 401 && e.message === "Invalid Credentials");
   const notFound = driveClient({ token: tokens(), fetchFn: fakeFetch(() => ({ status: 404 })) });
-  await assert.rejects(notFound.get("x"), (e) => e.status === 404 && /ошибка 404/.test(e.message));
+  await assert.rejects(notFound.get("x"), (e) => e.status === 404 && /error 404/.test(e.message));
   const offline = driveClient({ token: tokens(), fetchFn: fakeFetch(() => new TypeError("Failed to fetch")) });
-  await assert.rejects(offline.get("x"), (e) => e.status === 0 && /Нет связи/.test(e.message));
+  await assert.rejects(offline.get("x"), (e) => e.status === 0 && /No connection/.test(e.message));
   const noToken = driveClient({ token: async () => { throw Object.assign(new Error("needs consent"), { code: "NEED_CONSENT" }); }, fetchFn: fakeFetch(() => ({ json: {} })) });
   await assert.rejects(noToken.get("x"), (e) => e.code === "NEED_CONSENT");
 });
@@ -110,10 +110,10 @@ test("the default fetch is the global one", async () => {
 });
 
 test("names and three-way choice", () => {
-  assert.equal(dataFileName("Дача/1"), "Gazgolder — Дача_1.json");
-  assert.equal(dataFileName("X", "Газгольдер — "), "Газгольдер — X.json");
-  assert.equal(nameFromFile("Gazgolder — Дача.json"), "Дача");
-  assert.equal(nameFromFile("Газгольдер — Основной.json"), "Основной");
+  assert.equal(dataFileName("Cottage/1"), "Gazgolder — Cottage_1.json");
+  assert.equal(dataFileName("X", "Gazgolder — "), "Gazgolder — X.json");
+  assert.equal(nameFromFile("Gazgolder — Cottage.json"), "Cottage");
+  assert.equal(nameFromFile("Gazgolder — Main.json"), "Main");
   assert.equal(nameFromFile(".json"), "Gazgolder");
   assert.equal(pick3(1, 1, 2), 2);
   assert.equal(pick3(1, 2, 1), 2);

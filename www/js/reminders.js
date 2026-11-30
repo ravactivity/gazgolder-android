@@ -47,14 +47,14 @@
 
   function plan({ pid, name, A, settings, rem = DEFAULTS, service = null, refuels = [], levelText = (p) => Math.round(p) + "%", now = Date.now(), t = (s, p) => s.replace(/\{(\w+)\}/g, (_, k) => p[k]), fmtD = (tm) => new Date(tm).toISOString().slice(0, 10) }) {
     rem = cleanRem(rem);
-    const ids = idsFor(pid), out = [], p = A.plan, title = t("Пора заказывать газ — {name}", { name });
+    const ids = idsFor(pid), out = [], p = A.plan, title = t("Time to order gas: {name}", { name });
     let order = null;
     if (rem.refuel.on && p && !p.infeasible && p.best) {
       let tm = at(p.best.t, 10);
-      let body = t("Выгодно заказать ≈ {l} л до {p}%.", { l: Math.round(p.best.liters / 50) * 50, p: settings.maxPct });
+      let body = t("Good time to order ≈ {l} L to {p}%.", { l: Math.round(p.best.liters / 50) * 50, p: settings.maxPct });
       if (tm < now) {
         tm = p.latest > now ? at(p.latest, 10) : nextAt(now, 10);
-        body = t(p.latest > now ? "Последний спокойный день для заказа с учётом доставки." : "Газ на исходе — закажите доставку.");
+        body = t(p.latest > now ? "The last comfortable day to order, given the delivery time." : "Gas is running low: order a delivery.");
       }
       if (tm < now) tm = nextAt(now, 10);
       order = { id: ids[0], kind: "order", title, body, at: tm };
@@ -70,7 +70,7 @@
         for (let k = 0; k <= REPEATS; k++) {
           const tm = start + k * R.days * DAY;
           chain.push({ id: k ? ids[12 + k] : ids[1], kind: k ? "level-repeat" : "level", title,
-            body: tm < hit ? t("По прогнозу {d} уровень дойдёт до {p}, запас на заправку — {n} дн.", { d: fmtD(hit), p: lv, n: lead }) : t("Уровень газа ниже {p} — закажите доставку.", { p: lv }), at: tm });
+            body: tm < hit ? t("By the forecast the level reaches {p} on {d}; refill lead time is {n} days.", { d: fmtD(hit), p: lv, n: lead }) : t("The gas level is below {p} — order a delivery.", { p: lv }), at: tm });
         }
       }
     }
@@ -81,20 +81,20 @@
       let first = at(A.last.t + P.days * DAY, 19);
       while (first < now + 60e3) first += P.days * DAY;
       for (let k = 0; k < PHOTO_REPEATS; k++)
-        out.push({ id: ids[2 + k], kind: "photo", title: t("Сфотографируйте уровнемер — {name}", { name }),
-          body: t("Последнее показание — {d}. Свежее фото уточнит прогноз.", { d: fmtD(A.last.t) }), at: first + k * P.days * DAY });
+        out.push({ id: ids[2 + k], kind: "photo", title: t("Photograph the gauge: {name}", { name }),
+          body: t("The last reading was on {d}. A fresh photo will refine the forecast.", { d: fmtD(A.last.t) }), at: first + k * P.days * DAY });
     }
     const S = rem.service;
     if (S.on && S.days > 0 && service && service.t != null) {
       const when = service.text + (service.org ? " · " + service.org : "");
       const items = [
-        [service.t - 7 * DAY, "service-week", ids[10], t("Через неделю ТО — {name}", { name }), t("Следующее ТО / освидетельствование: {d}.", { d: when })],
-        [service.t, "service-day", ids[11], t("Сегодня ТО — {name}", { name }), t("Следующее ТО / освидетельствование: {d}.", { d: when })],
+        [service.t - 7 * DAY, "service-week", ids[10], t("Service in a week — {name}", { name }), t("Next service / inspection: {d}.", { d: when })],
+        [service.t, "service-day", ids[11], t("Service today — {name}", { name }), t("Next service / inspection: {d}.", { d: when })],
       ];
       let k0 = 1;
       while (at(service.t + k0 * S.days * DAY, 10) <= now) k0++;
       for (let k = 0; k < REPEATS; k++)
-        items.push([service.t + (k0 + k) * S.days * DAY, "service-over", k ? ids[17 + k] : ids[12], t("ТО просрочено — {name}", { name }), t("Срок был {d}. После ТО добавьте запись о нём.", { d: service.text })]);
+        items.push([service.t + (k0 + k) * S.days * DAY, "service-over", k ? ids[17 + k] : ids[12], t("Service overdue — {name}", { name }), t("It was due {d}. After the service, add a record about it.", { d: service.text })]);
       items.forEach(([tm, kind, id, title, body]) => { if (at(tm, 10) > now) out.push({ id, kind, title, body, at: at(tm, 10), open: "services" }); });
     }
     return out;

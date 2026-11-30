@@ -45,7 +45,7 @@ test("backend.js answers like the desktop server.py and writes the same files", 
   };
   const both = async (method, path, body, check) => {
     const [s, m] = [await send("server", method, path, body), await send("mobile", method, path, body)];
-    m.body = JSON.parse(JSON.stringify(m.body).replace("Фото не найдено на устройстве", "Фото не найдено на сервере"));
+    m.body = JSON.parse(JSON.stringify(m.body).replace("Photo not found on the device", "Photo not found on the server"));
     if (check) { check("server", s); check("mobile", m); }
     assert.deepEqual(m, s, `${method} ${path}`);
     return s;
@@ -57,7 +57,7 @@ test("backend.js answers like the desktop server.py and writes the same files", 
   for (const sp of [{ n: "12", unit: "month" }, { n: 1, unit: "year" }, { n: "2,0", unit: "day" }, { n: "", unit: "year" }, null, { n: 0, unit: "year" }, { n: 1.5, unit: "year" }, { n: 1000, unit: "day" }, { n: "x", unit: "day" }, { n: true, unit: "day" }, { n: 2, unit: "week" }, [1], 5, { n: 3, unit: "year" }])
     await both("PUT", "/api/settings", { servicePeriod: sp });
   await both("PUT", "/api/settings", { modes: [{ date: "2026-13-01", mode: "dhw" }] });
-  await both("POST", "/api/readings", { date: "2026-10-01", time: "9:5", level: 61.5, note: 'тест; "кавычки"\nвторая строка' });
+  await both("POST", "/api/readings", { date: "2026-10-01", time: "9:5", level: 61.5, note: 'test; "quotes" № 1\nsecond line' });
   await both("POST", "/api/readings", { date: "2026-10-01", time: "09:05:00", level: 60 });
   await both("POST", "/api/readings", { date: "2026-02-30", level: 5 });
   await both("POST", "/api/readings", { date: "2026-03-01", level: 101 });
@@ -77,38 +77,38 @@ test("backend.js answers like the desktop server.py and writes the same files", 
   await both("POST", "/api/upload?name=bad.jpg", new TextEncoder().encode("not an image"));
   await both("POST", "/api/readings", { file: "g_1.jpg", date: "2026-10-03", time: "08:00", level: 59 });
   await both("POST", "/api/readings", { file: "missing.jpg", date: "2026-10-03", level: 59 });
-  await both("POST", "/api/readings", { old: "manual:2026-10-01T09:05:00", date: "2026-10-02", time: "10:00", level: 60.5, note: "перенесено" });
+  await both("POST", "/api/readings", { old: "manual:2026-10-01T09:05:00", date: "2026-10-02", time: "10:00", level: 60.5, note: "moved °" });
   await both("POST", "/api/refuels", { id: "r1", date: "2026-09-01", liters: "2 000,5", price: "40,1" });
   await both("POST", "/api/refuels", { id: "r2", date: "2026-09-15", total: 5000, price: 50 });
   await both("POST", "/api/refuels", { id: "r3", date: "2026-09-20", liters: 100, total: 3333.333 });
   await both("POST", "/api/refuels", { id: "r4", date: "2026-09-20", price: 40 });
   await both("POST", "/api/refuels", { id: "r5", date: "2026-09-20", liters: 10, price: -1 });
   await both("POST", "/api/refuels", { id: "r6", date: "2026-09-20", liters: "abc" });
-  await both("PUT", "/api/passport", { params: [{ k: "Объём", v: "4,6 м³" }, { k: "", v: "x" }, { k: "Объём", v: "дубль" }], text: "  Паспорт\r\nвторая  " });
+  await both("PUT", "/api/passport", { params: [{ k: "Volume", v: "4.6 m³" }, { k: "", v: "x" }, { k: "Volume", v: "duplicate" }], text: "  Passport\r\nsecond  " });
   await both("POST", "/api/passport/photo?name=plate.jpg", JPEG);
-  await both("PUT", "/api/passport", { photos: [{ file: "plate.jpg", caption: "Табличка\nс номером" }] });
+  await both("PUT", "/api/passport", { photos: [{ file: "plate.jpg", caption: "Nameplate\nwith a number" }] });
   await both("DELETE", "/api/passport/photo?file=plate.jpg");
   await both("DELETE", "/api/passport/photo?file=nope.jpg");
   await both("DELETE", "/api/readings?id=" + encodeURIComponent("manual:2026-10-02T10:00:00"));
   await both("DELETE", "/api/readings?id=nope");
-  await both("POST", "/api/suppliers", { id: "s1", short: "  Газ-Сервис ", full: "ООО «Газ-Сервис»", phone: "+7 900 123-45-67", note: "мин.\nзаказ" });
-  await both("POST", "/api/suppliers", { id: "s0", short: "Альфа", email: "a@example.com", address: null });
+  await both("POST", "/api/suppliers", { id: "s1", short: "  Gas Service ", full: "Gas Service LLC", phone: "+7 900 123-45-67", note: "min.\norder" });
+  await both("POST", "/api/suppliers", { id: "s0", short: "Alpha", email: "a@example.com", address: null });
   await both("POST", "/api/suppliers", { short: " " });
-  await both("POST", "/api/suppliers", { short: "Икс", phone: 5 });
+  await both("POST", "/api/suppliers", { short: "Ex", phone: 5 });
   await both("POST", "/api/suppliers", [1]);
   const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
-  await both("POST", "/api/suppliers", { id: "s2", short: "Формат", phone: "+7 (900) 123-45-67", email: "x@y.ru", telegram: "@gas_srv", whatsapp: "8 900 123 45 67",
-    minOrder: "2000", deliveryDays: "1-3", note: "комментарий", logo: LOGO });
-  await both("POST", "/api/suppliers", { id: "s3", short: "Ссылка", telegram: "https://t.me/gas_srv" });
-  await both("POST", "/api/suppliers", { id: "s4", short: "ТГ-номер", telegram: "+7 900 123-45-67" });
-  for (const bad of [{ phone: "звонить вечером" }, { phone: "12" }, { phone: "+7 900 123-45-67 доб. 2" }, { email: "a@b" }, { email: "a b@c.ru" }, { telegram: "@ab" }, { telegram: "имя" },
-    { whatsapp: "@name" }, { minOrder: "2 000" }, { minOrder: "1234567" }, { deliveryDays: "2 дня" }, { deliveryDays: "1-" }, { logo: "data:image/gif;base64,R0lG" },
+  await both("POST", "/api/suppliers", { id: "s2", short: "Format", phone: "+7 (900) 123-45-67", email: "x@y.ru", telegram: "@gas_srv", whatsapp: "8 900 123 45 67",
+    minOrder: "2000", deliveryDays: "1-3", note: "comment", logo: LOGO });
+  await both("POST", "/api/suppliers", { id: "s3", short: "Link", telegram: "https://t.me/gas_srv" });
+  await both("POST", "/api/suppliers", { id: "s4", short: "TG-number", telegram: "+7 900 123-45-67" });
+  for (const bad of [{ phone: "call in the evening" }, { phone: "12" }, { phone: "+7 900 123-45-67 ext. 2" }, { email: "a@b" }, { email: "a b@c.ru" }, { telegram: "@ab" }, { telegram: "name" },
+    { whatsapp: "@name" }, { minOrder: "2 000" }, { minOrder: "1234567" }, { deliveryDays: "2 days" }, { deliveryDays: "1-" }, { logo: "data:image/gif;base64,R0lG" },
     { logo: "javascript:alert(1)" }, { logo: "data:image/png;base64," + "A".repeat(120001) }])
-    await both("POST", "/api/suppliers", { id: "sx", short: "Плохой", ...bad });
+    await both("POST", "/api/suppliers", { id: "sx", short: "Bad", ...bad });
   await both("POST", "/api/refuels", { id: "r3", date: "2026-09-20", liters: 100, price: 40, supplier: "s1" });
   await both("POST", "/api/refuels", { id: "r4", date: "2026-09-21", liters: 100, supplier: "nope" });
   await both("GET", "/api/data");
-  await both("POST", "/api/services", { id: "t1", date: "2026-03-01", supplier: "s2", cost: "1500,5", works: " осмотр, опрессовка ", note: "ок" });
+  await both("POST", "/api/services", { id: "t1", date: "2026-03-01", supplier: "s2", cost: "1500,5", works: " inspection, pressure test ", note: "ok" });
   await both("POST", "/api/services", { id: "t2", date: "2026-05-01", cost: 2000 });
   await both("POST", "/api/services", { id: "t1", date: "2025-12-01", supplier: "s2", cost: "" });
   await both("POST", "/api/services", { date: "2026-13-01" });
@@ -126,13 +126,13 @@ test("backend.js answers like the desktop server.py and writes the same files", 
   await both("DELETE", "/api/refuels?id=nope");
 
   for (const side of ["server", "mobile"]) {
-    const r = await send(side, "POST", "/api/profiles", { name: "  Дача  ", volume: "1000" });
+    const r = await send(side, "POST", "/api/profiles", { name: "  Cottage  ", volume: "1000" });
     assert.equal(r.status, 200);
     ids[side].dacha = r.body.id;
   }
   await both("GET", "/api/profiles");
   await both("POST", "/api/profiles", { name: "  " });
-  await both("PUT", "/api/profiles", { id: "{dacha}", name: "Дача у реки" });
+  await both("PUT", "/api/profiles", { id: "{dacha}", name: "Riverside Cottage" });
   await both("POST", "/api/readings?p={dacha}", { date: "2026-10-05", time: "12:00", level: 33 });
   await both("GET", "/api/data?p={dacha}");
   await both("GET", "/api/data?p=nope");

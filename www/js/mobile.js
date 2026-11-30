@@ -10,7 +10,7 @@
 
   window.addEventListener("error", (e) => {
     if (!/SyntaxError|Unexpected token/i.test(String(e.message))) return;
-    document.body.innerHTML = '<div style="padding:24px;font:16px sans-serif">' + t("Обновите «Android System WebView» (или Chrome) в Google Play — эта версия слишком старая.") + "</div>";
+    document.body.innerHTML = '<div style="padding:24px;font:16px sans-serif">' + t("Update “Android System WebView” (or Chrome) in Google Play — this version is too old.") + "</div>";
   });
   document.documentElement.classList.add(native ? "is-native" : "is-web");
 
@@ -66,7 +66,7 @@
     backend = window.gasBackend.createBackend(fs, tools);
     await backend.init();
     if (!native && new URLSearchParams(location.search).has("demo")) await loadDemo(fs);
-    if (!native) setTimeout(() => { const s = q("sub"); if (s) s.insertAdjacentHTML("afterend", `<div class="warn m-demo">${t("Демо-режим: данные пропадут при перезагрузке страницы.")}</div>`); }, 0);
+    if (!native) setTimeout(() => { const s = q("sub"); if (s) s.insertAdjacentHTML("afterend", `<div class="warn m-demo">${t("Demo mode: data is lost when the page reloads.")}</div>`); }, 0);
   })();
   window.gasReady = ready;
   window.gasFetch = async (path, opts) => {
@@ -99,10 +99,10 @@
   for (const k of ["photoDays", "repeatDays", "serviceRem", "saveGallery", "dynamic"]) delete mset[k];
   const saveM = () => { try { localStorage.setItem(MKEY, JSON.stringify(mset)); } catch {} };
 
-  const LANG_NAMES = { en: { en: "English", ru: "Russian" }, ru: { en: "Английский", ru: "Русский" } };
-  const langName = (v) => (LANG_NAMES[I.lang] || LANG_NAMES.en)[v] || v;
-  const THEME_LABEL = { system: "Как в системе", light: "Светлая", dark: "Тёмная" };
-  const langButtons = () => `<button type="button" data-lang-set="ru" data-noi18n>Русский</button><button type="button" data-lang-set="en">English</button>`;
+  const langName = (v) => I.langName(v);
+  const THEME_LABEL = { system: "System", light: "Light", dark: "Dark" };
+  const langButtons = () => I.LANGS.map((l) => `<button type="button" data-lang-set="${l}" data-noi18n>${I.NAMES[l]}</button>`).join("");
+  const both = (k) => { const a = I.tIn(I.lang, k), b = I.tIn(I.lang === "ru" ? "en" : "ru", k); return a === b ? a : `${a} · ${b}`; };
   const ms = (n) => `<span class="ms" aria-hidden="true">${n}</span>`;
   const sw = (id, label) => `<label class="m-li m-tg"><span class="m-mid"><span class="m-h">${label}</span></span><input type="checkbox" id="${id}"></label>`;
   const opt = ([v, l, raw]) => `<option value="${v}"${raw ? " data-noi18n" : ""}>${l}</option>`;
@@ -111,69 +111,69 @@
   const act = (id, icon, label) => `<button type="button" class="m-li m-act-row" id="${id}"><span class="m-lead">${ms(icon)}</span><span class="m-mid"><span class="m-h">${label}</span></span></button>`;
   const sect = (h) => `<div class="m-sect">${h}</div>`;
   const list = (rows, id = "") => `<div class="m-list"${id ? ` id="${id}"` : ""}>${rows}</div>`;
-  const TANK_OPTS = [["all", t("все")], ["main", t("основная")], ["current", t("текущая")], ["list", t("выбрать из списка")]];
-  const parts = (p) => sw(p + "-full", t("Полный")) + sw(p + "-app", t("Настройки приложения")) + sw(p + "-data", t("Данные ёмкости")) + sw(p + "-photos", t("Фото"));
+  const TANK_OPTS = [["all", t("all")], ["main", t("main")], ["current", t("current")], ["list", t("choose from the list")]];
+  const parts = (p) => sw(p + "-full", t("Full")) + sw(p + "-app", t("App settings")) + sw(p + "-data", t("Tank data")) + sw(p + "-photos", t("Photos"));
   const DEFAULT_DIR = "Documents/Gazgolder";
 
   const panel = document.createElement("section");
-  panel.className = "panel"; panel.dataset.panel = "phone"; panel.setAttribute("aria-label", t("Приложение"));
+  panel.className = "panel"; panel.dataset.panel = "phone"; panel.setAttribute("aria-label", t("App"));
   panel.innerHTML = `
-    <div class="panel-head"><h2>${t("Приложение")}</h2><span class="muted" id="m-sum"></span></div>
+    <div class="panel-head"><h2>${t("App")}</h2><span class="muted" id="m-sum"></span></div>
     <div class="m-grid">
-      <div class="m-card m-pane" id="m-p-look"><h3>${t("Язык и тема")}</h3>
-        ${list(pick("m-lang", t("Язык"), I.LANGS.map((v) => [v, langName(v), true])) + pick("m-theme", t("Тема"), THEMES.map((v) => [v, t(THEME_LABEL[v])])))}
+      <div class="m-card m-pane" id="m-p-look"><h3>${t("Language and theme")}</h3>
+        ${list(pick("m-lang", t("Language"), I.LANGS.map((v) => [v, langName(v), true])) + pick("m-theme", t("Theme"), THEMES.map((v) => [v, t(THEME_LABEL[v])])))}
       </div>
-      <div class="m-card m-pane" id="m-p-camera"><h3>${t("Камера и распознавание")}</h3>
-        ${list(sw("m-guided", t("Камера с подсказкой-кругом")) + sw("m-autorecog", t("Распознавать уровень сразу после съёмки"))
-          + pick("m-gallery", t("Сохранять снимки"), [["camera", t("в галерею, к снимкам камеры")], ["app", t("в галерею, в папку «Gazgolder»")], ["off", t("не сохранять")]]))}
+      <div class="m-card m-pane" id="m-p-camera"><h3>${t("Camera and recognition")}</h3>
+        ${list(sw("m-guided", t("Camera with a guide circle")) + sw("m-autorecog", t("Recognize the level right after taking a photo"))
+          + pick("m-gallery", t("Save shots"), [["camera", t("to the gallery, with camera shots")], ["app", t("to the gallery, “Gazgolder” folder")], ["off", t("don't save")]]))}
       </div>
-      <div class="m-card m-pane" id="m-p-notify"><h3>${t("Напоминания")}</h3>
-        ${list(sw("m-notify", t("Все напоминания")))}
-        ${list(pick("m-rem-tanks", t("Для ёмкостей"), TANK_OPTS))}${list("", "m-rem-ids")}
-        ${sect(t("Фото уровнемера"))}${list(sw("m-rem-photo", t("Сделать фото")) + num("m-photo-days", t("Каждые"), t("дн."), 'max="365"'))}
-        ${sect(t("Заправка"))}${list(sw("m-rem-refuel", t("Напоминание о заправке")) + num("m-rem-level", t("Когда уровень не выше"), "%", 'step="any"') + `<div class="m-li"><span class="m-mid"><span class="m-h">${t("Когда напоминать")}</span><span class="m-s" id="m-refuel-when"></span></span></div>` + num("m-repeat-days", t("Повторять каждые"), t("дн."), 'max="365"'))}
-        ${sect(t("ТО"))}${list(sw("m-service-rem", t("Напоминание о ТО")) + num("m-service-days", t("Повторять каждые"), t("дн."), 'max="365"'))}
-        ${sect(t("Уведомления"))}${list(num("m-inbox-days", t("Хранить уведомления"), t("дн."), 'min="1" max="365"'))}
+      <div class="m-card m-pane" id="m-p-notify"><h3>${t("Reminders")}</h3>
+        ${list(sw("m-notify", t("All reminders")))}
+        ${list(pick("m-rem-tanks", t("For tanks"), TANK_OPTS))}${list("", "m-rem-ids")}
+        ${sect(t("Gauge photo"))}${list(sw("m-rem-photo", t("Take a photo")) + num("m-photo-days", t("Every"), t("days"), 'max="365"'))}
+        ${sect(t("Refuel"))}${list(sw("m-rem-refuel", t("Refuel reminder")) + num("m-rem-level", t("When the level is at most"), "%", 'step="any"') + `<div class="m-li"><span class="m-mid"><span class="m-h">${t("When to remind")}</span><span class="m-s" id="m-refuel-when"></span></span></div>` + num("m-repeat-days", t("Repeat every"), t("days"), 'max="365"'))}
+        ${sect(t("Service"))}${list(sw("m-service-rem", t("Service reminder")) + num("m-service-days", t("Repeat every"), t("days"), 'max="365"'))}
+        ${sect(t("Notifications"))}${list(num("m-inbox-days", t("Keep notifications"), t("days"), 'min="1" max="365"'))}
         <div class="muted m-small m-pad" id="m-next"></div>
       </div>
-      <div class="m-card m-pane" id="m-p-widget"><h3>${t("Виджет")}</h3>
-        ${list(pick("m-widget-tank", t("Ёмкость на виджете"), [["current", t("текущая")], ["main", t("основная")]]) + act("m-widget-add", "widgets", t("Добавить виджет")) + act("m-widget-add-small", "widgets", t("Добавить маленький виджет 1×1")))}
+      <div class="m-card m-pane" id="m-p-widget"><h3>${t("Widget")}</h3>
+        ${list(pick("m-widget-tank", t("Tank on the widget"), [["current", t("current")], ["main", t("main")]]) + act("m-widget-add", "widgets", t("Add a widget")) + act("m-widget-add-small", "widgets", t("Add a small 1×1 widget")))}
         <div class="status" id="m-widget-st"></div>
       </div>
-      <div class="m-card m-pane" id="m-p-archive"><h3>${t("Архив")}</h3>
-        ${list(pick("m-arch-tanks", t("Ёмкости"), TANK_OPTS))}${list("", "m-arch-ids")}
-        ${sect(t("Тип архива"))}${list(parts("m-arch"))}
+      <div class="m-card m-pane" id="m-p-archive"><h3>${t("Archive")}</h3>
+        ${list(pick("m-arch-tanks", t("Tanks"), TANK_OPTS))}${list("", "m-arch-ids")}
+        ${sect(t("Archive contents"))}${list(parts("m-arch"))}
       </div>
-      <div class="m-card m-pane" id="m-p-storage"><h3>${t("Хранение")}</h3>
-        ${sect(t("В папку"))}${list(sw("m-arch", t("Сохранять архив автоматически"))
-          + pick("m-arch-where", t("Место хранения"), [["default", DEFAULT_DIR, true], ["tree", t("выбранная папка")]])
-          + `<button type="button" class="m-li" id="m-arch-pick"><span class="m-mid"><span class="m-h">${t("Папка")}</span><span class="m-s" id="m-arch-dir" data-noi18n></span></span>${ms("chevron_right")}</button>`
-          + pick("m-arch-days", t("Как часто"), [["1", t("каждый день")], ["7", t("раз в неделю")], ["30", t("раз в месяц")]])
-          + num("m-arch-keep", t("Хранить последних архивов"), "", 'min="1" max="100"') + act("m-arch-now", "save", t("Сохранить сейчас")))}
+      <div class="m-card m-pane" id="m-p-storage"><h3>${t("Storage")}</h3>
+        ${sect(t("To a folder"))}${list(sw("m-arch", t("Save an archive automatically"))
+          + pick("m-arch-where", t("Location"), [["default", DEFAULT_DIR, true], ["tree", t("chosen folder")]])
+          + `<button type="button" class="m-li" id="m-arch-pick"><span class="m-mid"><span class="m-h">${t("Folder")}</span><span class="m-s" id="m-arch-dir" data-noi18n></span></span>${ms("chevron_right")}</button>`
+          + pick("m-arch-days", t("How often"), [["1", t("every day")], ["7", t("once a week")], ["30", t("once a month")]])
+          + num("m-arch-keep", t("Keep latest archives"), "", 'min="1" max="100"') + act("m-arch-now", "save", t("Save now")))}
         <div class="status m-pad" id="m-arch-st"></div>
-        ${sect(t("Google Диск"))}${list(sw("m-sync", t("Синхронизировать с Google Диском")))}
+        ${sect(t("Google Drive"))}${list(sw("m-sync", t("Sync with Google Drive")))}
         <div id="m-sync-opts" class="m-sub" hidden>
           <div class="muted m-small" id="m-sync-acc"></div>
-          ${list(`<label class="m-li m-tg"><span class="m-mid"><span class="m-h" id="m-sync-tank-l"></span></span><input type="checkbox" id="m-sync-tank"></label>` + sw("m-sync-photos", t("Синхронизировать фото")) + sw("m-sync-wifi", t("Фото — только через Wi-Fi")))}
+          ${list(`<label class="m-li m-tg"><span class="m-mid"><span class="m-h" id="m-sync-tank-l"></span></span><input type="checkbox" id="m-sync-tank"></label>` + sw("m-sync-photos", t("Sync photos")) + sw("m-sync-wifi", t("Photos over Wi-Fi only")))}
           <div class="m-btns">
-            <button type="button" id="m-sync-now">${t("Синхронизировать сейчас")}</button>
+            <button type="button" id="m-sync-now">${t("Sync now")}</button>
             <button type="button" id="m-sync-access" hidden></button>
-            <button type="button" id="m-sync-reup" hidden>${t("Выгрузить заново")}</button>
+            <button type="button" id="m-sync-reup" hidden>${t("Upload again")}</button>
           </div>
           <div class="status" id="m-sync-st"></div>
-          ${sect(t("Совместный доступ"))}
+          ${sect(t("Shared access"))}
           <div class="muted m-small" id="m-mem"></div>
-          <div class="m-inline m-share-row"><input type="email" id="m-mem-email" autocomplete="email" inputmode="email" placeholder="${t("почта второго человека")}"><button type="button" id="m-mem-add">${t("Открыть доступ")}</button></div>
-          <div class="m-btns"><button type="button" id="m-join">${t("Открыть общую ёмкость…")}</button></div>
+          <div class="m-inline m-share-row"><input type="email" id="m-mem-email" autocomplete="email" inputmode="email" placeholder="${t("the other person's e-mail")}"><button type="button" id="m-mem-add">${t("Share", null, "access")}</button></div>
+          <div class="m-btns"><button type="button" id="m-join">${t("Open a shared tank…")}</button></div>
           <div class="status" id="m-mem-st"></div>
         </div>
       </div>
-      <div class="m-card m-pane" id="m-p-transfer"><h3>${t("Поделиться")}</h3>
-        ${sect(t("Поделиться"))}${list(pick("m-shr-tanks", t("Ёмкости"), TANK_OPTS))}${list("", "m-shr-ids")}${list(parts("m-shr"))}${list(act("m-share", "ios_share", t("Поделиться")))}
+      <div class="m-card m-pane" id="m-p-transfer"><h3>${t("Share")}</h3>
+        ${sect(t("Share"))}${list(pick("m-shr-tanks", t("Tanks"), TANK_OPTS))}${list("", "m-shr-ids")}${list(parts("m-shr"))}${list(act("m-share", "ios_share", t("Share")))}
         <div class="status m-pad" id="m-share-st"></div>
       </div>
-      <div class="m-card m-pane" id="m-p-load"><h3>${t("Загрузить архив")}</h3>
-        ${list(act("m-import", "upload_file", t("Выбрать файл архива…")))}
+      <div class="m-card m-pane" id="m-p-load"><h3>${t("Load archive")}</h3>
+        ${list(act("m-import", "upload_file", t("Choose an archive file…")))}
         <input type="file" id="m-import-file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
         <div class="status m-pad" id="m-load-st"></div>
       </div>
@@ -210,14 +210,14 @@
   if (!I.chosen) {
     document.body.insertAdjacentHTML("beforeend", `
       <dialog id="m-welcome" class="m-welcome" data-noi18n>
-        <h2>Газгольдер · Gazgolder</h2>
-        <div class="m-row"><span class="label">Язык · Language</span><div class="seg">${langButtons()}</div></div>
-        <div class="m-row"><span class="label">Тема · Theme</span><div class="seg">
-          <button type="button" data-theme-set="system">Как в системе · System</button>
-          <button type="button" data-theme-set="light">Светлая · Light</button>
-          <button type="button" data-theme-set="dark">Тёмная · Dark</button></div></div>
-        <div class="muted m-small">Язык и тему можно поменять позже в настройках.<br>You can change them later in Settings.</div>
-        <div class="actions"><button type="button" class="primary" id="m-welcome-ok">Начать · Start</button></div>
+        <h2>${both("Gazgolder")}</h2>
+        <div class="m-row"><span class="label">${both("Language")}</span><div class="seg">${langButtons()}</div></div>
+        <div class="m-row"><span class="label">${both("Theme")}</span><div class="seg">
+          <button type="button" data-theme-set="system">${both("System")}</button>
+          <button type="button" data-theme-set="light">${both("Light")}</button>
+          <button type="button" data-theme-set="dark">${both("Dark")}</button></div></div>
+        <div class="muted m-small">${I.tIn(I.lang, "You can change the language and theme later in Settings.")}<br>${I.tIn(I.lang === "ru" ? "en" : "ru", "You can change the language and theme later in Settings.")}</div>
+        <div class="actions"><button type="button" class="primary" id="m-welcome-ok">${both("Start")}</button></div>
       </dialog>`);
     welcomeLang = I.lang;
     q("m-welcome").addEventListener("cancel", (e) => e.preventDefault());
@@ -240,7 +240,7 @@
   if (drop) {
     const pick = q("pick");
     const cam = document.createElement("span");
-    cam.innerHTML = ` <button type="button" class="primary" id="m-camera">${t("Сфотографировать")}</button><input type="file" id="m-camera-file" accept="image/*" capture="environment" hidden>`;
+    cam.innerHTML = ` <button type="button" class="primary" id="m-camera">${t("Take photo")}</button><input type="file" id="m-camera-file" accept="image/*" capture="environment" hidden>`;
     pick.insertAdjacentElement("beforebegin", cam);
     pick.classList.remove("primary");
     cam.querySelector("#m-camera").onclick = () => takePhoto();
@@ -265,7 +265,7 @@
       await Pl.GasNative.saveToGallery({ path, name, album: mset.gallery });
       return "";
     } catch (e) {
-      return e && e.code === "UNSUPPORTED" ? t("Сохранение в галерею — с Android 10") : t("Не удалось сохранить фото в галерею: {e}", { e: (e && e.message) || e });
+      return e && e.code === "UNSUPPORTED" ? t("Saving to the gallery needs Android 10+") : t("Could not save the photo to the gallery: {e}", { e: (e && e.message) || e });
     } finally {
       if (tmp) await cacheFS.rmrf(tmp).catch(() => {});
     }
@@ -273,7 +273,7 @@
   async function takePhoto() {
     if (native && Pl.GasNative && mset.guidedCamera !== false) {
       try {
-        const r = await Pl.GasNative.capture({ hint: t("Поместите уровнемер в круг") });
+        const r = await Pl.GasNative.capture({ hint: t("Fit the gauge into the circle") });
         const raw = await Pl.Filesystem.readFile({ path: r.path });
         const bytes = typeof raw.data === "string" ? window.gasStorage.b64ToBytes(raw.data) : new Uint8Array(await raw.data.arrayBuffer());
         autoRecog = mset.autoRecog !== false;
@@ -289,13 +289,16 @@
 
   const lvlLabel = q("ed-level") && q("ed-level").closest("label");
   if (lvlLabel) {
-    lvlLabel.insertAdjacentHTML("afterend", `<div class="m-recog" id="m-recog-row" hidden><button type="button" id="m-recog">${t("Распознать по фото")}</button> <span class="muted m-small" id="m-recog-st"></span></div>`);
+    lvlLabel.insertAdjacentHTML("beforebegin", `<div class="m-lvl-row" id="m-lvl-row"></div>`);
+    q("m-lvl-row").append(lvlLabel);
+    lvlLabel.insertAdjacentHTML("afterend", `<div class="m-recog" id="m-recog-row" hidden><button type="button" id="m-recog">${t("Recognize from photo")}</button></div>`);
+    q("m-lvl-row").insertAdjacentHTML("afterend", `<span class="muted m-small m-recog-st" id="m-recog-st"></span>`);
     document.body.insertAdjacentHTML("beforeend", `
       <dialog id="m-recog-dlg" class="m-recog-dlg">
         <canvas id="m-recog-cv"></canvas>
         <div class="m-recog-res" id="m-recog-res"></div>
-        <div class="m-small muted">${t("Синий круг — шкала, розовая линия — стрелка. Если они найдены неверно, введите уровень вручную.")}</div>
-        <div class="actions"><button type="button" class="primary" id="m-recog-use">${t("Подставить")}</button><button type="button" id="m-recog-cancel">${t("Отмена")}</button></div>
+        <div class="m-small muted">${t("Blue circle — the scale, pink line — the needle. If they are wrong, enter the level by hand.")}</div>
+        <div class="actions"><button type="button" class="primary" id="m-recog-use">${t("Use")}</button><button type="button" id="m-recog-cancel">${t("Cancel")}</button></div>
       </dialog>`);
     const toggle = () => {
       q("m-recog-row").hidden = !(native && Pl.GasNative && q("ed-img").getAttribute("src"));
@@ -312,7 +315,7 @@
     const st = q("m-recog-st"), btn = q("m-recog");
     const file = typeof current !== "undefined" && current && current.file;
     if (!file) return;
-    btn.disabled = true; st.textContent = t("Распознаю…");
+    btn.disabled = true; st.textContent = t("Recognizing…");
     try {
       const pid = view.profile || "default";
       const uri = await backend.fs.nativeUri(`media/${pid}/img/${file}`);
@@ -338,13 +341,13 @@
       oc.setTransform(k, 0, 0, k, -sx * k, -sy * k);
       window.gasGauge.drawOverlay(oc, R);
       oc.setTransform(1, 0, 0, 1, 0, 0);
-      const conf = t(R.confidence >= 0.8 ? "высокая" : R.confidence >= 0.55 ? "средняя" : "низкая — проверьте");
-      q("m-recog-res").innerHTML = `${t("Уровень по стрелке: {v}%", { v: `<b>${R.value}</b>` })} <span class="muted">· ${t("уверенность {c}", { c: conf })}</span>`;
+      const conf = t(R.confidence >= 0.8 ? "high" : R.confidence >= 0.55 ? "medium" : "low, please check");
+      q("m-recog-res").innerHTML = `${t("Level by the needle: {v}%", { v: `<b>${R.value}</b>` })} <span class="muted">· ${t("confidence {c}", { c: conf })}</span>`;
       q("m-recog-use").dataset.v = R.value;
-      q("m-recog-use").textContent = t("Подставить {v}%", { v: R.value });
+      q("m-recog-use").textContent = t("Use {v}%", { v: R.value });
       q("m-recog-dlg").showModal();
     } catch (e) {
-      st.textContent = t("Не удалось распознать: {e}", { e: e.message || e });
+      st.textContent = t("Recognition failed: {e}", { e: e.message || e });
     } finally { btn.disabled = false; }
   }
 
@@ -352,12 +355,12 @@
   window.gasOnMain = (id) => { const c = mset.curSup, a = c[id], b = c.default; delete c[id]; delete c.default; if (a) c.default = a; if (b) c[id] = b; saveM(); };
   window.gasOnRender = (A) => { if (shell()) shell().update(A); clearTimeout(renderTimer); renderTimer = setTimeout(() => afterRender(A).catch((e) => console.error(e)), 400); };
 
-  const profileName = () => { const p = typeof curProfile === "function" && curProfile(); const n = (p && p.name) || "Газгольдер"; return p && p.id === "default" && n === "Основной" ? t(n) : n; };
+  const profileName = () => { const p = typeof curProfile === "function" && curProfile(); const n = (p && p.name) || "Gazgolder"; return window.gasHome.isMainName(p) ? t("Main") : n; };
 
   const WKEY = "gas-widget";
   const wcache = () => { try { return JSON.parse(localStorage.getItem(WKEY) || "{}") || {}; } catch { return {}; } };
   function tankList() { return typeof profiles !== "undefined" && Array.isArray(profiles) ? profiles : []; }
-  const nameOf = (pid) => { const p = tankList().find((x) => x.id === pid); const n = (p && p.name) || "Газгольдер"; return pid === "default" && n === "Основной" ? t(n) : n; };
+  const nameOf = (pid) => { const p = tankList().find((x) => x.id === pid); const n = (p && p.name) || "Gazgolder"; return window.gasHome.isMainName(p) ? t("Main") : n; };
   function widgetPid() {
     const v = mset.widgetTank || "current", cur = view.profile || "default";
     if (v === "current") return cur;
@@ -393,8 +396,8 @@
       hit: f && f.hit ? f.hit : null,
       orderBy: plan && !plan.infeasible ? plan.latest : null,
       labels: {
-        toMin: t("до минимума {n} дн."), refill: t("Пора заправляться").toLowerCase(), orderBy: t("заказать до {d}"),
-        photo: t("фото от {d}"), noData: t("нет показаний — добавьте фото уровнемера"), liters: t("л"),
+        toMin: t("{n} days to minimum"), refill: t("Time to refill").toLowerCase(), orderBy: t("order by {d}"),
+        photo: t("photo of {d}"), noData: t("no readings: add a gauge photo"), liters: t("L"),
       },
     };
     await pushWidget(w);
@@ -442,7 +445,7 @@
     if (!REM.anyOn(mset.rem) || !allow.includes(pid)) { delete mset.sched[pid]; saveM(); renderNext(); return; }
     const V = state.settings.volume;
     const service = window.gasHome.serviceInfo((state.passport || {}).params, state.settings.servicePeriod);
-    const levelText = (p) => (unitL() ? `${fmtN(Math.round(p * V / 100))} ${t("л")}` : `${fmtN(Math.round(p * 10) / 10)}%`);
+    const levelText = (p) => (unitL() ? `${fmtN(Math.round(p * V / 100))} ${t("L")}` : `${fmtN(Math.round(p * 10) / 10)}%`);
     const out = REM.plan({ pid, name, A, settings: state.settings, rem: mset.rem, service, refuels: state.refuels, levelText, t, fmtD });
     if (out.length) {
       try {
@@ -454,10 +457,10 @@
   }
   function renderNext() {
     const all = Object.values(mset.sched).flat().filter((n) => n.at > Date.now()).sort((a, b) => a.at - b.at);
-    q("m-next").textContent = !REM.anyOn(mset.rem) ? "" : all.length ? t("Ближайшее: {d} — «{t}»", { d: fmtD(all[0].at), t: all[0].title }) : t("Запланированных напоминаний нет");
+    q("m-next").textContent = !REM.anyOn(mset.rem) ? "" : all.length ? t("Next: {d}, «{t}»", { d: fmtD(all[0].at), t: all[0].title }) : t("No reminders scheduled");
   }
   async function ensureChannel() {
-    try { await LN().createChannel({ id: "gas", name: t("Напоминания о газе"), description: t("Когда заказывать газ, фотографировать уровнемер и проводить ТО"), importance: 4 }); } catch {}
+    try { await LN().createChannel({ id: "gas", name: t("Gas reminders"), description: t("When to order gas, photograph the gauge and service the tank"), importance: 4 }); } catch {}
   }
 
   const REM_KEYS = [["m-rem-photo", "photo"], ["m-rem-refuel", "refuel"], ["m-service-rem", "service"]];
@@ -471,9 +474,9 @@
     const shown = lv == null ? null : r.refuel.unit === (L ? "l" : "pct") ? lv : L ? lv * V / 100 : lv / V * 100;
     if (document.activeElement !== q("m-rem-level")) q("m-rem-level").value = shown == null ? "" : Math.round(shown * 10) / 10;
     q("m-rem-level").placeholder = L ? String(Math.round(st.minPct * V / 100)) : String(st.minPct);
-    q("m-rem-level-u").textContent = L ? t("л") : "%";
+    q("m-rem-level-u").textContent = L ? t("L") : "%";
     const pct = REM.levelPct(r.refuel, { minPct: st.minPct, volume: V });
-    q("m-refuel-when").textContent = t("за {n} дн. до уровня {p} (запас на заправку)", { n: st.leadDays ?? 14, p: L ? `${fmtN(Math.round(pct * V / 100))} ${t("л")}` : `${fmtN(Math.round(pct * 10) / 10)}%` });
+    q("m-refuel-when").textContent = t("{n} days before the level {p} (refill lead time)", { n: st.leadDays ?? 14, p: L ? `${fmtN(Math.round(pct * V / 100))} ${t("L")}` : `${fmtN(Math.round(pct * 10) / 10)}%` });
     if (document.activeElement !== q("m-inbox-days")) q("m-inbox-days").value = mset.inboxDays;
     q("m-rem-tanks").value = mset.remTanks.tanks;
     renderIds("m-rem-ids", mset.remTanks);
@@ -485,7 +488,7 @@
     if (!(native && LN())) return true;
     let p = await LN().checkPermissions().catch(() => ({ display: "denied" }));
     if (p.display !== "granted") p = await LN().requestPermissions().catch(() => ({ display: "denied" }));
-    if (p.display !== "granted") { q("m-next").textContent = t("Уведомления запрещены — разрешите их «Газгольдеру» в настройках телефона."); return false; }
+    if (p.display !== "granted") { q("m-next").textContent = t("Notifications are blocked — allow them for Gazgolder in the phone settings."); return false; }
     await ensureChannel();
     return true;
   }
@@ -577,7 +580,7 @@
     const add = async (p, bytes) => {
       const entry = /\.(jpe?g|png)$/i.test(p) ? new fz.ZipPassThrough(p) : new fz.ZipDeflate(p, { level: 6 });
       zip.add(entry); entry.push(bytes, true);
-      progress(t("Собираю архив: {n} файлов…", { n: ++n }));
+      progress(t("Building the archive: {n} files…", { n: ++n }));
       await writes;
       if (failed) throw failed;
     };
@@ -591,8 +594,8 @@
   }
   async function share(S = mset.share) {
     const b = q("m-share"), P = S.parts;
-    b.disabled = true; st(t("Собираю архив…"));
-    if (shell() && S !== mset.share) shell().snack(t("Собираю архив…"));
+    b.disabled = true; st(t("Building the archive…"));
+    if (shell() && S !== mset.share) shell().snack(t("Building the archive…"));
     try {
       await cacheFS.rmrf("export");
       const outs = [];
@@ -603,8 +606,8 @@
         for (const o of outs) files.push((await Pl.Filesystem.getUri({ path: o.path, directory: "CACHE" })).uri);
         st("");
         if (shell() && S !== mset.share) shell().snack("");
-        const name = outs.length === 1 && P.data ? outs[0].name : t("Газгольдер");
-        await Pl.Share.share({ title: t("Газгольдер — {name}", { name }), text: t("Данные из приложения «Газгольдер»."), files, dialogTitle: t("Отправить архив") });
+        const name = outs.length === 1 && P.data ? outs[0].name : t("Gazgolder");
+        await Pl.Share.share({ title: t("Gazgolder: {name}", { name }), text: t("Data from the «Gazgolder» app."), files, dialogTitle: t("Send archive") });
       } else {
         for (const o of outs) {
           const data = await cacheFS.read(o.path), a = document.createElement("a");
@@ -614,7 +617,7 @@
         st("");
       }
     } catch (e) {
-      const msg = /cancel/i.test(String(e && e.message)) ? "" : t("Не удалось: {e}", { e: e.message || e });
+      const msg = /cancel/i.test(String(e && e.message)) ? "" : t("Failed: {e}", { e: e.message || e });
       st(msg);
       if (shell() && S !== mset.share) shell().snack(msg);
     } finally { b.disabled = false; }
@@ -650,8 +653,8 @@
     renderIds("m-arch-ids", mset.arch); renderIds("m-shr-ids", mset.share);
     renderParts("m-arch", mset.arch.parts); renderParts("m-shr", mset.share.parts);
     const sel = q("m-widget-tank");
-    sel.innerHTML = [["current", t("текущая")], ["main", t("основная")], ...tankList().map((p) => [p.id, nameOf(p.id), true])].map(([v, l, raw]) => `<option value="${v}"${raw ? " data-noi18n" : ""}></option>`).join("");
-    [...sel.options].forEach((o, i) => { o.textContent = i === 0 ? t("текущая") : i === 1 ? t("основная") : nameOf(o.value); });
+    sel.innerHTML = [["current", t("current")], ["main", t("main")], ...tankList().map((p) => [p.id, nameOf(p.id), true])].map(([v, l, raw]) => `<option value="${v}"${raw ? " data-noi18n" : ""}></option>`).join("");
+    [...sel.options].forEach((o, i) => { o.textContent = i === 0 ? t("current") : i === 1 ? t("main") : nameOf(o.value); });
     sel.value = [...sel.options].some((o) => o.value === mset.widgetTank) ? mset.widgetTank : "current";
     syncPicks();
   }
@@ -662,7 +665,7 @@
   q("m-widget-tank").onchange = (e) => { mset.widgetTank = e.target.value; saveM(); pushWidget(null); };
   async function pin(small) {
     const ok = native && Pl.GasNative ? (await Pl.GasNative.pinWidget({ small }).catch(() => ({ ok: false }))).ok : false;
-    q("m-widget-st").textContent = ok ? "" : t("Добавьте виджет вручную: долгое нажатие на рабочем столе → «Виджеты» → «Газгольдер».");
+    q("m-widget-st").textContent = ok ? "" : t("Add the widget by hand: long press on the home screen → «Widgets» → «Gazgolder».");
   }
   q("m-widget-add").onclick = () => pin(false);
   q("m-widget-add-small").onclick = () => pin(true);
@@ -673,10 +676,10 @@
     const file = e.target.files[0]; e.target.value = "";
     if (!file) return;
     await ready;
-    lst(t("Читаю архив…"));
+    lst(t("Reading the archive…"));
     let imp = null, done = false, appJson = null;
     try {
-      imp = await backend.importBegin(file.name.replace(/\.zip$/i, "").slice(0, 60) || "Импорт");
+      imp = await backend.importBegin(file.name.replace(/\.zip$/i, "").slice(0, 60) || "Import");
       const fz = window.fflate, uz = new fz.Unzip(), pending = [];
       let failed = null, total = 0;
       uz.register(fz.UnzipInflate);
@@ -687,7 +690,7 @@
         f.ondata = (err, chunk, final) => {
           if (err) { failed = err; return; }
           size += chunk.length; total += chunk.length;
-          if (size > 40 * 1024 * 1024 || total > 2 * 1024 ** 3) { failed = new Error(t("Слишком большой файл в архиве")); f.terminate(); return; }
+          if (size > 40 * 1024 * 1024 || total > 2 * 1024 ** 3) { failed = new Error(t("A file in the archive is too large")); f.terminate(); return; }
           parts.push(chunk);
           if (final) {
             const all = new Uint8Array(size); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
@@ -703,30 +706,30 @@
         if (done) { uz.push(new Uint8Array(0), true); break; }
         uz.push(value);
         if (failed) throw failed;
-        if (pending.length > 8) { await Promise.all(pending.splice(0)); lst(t("Загружаю… {n} МБ", { n: Math.round(total / 1048576) })); }
+        if (pending.length > 8) { await Promise.all(pending.splice(0)); lst(t("Importing… {n} MB", { n: Math.round(total / 1048576) })); }
       }
       await Promise.all(pending);
       if (failed) throw failed;
       const res = await imp.finish();
       const app = appJson && appJson.format === "gazgolder-app" ? appJson : null;
-      if (!res.files && !app) throw new Error(t("В архиве нет данных газгольдера"));
+      if (!res.files && !app) throw new Error(t("The archive has no tank data"));
       if (!res.files) {
         await api("/api/profiles?id=" + encodeURIComponent(imp.id), { method: "DELETE" }).catch(() => {});
         done = true;
         lst("");
-        if (await uiAsk(t("Применить настройки приложения из архива?"), { ok: t("Применить") })) applyAppSettings(app);
+        if (await uiAsk(t("Apply the app settings from the archive?"), { ok: t("Apply") })) applyAppSettings(app);
         return;
       }
       done = true;
-      lst(t("Загружено: «{name}», файлов: {n}", { name: res.name, n: res.files }));
+      lst(t("Imported: «{name}», files: {n}", { name: res.name, n: res.files }));
       if (res.supplier) { mset.curSup[res.id] = res.supplier; saveM(); }
       profiles = (await api("/api/profiles")).profiles;
       await switchProfile(res.id);
-      if (app && (await uiAsk(t("Применить настройки приложения из архива?"), { ok: t("Применить") }))) applyAppSettings(app);
+      if (app && (await uiAsk(t("Apply the app settings from the archive?"), { ok: t("Apply") }))) applyAppSettings(app);
       if (res.main) await makeMain(res.id);
     } catch (err) {
       if (imp && !done) await api("/api/profiles?id=" + encodeURIComponent(imp.id), { method: "DELETE" }).catch(() => {});
-      lst(t("Не удалось загрузить архив: {e}", { e: err.message || err }));
+      lst(t("Could not import the archive: {e}", { e: err.message || err }));
     }
   };
 
@@ -786,11 +789,11 @@
     syncer = SYNC.createSync({
       backend, fs: backend.fs, drive: driveApi(),
       photosAllowed: (cfg) => !cfg.wifiOnly || onWifi(),
-      shareMessage: () => t("Приглашаю вести общий учёт газа в приложении «Газгольдер». Установите его, включите синхронизацию с Google Диском и нажмите «Открыть общую ёмкость…»."),
+      shareMessage: () => t("Let's keep track of our gas together in the Gazgolder app. Install it, turn on Google Drive sync and tap «Open a shared tank…»."),
     });
     if (!(native && Pl.GasDrive)) {
       q("m-sync").disabled = true;
-      q("m-sync").closest("label").insertAdjacentHTML("afterend", `<div class="muted m-small">${t("Синхронизация работает только в приложении на телефоне.")}</div>`);
+      q("m-sync").closest("label").insertAdjacentHTML("afterend", `<div class="muted m-small">${t("Sync works only in the phone app.")}</div>`);
       return;
     }
     await renderSync();
@@ -799,13 +802,13 @@
     if (!hasDrive()) return;
     if (minGap && Date.now() - lastSync < minGap) return;
     clearTimeout(syncTimer);
-    syncTimer = setTimeout(() => runSync().catch((e) => { sst(t("Ошибка: {e}", { e: errText(e) })); }), ms);
+    syncTimer = setTimeout(() => runSync().catch((e) => { sst(t("Error: {e}", { e: errText(e) })); }), ms);
   }
   async function runSync({ interactive = false } = {}) {
     if (!hasDrive()) return null;
     const cfg = await syncer.loadConfig();
     if (!cfg.enabled) return null;
-    sst(t("Синхронизирую…"));
+    sst(t("Syncing…"));
     let res = await syncer.syncAll();
     if (res.needConsent && interactive) {
       gToken = (await Pl.GasDrive.authorize({ interactive: true, account: cfg.account })).accessToken;
@@ -835,46 +838,46 @@
     q("m-sync").checked = cfg.enabled;
     q("m-sync-opts").hidden = !cfg.enabled;
     if (!cfg.enabled) return;
-    q("m-sync-acc").textContent = cfg.account ? t("Аккаунт: {a}", { a: cfg.account }) : "";
+    q("m-sync-acc").textContent = cfg.account ? t("Account: {a}", { a: cfg.account }) : "";
     q("m-sync-photos").checked = cfg.photos;
     q("m-sync-wifi").checked = cfg.wifiOnly;
     q("m-sync-wifi").disabled = !cfg.photos;
     const excluded = pid in cfg.excluded;
     q("m-sync-tank").checked = !excluded;
-    q("m-sync-tank-l").textContent = t("Синхронизировать ёмкость «{name}»", { name: profileName() });
+    q("m-sync-tank-l").textContent = t("Sync the tank «{name}»", { name: profileName() });
     const stt = await syncer.loadState(pid);
     const need = await syncer.needAccess();
     q("m-sync-access").hidden = !need.length;
-    q("m-sync-access").textContent = t("Открыть доступ к фото ({n})…", { n: need.length });
+    q("m-sync-access").textContent = t("Allow access to photos ({n})…", { n: need.length });
     q("m-sync-reup").hidden = !(stt && stt.gone);
     let line;
-    if (res && res.needConsent) line = t("Разрешите доступ к Google Диску заново — нажмите «Синхронизировать сейчас».");
-    else if (excluded) line = t("Эта ёмкость не синхронизируется.");
-    else if (stt && stt.gone) line = t("Файл ёмкости на Google Диске удалён или закрыт — синхронизация остановлена.");
-    else if (stt && stt.error) line = t("Ошибка: {e}", { e: stt.error });
-    else if (cfg.error && !stt) line = t("Ошибка: {e}", { e: cfg.error });
-    else if (stt && stt.synced) line = t("Синхронизировано: {d}", { d: fmtDT(stt.synced) });
-    else line = t("Ещё не синхронизировалась.");
-    if (need.length) line += " " + t("Часть фото добавил другой человек — чтобы их скачать, откройте к ним доступ.");
+    if (res && res.needConsent) line = t("Allow Google Drive access again — tap “Sync now”.");
+    else if (excluded) line = t("This tank is not synced.");
+    else if (stt && stt.gone) line = t("The tank file on Google Drive is deleted or closed — sync stopped.");
+    else if (stt && stt.error) line = t("Error: {e}", { e: stt.error });
+    else if (cfg.error && !stt) line = t("Error: {e}", { e: cfg.error });
+    else if (stt && stt.synced) line = t("Synced: {d}", { d: fmtDT(stt.synced) });
+    else line = t("Not synced yet.");
+    if (need.length) line += " " + t("Some photos were added by the other person: allow access to download them.");
     sst(line);
     const box = q("m-mem");
     box.textContent = "";
-    if (stt && stt.owner && stt.owner !== cfg.account) box.append(t("Владелец: {a}", { a: stt.owner }), document.createElement("br"));
+    if (stt && stt.owner && stt.owner !== cfg.account) box.append(t("Owner: {a}", { a: stt.owner }), document.createElement("br"));
     const mem = (stt && stt.members) || [];
     const owner = await syncer.canManage(pid);
     if (mem.length) {
-      box.append(t("Доступ открыт:") + " ");
+      box.append(t("Shared with:") + " ");
       if (!owner) {
         const s = document.createElement("span");
         s.dataset.noi18n = ""; s.textContent = mem.join(", ");
-        box.append(s, document.createElement("br"), t("Закрывать доступ может только владелец ёмкости."));
+        box.append(s, document.createElement("br"), t("Only the tank's owner can stop sharing."));
       }
       for (const m of owner ? mem : []) {
         const b = document.createElement("button");
-        b.type = "button"; b.className = "m-chip"; b.dataset.noi18n = ""; b.textContent = m + " ×"; b.title = t("Закрыть доступ");
+        b.type = "button"; b.className = "m-chip"; b.dataset.noi18n = ""; b.textContent = m + " ×"; b.title = t("Stop sharing");
         b.onclick = async () => {
-          if (!(await uiAsk(t("Закрыть доступ для {a}?", { a: m }), { ok: t("Закрыть доступ"), danger: true }))) return;
-          try { await syncer.unshare(pid, m); mst(t("Доступ закрыт.")); } catch (e) { mst(t("Не удалось: {e}", { e: errText(e) })); }
+          if (!(await uiAsk(t("Stop sharing with {a}?", { a: m }), { ok: t("Stop sharing"), danger: true }))) return;
+          try { await syncer.unshare(pid, m); mst(t("Sharing stopped.")); } catch (e) { mst(t("Failed: {e}", { e: errText(e) })); }
           renderSync();
         };
         box.append(b, " ");
@@ -889,18 +892,18 @@
     if (!e.target.checked) {
       await syncer.updateConfig((c) => { c.enabled = false; }); gToken = null; clearTimeout(syncTimer);
       await renderSync();
-      sst(t("Синхронизация выключена, файлы на Google Диске сохранены. Доступ приложения можно отозвать в аккаунте Google."));
+      sst(t("Sync is off; the files on Google Drive are kept. You can revoke the app's access in your Google account."));
       return;
     }
     e.target.checked = false;
     try {
-      sst(t("Вход в Google…"));
+      sst(t("Signing in to Google…"));
       gToken = (await Pl.GasDrive.authorize({ interactive: true, selectAccount: true })).accessToken;
       const who = await driveApi().about();
       const linked = Object.keys(await syncer.states());
       const switched = !!(cfg.account && who.email && cfg.account !== who.email && linked.length);
       if (switched) {
-        if (!(await uiAsk(t("Синхронизация шла с аккаунтом {a}. Перейти на {b}? Ёмкости выгрузятся туда заново.", { a: cfg.account, b: who.email }), { ok: t("Переключиться") }))) { gToken = null; sst(""); return; }
+        if (!(await uiAsk(t("Sync used the account {a}. Switch to {b}? Tanks will be uploaded there again.", { a: cfg.account, b: who.email }), { ok: t("Switch") }))) { gToken = null; sst(""); return; }
         for (const pid of linked) await syncer.forget(pid, { ignore: false });
       }
       await syncer.updateConfig((c) => { Object.assign(c, { enabled: true, account: who.email || c.account, error: "" }); if (switched) { c.rootId = ""; c.ignored = []; } });
@@ -908,24 +911,24 @@
       await runSync({ interactive: true });
     } catch (err) {
       gToken = null;
-      sst(cancelled(err) ? "" : t("Не удалось войти: {e}", { e: errText(err) }));
+      sst(cancelled(err) ? "" : t("Could not sign in: {e}", { e: errText(err) }));
     }
   };
   for (const [id, key] of [["m-sync-photos", "photos"], ["m-sync-wifi", "wifiOnly"]]) {
     q(id).onchange = async (e) => { const v = e.target.checked; await syncer.updateConfig((c) => { c[key] = v; }); await renderSync(); syncSoon(1000); };
   }
   q("m-sync-tank").onchange = async (e) => {
-    try { await syncer.setExcluded(curPid(), !e.target.checked); } catch (err) { sst(t("Не удалось: {e}", { e: errText(err) })); }
+    try { await syncer.setExcluded(curPid(), !e.target.checked); } catch (err) { sst(t("Failed: {e}", { e: errText(err) })); }
     await renderSync(); syncSoon(500);
   };
   q("m-sync-now").onclick = async () => {
     const b = q("m-sync-now"); b.disabled = true;
-    try { await runSync({ interactive: true }); } catch (e) { sst(cancelled(e) ? "" : t("Ошибка: {e}", { e: errText(e) })); } finally { b.disabled = false; }
+    try { await runSync({ interactive: true }); } catch (e) { sst(cancelled(e) ? "" : t("Error: {e}", { e: errText(e) })); } finally { b.disabled = false; }
   };
   q("m-sync-reup").onclick = async () => {
-    if (!(await uiAsk(t("Выгрузить ёмкость «{name}» на Google Диск заново, новым файлом?", { name: profileName() }), { ok: t("Выгрузить") }))) return;
+    if (!(await uiAsk(t("Upload the tank «{name}» to Google Drive again as a new file?", { name: profileName() }), { ok: t("Upload") }))) return;
     await syncer.forget(curPid(), { ignore: false });
-    await runSync({ interactive: true }).catch((e) => sst(t("Ошибка: {e}", { e: errText(e) })));
+    await runSync({ interactive: true }).catch((e) => sst(t("Error: {e}", { e: errText(e) })));
   };
   q("m-sync-access").onclick = async () => {
     try {
@@ -934,7 +937,7 @@
       const r = await Pl.GasDrive.pick({ fileIds: ids.slice(0, 100), multiple: true, account: cfg.account });
       if (r.accessToken) gToken = r.accessToken;
       await runSync({ interactive: true });
-    } catch (e) { if (!cancelled(e)) sst(t("Не удалось: {e}", { e: errText(e) })); }
+    } catch (e) { if (!cancelled(e)) sst(t("Failed: {e}", { e: errText(e) })); }
   };
   q("m-join").onclick = async () => {
     try {
@@ -942,14 +945,14 @@
       const r = await Pl.GasDrive.pick({ mimeTypes: SYNC.DATA_MIME, multiple: true, account: cfg.account });
       if (r.accessToken) gToken = r.accessToken;
       if (!r.picked || !r.picked.length) return;
-      mst(t("Подключаю…"));
+      mst(t("Connecting…"));
       const ids = await syncer.join(r.picked);
       await runSync({ interactive: true });
       try { profiles = (await api("/api/profiles")).profiles; } catch {}
-      if (ids.length) { await switchProfile(ids[ids.length - 1]); mst(t("Готово: общая ёмкость добавлена.")); }
-      else mst(t("Эта ёмкость уже подключена."));
+      if (ids.length) { await switchProfile(ids[ids.length - 1]); mst(t("Done: the shared tank has been added.")); }
+      else mst(t("This tank is already connected."));
       await renderSync();
-    } catch (e) { mst(cancelled(e) ? "" : t("Не удалось: {e}", { e: errText(e) })); }
+    } catch (e) { mst(cancelled(e) ? "" : t("Failed: {e}", { e: errText(e) })); }
   };
   q("m-mem-add").onclick = async () => {
     const email = q("m-mem-email").value.trim();
@@ -958,9 +961,9 @@
     try {
       await syncer.share(curPid(), email);
       q("m-mem-email").value = "";
-      mst(t("Доступ открыт, Google отправил приглашение на {a}.", { a: email }));
+      mst(t("Shared: Google has sent an invitation to {a}.", { a: email }));
       syncSoon(500);
-    } catch (e) { mst(t("Не удалось: {e}", { e: errText(e) })); }
+    } catch (e) { mst(t("Failed: {e}", { e: errText(e) })); }
     finally { q("m-mem-add").disabled = false; renderSync(); }
   };
   const pfSel = q("pf-sel");
@@ -971,7 +974,7 @@
   async function pushArchConfig() {
     const a = mset.arch, P = a.parts;
     if (!native || !Pl.Preferences) return;
-    const value = JSON.stringify({ on: a.on, where: a.where, tree: a.tree, days: a.days, keep: a.keep, photos: !!P.photos, data: !!P.data, app: P.app ? JSON.stringify(appSettings()) : "", pids: resolveTanks(a.tanks, a.ids), curSup: mset.curSup, defaultName: t("Основной") });
+    const value = JSON.stringify({ on: a.on, where: a.where, tree: a.tree, days: a.days, keep: a.keep, photos: !!P.photos, data: !!P.data, app: P.app ? JSON.stringify(appSettings()) : "", pids: resolveTanks(a.tanks, a.ids), curSup: mset.curSup, defaultName: t("Main") });
     if (value === archSent) return;
     archSent = value;
     await Pl.Preferences.set({ key: "gas-archive", value });
@@ -989,18 +992,18 @@
     q("m-arch-days").value = String(a.days);
     q("m-arch-keep").value = a.keep;
     q("m-arch-tanks").value = a.tanks;
-    let dir = a.dir || t("не выбрана");
+    let dir = a.dir || t("not chosen");
     if (a.tree && native && Pl.GasFolder) {
       try {
         const i = await Pl.GasFolder.info({ tree: a.tree });
-        if (!i.ok) dir = t("нет доступа — выберите папку заново");
+        if (!i.ok) dir = t("no access: choose the folder again");
         else if (i.name) { a.dir = i.name; dir = i.name; }
       } catch {}
     }
     q("m-arch-dir").textContent = dir;
     syncPicks();
     const last = native && Pl.Preferences ? (await archState()).time : 0;
-    if (!q("m-arch-st").textContent && last) ast(t("Последний архив: {d}", { d: fmtDT(last) }));
+    if (!q("m-arch-st").textContent && last) ast(t("Last archive: {d}", { d: fmtDT(last) }));
   }
   async function pickArchDir() {
     const r = await Pl.GasFolder.pick();
@@ -1014,11 +1017,11 @@
     archBusy = true;
     try {
       await pushArchConfig();
-      if (force) ast(t("Собираю архив…"));
+      if (force) ast(t("Building the archive…"));
       const r = await Pl.GasFolder.run({ force });
-      if (r.saved || force) ast(t("Сохранено архивов: {n} · {d}", { n: r.saved, d: fmtDT(r.time || Date.now()) }));
+      if (r.saved || force) ast(t("Archives saved: {n} · {d}", { n: r.saved, d: fmtDT(r.time || Date.now()) }));
     } catch (e) {
-      ast(e && e.code === "NO_ACCESS" ? t("Нет доступа к папке — выберите её заново.") : /UNSUPPORTED/.test(errText(e)) ? t("Папка по умолчанию доступна с Android 10 — выберите свою.") : t("Не удалось сохранить архив: {e}", { e: errText(e) }));
+      ast(e && e.code === "NO_ACCESS" ? t("No access to the folder: choose it again.") : /UNSUPPORTED/.test(errText(e)) ? t("The default folder needs Android 10+ — choose your own.") : t("Could not save the archive: {e}", { e: errText(e) }));
     } finally { archBusy = false; }
   }
   const archChanged = () => { saveM(); renderTankLists(); pushArchConfig().catch(() => {}); };
@@ -1074,14 +1077,14 @@
   const rfForm = q("rf-form");
   if (rfForm && native && Pl.GasNative) {
     const save = q("rf-save");
-    save.insertAdjacentHTML("beforebegin", `<button type="button" id="m-rf-receipt">${t("По фото чека")}</button><input type="file" id="m-rf-receipt-file" accept="image/*" hidden>`);
+    save.insertAdjacentHTML("beforebegin", `<button type="button" id="m-rf-receipt">${t("From a receipt photo")}</button><input type="file" id="m-rf-receipt-file" accept="image/*" hidden>`);
     q("m-rf-receipt").onclick = () => q("m-rf-receipt-file").click();
     q("m-rf-receipt-file").onchange = async (e) => {
       const file = e.target.files[0];
       e.target.value = "";
       if (!file) return;
       const err = q("rf-err");
-      err.textContent = t("Читаю чек…");
+      err.textContent = t("Reading the receipt…");
       try {
         const p = "receipt/" + (/\.png$/i.test(file.name) ? "r.png" : "r.jpg");
         await cacheFS.rmrf("receipt");
@@ -1091,9 +1094,9 @@
         await cacheFS.rmrf("receipt");
         const set = (id, v) => { if (v == null || v === "") return; const el = q(id); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
         set("rf-liters", r.liters); set("rf-price", r.price); set("rf-total", r.total); set("rf-date", r.date);
-        err.textContent = r.liters == null && r.total == null ? t("На фото не нашлось литров и суммы — введите их вручную.")
-          : r.sure ? t("Заполнено по чеку — проверьте перед сохранением.") : t("Заполнено по чеку частично — проверьте и дополните.");
-      } catch (ex) { err.textContent = t("Не удалось прочитать чек: {e}", { e: errText(ex) }); }
+        err.textContent = r.liters == null && r.total == null ? t("No liters or total found in the photo: enter them manually.")
+          : r.sure ? t("Filled from the receipt — check before saving.") : t("Partly filled in from the receipt: check and complete.");
+      } catch (ex) { err.textContent = t("Could not read the receipt: {e}", { e: errText(ex) }); }
     };
   }
 

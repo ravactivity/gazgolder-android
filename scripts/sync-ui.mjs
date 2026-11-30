@@ -11,6 +11,9 @@ if (!existsSync(src)) {
   process.exit(0);
 }
 let html = readFileSync(src, "utf8").replace(/\r\n/g, "\n");
+const i18n = join(root, "../app/static/i18n.js");
+if (existsSync(i18n)) writeFileSync(join(root, "www/js/i18n.js"), readFileSync(i18n, "utf8").replace(/\r\n/g, "\n"));
+html = html.replace('<script src="i18n.js"></script>\n', "");
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
@@ -27,6 +30,7 @@ const scripts = ["js/polyfills.js", "js/i18n.js", "vendor/fflate.js", "js/exif.j
 const main = '<script>\n"use strict";';
 if (!html.includes("</head>") || !html.includes(main)) throw new Error("sync-ui: </head> or the main <script> not found");
 html = stripHtml(html);
+html = html.replace(/<meta name="viewport" content="[^"]*">/, '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">');
 html = html.replace("</head>", head + "\n</head>");
 html = html.replace(main, scripts + "\n" + main);
 writeFileSync(dst, html);

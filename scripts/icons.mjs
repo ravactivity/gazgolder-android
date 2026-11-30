@@ -7,7 +7,7 @@ export const ICONS = [
   "close", "cloud_sync", "delete", "description", "edit", "edit_note", "folder_zip", "home", "info", "ios_share", "language",
   "local_fire_department", "local_gas_station", "location_on", "mail", "menu", "mode_heat", "monitoring", "more_vert", "notifications",
   "palette", "photo_camera", "photo_library", "propane_tank", "radio_button_checked", "radio_button_unchecked", "receipt_long",
-  "save", "schedule", "select_all", "send", "settings", "show_chart", "sms", "storefront", "straighten", "swap_horiz", "tune", "upload_file", "warning", "widgets",
+  "save", "schedule", "select_all", "send", "settings", "show_chart", "skip_next", "sms", "storefront", "straighten", "swap_horiz", "tune", "upload_file", "warning", "widgets",
 ];
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");

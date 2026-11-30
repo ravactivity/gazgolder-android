@@ -1,6 +1,6 @@
 {
   "appId": "io.rav.gazgolder",
-  "appName": "Газгольдер",
+  "appName": "Gazgolder",
   "webDir": "www",
   "android": {
     "allowMixedContent": false

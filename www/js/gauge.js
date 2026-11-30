@@ -9,7 +9,7 @@
     for (const line of ocr.lines || []) {
       const words = line.elements && line.elements.length ? line.elements : [line];
       for (const w of words) {
-        const t = String(w.text || "").replace(/[oOоО]/g, "0").replace(/[lI|]/g, "1").replace(/[^\d]/g, "");
+        const t = String(w.text || "").replace(/[oO\u043e\u041e]/g, "0").replace(/[lI|]/g, "1").replace(/[^\d]/g, "");
         if (!t) continue;
         const v = +t;
         if (!SCALE.includes(v)) continue;
@@ -143,7 +143,7 @@
     const w = ocr.width, h = ocr.height;
     const labels = labelsFrom(ocr);
     const S = fitScale(labels, w, h);
-    if (!S) return { ok: false, reason: labels.length < 3 ? "Не нашёл цифры шкалы — сфотографируйте уровнемер ближе и ровнее" : "Не удалось определить шкалу по цифрам", labels };
+    if (!S) return { ok: false, reason: labels.length < 3 ? "Scale digits not found: photograph the gauge closer and straighter" : "Could not determine the scale from the digits", labels };
     const N = findNeedle(S, pixel, w, h);
     let a = mod(S.s * (N.t - S.t0));
     const value = Math.max(0, Math.min(100, valueAt(S, a)));

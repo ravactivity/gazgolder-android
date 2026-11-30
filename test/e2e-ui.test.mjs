@@ -16,7 +16,7 @@ before(async () => {
   srv = await serve({ demo: await demoFiles() });
   B = await launch({ width: 1280, height: 900 });
   await B.startCoverage();
-  await B.goto(`${srv.url}/index.html?lang=ru&demo`);
+  await B.goto(`${srv.url}/index.html?lang=en&demo`);
   await B.eval(`
     window.wait = async (fn, ms = 6000) => { const t = Date.now(); for (;;) { let v; try { v = await fn(); } catch {} if (v) return v; if (Date.now() - t > ms) throw new Error("timeout: " + fn); await new Promise((r) => setTimeout(r, 30)); } };
     window.$ = (id) => document.getElementById(id);
@@ -123,9 +123,9 @@ test("level ranges from a week to all time, legend under the chart, consumption 
   assert.equal(r.pressed, "0|0");
   assert.equal(r.legendAfter, true);
   assert.equal(r.col, "3|3");
-  assert.equal(r.labels, "Израсходовано,В среднем в сутки,Заправлено,Потрачено");
+  assert.equal(r.labels, "Used,Average per day,Filled,Spent");
   assert.ok(r.months > 0);
-  assert.doesNotMatch(r.note, /израсходовано/);
+  assert.doesNotMatch(r.note, /used|consumed/i);
 });
 
 test("settings, consumers, boiler mode log and scenarios", { skip }, async () => {
@@ -153,7 +153,7 @@ test("settings, consumers, boiler mode log and scenarios", { skip }, async () =>
     submit("sc-form"); await sleep(100);
     hover(document.querySelector("#sc-chart svg"));
     return { ok, bad, cbad, mdBefore, mdAfter, sc: $("sc-kpis").textContent.length };`);
-  assert.match(r.ok, /Сохранено/);
+  assert.match(r.ok, /Saved/);
   assert.notEqual(r.bad, r.ok);
   assert.ok(r.mdAfter > r.mdBefore, JSON.stringify(r));
   assert.ok(r.sc > 10);
@@ -166,20 +166,20 @@ test("refuels: computed fields, add, edit, cancel, delete", { skip }, async () =
     $("rf-date").value = "2026-10-20"; $("rf-liters").value = "1000"; $("rf-price").value = "42"; $("rf-liters").dispatchEvent(new Event("input", { bubbles: true })); $("rf-price").dispatchEvent(new Event("input", { bubbles: true }));
     const total = $("rf-total").value || $("rf-total").placeholder;
     $("rf-total").value = "45000"; $("rf-total").dispatchEvent(new Event("input", { bubbles: true })); $("rf-price").value = ""; $("rf-price").dispatchEvent(new Event("input", { bubbles: true }));
-    $("rf-price").value = ""; $("rf-total").value = "42000"; $("rf-note").value = "тест";
+    $("rf-price").value = ""; $("rf-total").value = "42000"; $("rf-note").value = "test";
     submit("rf-form"); await wait(() => document.querySelectorAll("#rf-rows tr").length > n0);
     document.querySelector("[data-rf-edit]").click(); await sleep(100);
     const editing = !$("rf-cancel").hidden;
     $("rf-cancel").click(); await sleep(100);
     document.querySelector("[data-rf-edit]").click(); await sleep(100);
-    $("rf-note").value = "изменено"; submit("rf-form"); await sleep(300);
+    $("rf-note").value = "edited"; submit("rf-form"); await sleep(300);
     $("rf-liters").value = ""; $("rf-total").value = ""; $("rf-price").value = ""; $("rf-date").value = "2026-10-21"; submit("rf-form"); await sleep(300);
     const err = $("rf-err").textContent;
-    const del = [...document.querySelectorAll("[data-rf-del]")].find((b) => b.closest("tr").textContent.includes("изменено"));
+    const del = [...document.querySelectorAll("[data-rf-del]")].find((b) => b.closest("tr").textContent.includes("edited"));
     del.click(); await sleep(100); if (document.querySelectorAll("#rf-rows tr").length > n0) { del.click(); await sleep(300); }
     return { n0, total, editing, err, n1: document.querySelectorAll("#rf-rows tr").length };`);
   assert.equal(r.editing, true);
-  assert.match(r.err, /литров/);
+  assert.match(r.err, /liters/);
   assert.equal(r.n1, r.n0);
   assert.deepEqual(B.errors, []);
 });
@@ -188,26 +188,26 @@ test("suppliers: add, edit, contacts, pick in a refuel, plan line, protected del
   const r = await B.eval(`
     const empty = $("sp-rows").textContent;
     const add = async (v) => { for (const [k, x] of Object.entries(v)) $("sp-" + k).value = x; submit("sp-form"); await wait(() => !$("sp-save").disabled && state.suppliers.some((s) => s.short === v.short)); };
-    await add({ short: "Газ-Сервис", full: "ООО «Газ-Сервис»", phone: "+7 900 123-45-67", messenger: "@gas_service", email: "gs@example.com", address: "ул. Заводская, 1", note: "мин. 2000 л" });
-    await add({ short: "Бета", messenger: "+7 (901) 222-33-44" });
-    await add({ short: "Гамма", messenger: "https://example.com/chat" });
-    await add({ short: "Дельта", messenger: "по звонку" });
+    await add({ short: "Gas Service", full: "Gas Service LLC", phone: "+7 900 123-45-67", messenger: "@gas_service", email: "gs@example.com", address: "Factory St., 1", note: "min. 2000 L" });
+    await add({ short: "Beta", messenger: "+7 (901) 222-33-44" });
+    await add({ short: "Gamma", messenger: "https://example.com/chat" });
+    await add({ short: "Delta", messenger: "by call" });
     $("sp-short").value = ""; submit("sp-form"); await sleep(200);
     const spErr = $("sp-err").textContent;
     const links = [...$("sp-rows").querySelectorAll("a")].map((a) => a.getAttribute("href"));
-    const gs = state.suppliers.find((s) => s.short === "Газ-Сервис");
+    const gs = state.suppliers.find((s) => s.short === "Gas Service");
     $("sp-rows").querySelector('[data-sp-edit="' + gs.id + '"]').click(); await sleep(100);
-    const editing = !$("sp-cancel").hidden && $("sp-short").value === "Газ-Сервис";
+    const editing = !$("sp-cancel").hidden && $("sp-short").value === "Gas Service";
     $("sp-cancel").click();
     $("sp-rows").querySelector('[data-sp-edit="' + gs.id + '"]').click(); await sleep(100);
-    $("sp-note").value = "доставка 2 дня"; submit("sp-form"); await wait(() => supById(gs.id).note === "доставка 2 дня");
+    $("sp-note").value = "delivery in 2 days"; submit("sp-form"); await wait(() => supById(gs.id).note === "delivery in 2 days");
     fillRefuel(null);
     $("rf-date").value = "2026-10-28"; $("rf-liters").value = "1500"; $("rf-price").value = "39.5"; $("rf-supplier").value = gs.id;
     submit("rf-form"); await wait(() => state.refuels.some((x) => x.supplier === gs.id));
     const def = $("rf-supplier").value;
-    const cell = [...$("rf-rows").querySelectorAll("tr")].find((tr) => tr.textContent.includes("Газ-Сервис")) ? 1 : 0;
+    const cell = [...$("rf-rows").querySelectorAll("tr")].find((tr) => tr.textContent.includes("Gas Service")) ? 1 : 0;
     const plan = $("plan-text").textContent;
-    const row = [...$("sp-rows").querySelectorAll("tr")].find((tr) => tr.textContent.includes("Газ-Сервис")).textContent;
+    const row = [...$("sp-rows").querySelectorAll("tr")].find((tr) => tr.textContent.includes("Gas Service")).textContent;
     state.refuels.push({ id: "ghost", date: "2020-01-01", liters: 1, price: null, total: null, note: "", supplier: "gone" }); render();
     fillRefuel(state.refuels.find((x) => x.id === "ghost"));
     const ghost = $("rf-supplier").value + "|" + $("rf-rows").textContent.includes("gone");
@@ -215,21 +215,21 @@ test("suppliers: add, edit, contacts, pick in a refuel, plan line, protected del
     const del = (id) => $("sp-rows").querySelector('[data-sp-del="' + id + '"]');
     del(gs.id).click(); del(gs.id).click(); await wait(() => $("sp-err").textContent);
     const inUse = $("sp-err").textContent;
-    const beta = state.suppliers.find((s) => s.short === "Бета").id;
+    const beta = state.suppliers.find((s) => s.short === "Beta").id;
     del(beta).click(); await sleep(50); del(beta).click(); await wait(() => !supById(beta));
     del(gs.id).click(); await sleep(3200); const reset = del(gs.id).textContent;
     return { empty, spErr, links, editing, def, cell, plan, row, ghost, inUse, reset, n: state.suppliers.length };`);
-  assert.match(r.empty, /Поставщиков пока нет/);
-  assert.match(r.spErr, /краткое название/);
+  assert.match(r.empty, /No suppliers yet/);
+  assert.match(r.spErr, /short name/);
   assert.ok(r.links.includes("tel:+79001234567") && r.links.includes("https://t.me/gas_service") && r.links.includes("mailto:gs@example.com"));
   assert.ok(r.links.includes("https://wa.me/79012223344") && r.links.includes("https://example.com/chat"));
   assert.equal(r.editing, true);
   assert.ok(r.def && r.cell === 1);
-  assert.match(r.plan, /Последний поставщик: Газ-Сервис · 39,50 ₽\/л/);
-  assert.match(r.row, /доставка 2 дня/);
+  assert.match(r.plan, /Last supplier: Gas Service · 39.50 ₽\/L/);
+  assert.match(r.row, /delivery in 2 days/);
   assert.equal(r.ghost, "gone|true");
-  assert.match(r.inUse, /указан в заправках/);
-  assert.equal(r.reset, "Удалить");
+  assert.match(r.inUse, /used in refuels/);
+  assert.equal(r.reset, "Delete");
   assert.equal(r.n, 3);
   assert.deepEqual(B.errors, []);
 });
@@ -238,7 +238,7 @@ test("readings: manual entry, photo upload with quick levels, edit, attach, deta
   const r = await B.eval(`
     const n0 = state.readings.length;
     $("manual").click(); await wait(() => $("editor").open);
-    $("ed-date").value = "2026-10-25"; $("ed-time").value = "11:30"; $("ed-level").value = "44"; $("ed-note").value = "вручную";
+    $("ed-date").value = "2026-10-25"; $("ed-time").value = "11:30"; $("ed-level").value = "44"; $("ed-note").value = "manual";
     $("ed-save").click(); await wait(() => state.readings.length === n0 + 1);
     const f1 = await png(), f2 = await png(80, 60, "#3c3");
     await uploadFiles([f1, f2]); await wait(() => $("editor").open);
@@ -253,7 +253,7 @@ test("readings: manual entry, photo upload with quick levels, edit, attach, deta
     if (!$("ed-exifdiff").hidden) $("ed-exifuse").click();
     if (!$("ed-detach").hidden) { $("ed-detach-btn").click(); await sleep(400); }
     if ($("editor").open) $("ed-close").click();
-    const manual = state.readings.find((x) => !x.file && x.note === "вручную");
+    const manual = state.readings.find((x) => !x.file && x.note === "manual");
     const att = document.querySelector('[data-attach="' + CSS.escape(manual.id) + '"]');
     if (att) {
       att.click(); await wait(() => $("editor").open);
@@ -279,9 +279,9 @@ test("readings: manual entry, photo upload with quick levels, edit, attach, deta
     const dt2 = new DataTransfer(); dt2.items.add(await png()); $("file").files = dt2.files; $("file").dispatchEvent(new Event("change")); await wait(() => $("editor").open); $("ed-close").click();
     for (const b of [...document.querySelectorAll("[data-del]")].slice(0, 2)) { b.click(); await sleep(150); if (document.contains(b)) { b.click(); await sleep(300); } }
     return { n0, queue, dup, nolvl, n1: state.readings.length };`);
-  assert.match(r.queue, /очереди: 1/);
-  assert.match(r.dup, /уже есть показание/);
-  assert.match(r.nolvl, /укажите уровень/);
+  assert.match(r.queue, /in queue: 1/);
+  assert.match(r.dup, /already a reading/);
+  assert.match(r.nolvl, /Enter the level/);
   assert.ok(r.n1 >= r.n0, JSON.stringify(r));
   assert.deepEqual(B.errors.filter((e) => !/Failed to load resource/.test(e)), []);
 });
@@ -290,10 +290,10 @@ test("app-style dialogs replace confirm/alert/prompt: title, danger button, Esca
   const r = await B.eval(`
     window.dlgManual = true;
     const view = () => ({ open: $("ui-dlg").open, h: $("ui-dlg-h").hidden ? "" : $("ui-dlg-h").textContent, t: [...$("ui-dlg-t").children].map((x) => x.textContent), ok: $("ui-dlg-ok").textContent, danger: $("ui-dlg-ok").classList.contains("danger"), no: !$("ui-dlg-no").hidden, input: !$("ui-dlg-in").hidden });
-    const p1 = uiAsk("Удалить всё?" + String.fromCharCode(10) + "Строка один" + String.fromCharCode(10) + "Строка два", { ok: "Удалить", danger: true });
-    const p2 = uiSay("Готово.");
-    const p3 = uiPrompt("Новое название:", "Дача", { ok: "Сохранить" });
-    const p4 = uiAsk("Продолжить?");
+    const p1 = uiAsk("Delete everything?" + String.fromCharCode(10) + "Line one" + String.fromCharCode(10) + "Line two", { ok: "Delete", danger: true });
+    const p2 = uiSay("Done.");
+    const p3 = uiPrompt("New name:", "Cottage", { ok: "Save" });
+    const p4 = uiAsk("Continue?");
     await wait(() => $("ui-dlg").open);
     const a = view();
     $("ui-dlg-ok").click(); const r1 = await p1;
@@ -302,23 +302,23 @@ test("app-style dialogs replace confirm/alert/prompt: title, danger button, Esca
     $("ui-dlg-ok").click(); const r2 = await p2;
     await wait(() => $("ui-dlg").open && !$("ui-dlg-in").hidden);
     const c = { ...view(), value: $("ui-dlg-in").value, focus: document.activeElement === $("ui-dlg-in") };
-    $("ui-dlg-in").value = "Баня";
+    $("ui-dlg-in").value = "Sauna";
     $("ui-dlg-in").form.requestSubmit($("ui-dlg-ok")); const r3 = await p3;
     await wait(() => $("ui-dlg").open);
     const d = view();
     $("ui-dlg").dispatchEvent(new Event("cancel", { cancelable: true })); $("ui-dlg").close(); const r4 = await p4;
-    const p5 = uiPrompt("Имя:", null); await wait(() => $("ui-dlg").open);
+    const p5 = uiPrompt("Name:", null); await wait(() => $("ui-dlg").open);
     const empty = $("ui-dlg-in").value;
     $("ui-dlg-no").click(); const r5 = await p5;
     window.dlgManual = false;
     return { a, r1, b, r2, c, r3, d, r4, empty, r5, closed: !$("ui-dlg").open };`);
-  assert.deepEqual(r.a, { open: true, h: "Удалить всё?", t: ["Строка один", "Строка два"], ok: "Удалить", danger: true, no: true, input: false });
+  assert.deepEqual(r.a, { open: true, h: "Delete everything?", t: ["Line one", "Line two"], ok: "Delete", danger: true, no: true, input: false });
   assert.equal(r.r1, true);
-  assert.deepEqual(r.b, { open: true, h: "", t: ["Готово."], ok: "ОК", danger: false, no: false, input: false });
+  assert.deepEqual(r.b, { open: true, h: "", t: ["Done."], ok: "OK", danger: false, no: false, input: false });
   assert.equal(r.r2, undefined);
-  assert.deepEqual(r.c, { open: true, h: "", t: ["Новое название:"], ok: "Сохранить", danger: false, no: true, input: true, value: "Дача", focus: true });
-  assert.equal(r.r3, "Баня");
-  assert.deepEqual(r.d, { open: true, h: "", t: ["Продолжить?"], ok: "ОК", danger: false, no: true, input: false });
+  assert.deepEqual(r.c, { open: true, h: "", t: ["New name:"], ok: "Save", danger: false, no: true, input: true, value: "Cottage", focus: true });
+  assert.equal(r.r3, "Sauna");
+  assert.deepEqual(r.d, { open: true, h: "", t: ["Continue?"], ok: "OK", danger: false, no: true, input: false });
   assert.equal(r.r4, false);
   assert.equal(r.empty, "");
   assert.equal(r.r5, null);
@@ -397,9 +397,9 @@ test("readings: photos without EXIF take the date from the file name or need it 
     const saved = state.readings.find((x) => x.file === "telegram-photo.png");
     return { a, b, c, blocked, saved: saved && saved.date + " " + saved.time };
   `);
-  assert.deepEqual(r.a, { date: "2026-11-08", time: "", warn: "В фото нет даты съёмки — дата взята из имени файла, проверьте её.", req: true });
+  assert.deepEqual(r.a, { date: "2026-11-08", time: "", warn: "The photo has no capture date: the date is taken from the file name, check it.", req: true });
   assert.deepEqual(r.b, { date: "2026-11-08", time: "18:21:03", req: false });
-  assert.deepEqual(r.c, { date: "", warn: "В фото и в имени файла нет даты съёмки — укажите дату и время вручную.", req: true, valid: false });
+  assert.deepEqual(r.c, { date: "", warn: "Neither the photo nor its file name has a capture date: enter the date and time manually.", req: true, valid: false });
   assert.equal(r.blocked, true);
   assert.equal(r.saved, "2026-11-09 10:15:00");
   assert.deepEqual(B.errors, []);
@@ -409,14 +409,14 @@ test("passport: parameters, text, photos with captions, viewer, delete", { skip 
   const r = await B.eval(`
     $("pp-add").click(); $("pp-add").click(); await sleep(50);
     const rows = $("pp-params").querySelectorAll("input");
-    if (rows.length >= 2) { rows[rows.length - 2].value = "Давление"; rows[rows.length - 1].value = "1,6 МПа"; rows[rows.length - 1].dispatchEvent(new Event("input", { bubbles: true })); }
-    $("pp-text").value = "Заметки о ёмкости"; $("pp-text").dispatchEvent(new Event("input", { bubbles: true }));
+    if (rows.length >= 2) { rows[rows.length - 2].value = "Pressure"; rows[rows.length - 1].value = "1.6 MPa"; rows[rows.length - 1].dispatchEvent(new Event("input", { bubbles: true })); }
+    $("pp-text").value = "Notes about the tank"; $("pp-text").dispatchEvent(new Event("input", { bubbles: true }));
     submit("pp-form"); await wait(() => $("pp-status").textContent); await sleep(200);
     for (const k of document.querySelectorAll("#pp-params [data-key]")) { k.click(); await sleep(20); }
     const dt = new DataTransfer(); dt.items.add(await png(120, 90, "#a5a")); dt.items.add(await png(90, 120, "#5aa"));
     $("pp-file").files = dt.files; $("pp-file").dispatchEvent(new Event("change"));
     await wait(() => document.querySelectorAll("[data-pp-open]").length >= 2, 8000);
-    const cap = document.querySelector("[data-pp-cap]"); cap.value = "Табличка"; cap.dispatchEvent(new Event("input", { bubbles: true })); cap.dispatchEvent(new Event("change", { bubbles: true }));
+    const cap = document.querySelector("[data-pp-cap]"); cap.value = "Nameplate"; cap.dispatchEvent(new Event("input", { bubbles: true })); cap.dispatchEvent(new Event("change", { bubbles: true }));
     await sleep(400);
     document.querySelector("[data-pp-open]").click(); await wait(() => $("pp-view").open);
     $("pp-next").click(); $("pp-prev").click();
@@ -433,7 +433,7 @@ test("passport: parameters, text, photos with captions, viewer, delete", { skip 
     await sleep(500);
     return { status: $("pp-status").textContent, viewCap, ppZoomed, ppReset, ppOut, photos: document.querySelectorAll("[data-pp-open]").length, sum: $("pp-sum").textContent };`);
   assert.ok(r.photos >= 2, JSON.stringify(r));
-  assert.match(r.viewCap, /Табличка|photo_/);
+  assert.match(r.viewCap, /Nameplate|photo_/);
   assert.equal(r.ppZoomed, "150%");
   assert.equal(r.ppReset, "100%");
   assert.equal(r.ppOut, true);
@@ -454,7 +454,7 @@ test("supplier form: phone mask, e-mail and Telegram formats, separate WhatsApp,
     $("sp-telegram").value = "gas_srv"; $("sp-telegram").dispatchEvent(new Event("blur")); const tg2 = $("sp-telegram").value;
     fillSupplier(null);
     const set = (v) => { for (const [k, x] of Object.entries(v)) $("sp-" + k).value = x; };
-    set({ short: "Логотип", phone: "89001112233", email: "bad@", telegram: "gas_srv", whatsapp: "9001112233", minOrder: "1500", deliveryDays: "1-2", note: "оплата картой" });
+    set({ short: "Logo", phone: "89001112233", email: "bad@", telegram: "gas_srv", whatsapp: "9001112233", minOrder: "1500", deliveryDays: "1-2", note: "card payment" });
     submit("sp-form"); await wait(() => $("sp-err").textContent);
     const mailErr = $("sp-err").textContent;
     $("sp-email").value = "info@logo.ru";
@@ -464,25 +464,25 @@ test("supplier form: phone mask, e-mail and Telegram formats, separate WhatsApp,
     const logo = { src: $("sp-logo").value.slice(0, 22), del: !$("sp-logo-del").hidden };
     const im = new Image(); im.src = $("sp-logo").value; await im.decode(); const size = im.naturalWidth + "x" + im.naturalHeight;
     const bad = new DataTransfer(); bad.items.add(new File(["not an image"], "x.png", { type: "image/png" })); $("sp-logo-file").files = bad.files; $("sp-logo-file").dispatchEvent(new Event("change"));
-    await wait(() => /картинку/.test($("sp-err").textContent)); const badLogo = $("sp-err").textContent;
+    await wait(() => /picture/.test($("sp-err").textContent)); const badLogo = $("sp-err").textContent;
     $("sp-logo-file").dispatchEvent(new Event("change"));
-    submit("sp-form"); await wait(() => state.suppliers.some((s) => s.short === "Логотип"));
-    const saved = state.suppliers.find((s) => s.short === "Логотип");
-    const row = [...$("sp-rows").querySelectorAll("tr")].find((tr) => tr.textContent.includes("Логотип"));
+    submit("sp-form"); await wait(() => state.suppliers.some((s) => s.short === "Logo"));
+    const saved = state.suppliers.find((s) => s.short === "Logo");
+    const row = [...$("sp-rows").querySelectorAll("tr")].find((tr) => tr.textContent.includes("Logo"));
     const table = { img: !!row.querySelector("img.sp-ava"), text: row.querySelector(".note").textContent.replace(/[\\u00a0\\u202f]/g, " "), links: [...row.querySelectorAll("a")].map((a) => a.getAttribute("href")) };
     $("sp-rows").querySelector('[data-sp-edit="' + saved.id + '"]').click(); await sleep(50);
     const edit = { logo: !$("sp-logo-img").hidden };
     $("sp-logo-del").click(); const removed = $("sp-logo-img").hidden && $("sp-logo").value === "";
     submit("sp-form"); await wait(() => state.suppliers.find((s) => s.id === saved.id).logo === "");
     const old = [];
-    for (const [short, messenger] of [["Старый-ТГ", "@old_tg"], ["Старый-ВА", "+7 (901) 222-33-44"], ["Старый-текст", "по звонку"]]) {
-      await api("/api/suppliers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ short, messenger, note: "заметка" }) });
+    for (const [short, messenger] of [["Old-TG", "@old_tg"], ["Old-WA", "+7 (901) 222-33-44"], ["Old-text", "by call"]]) {
+      await api("/api/suppliers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ short, messenger, note: "note" }) });
       state = await api("/api/data"); render();
       fillSupplier(state.suppliers.find((s) => s.short === short));
       old.push([$("sp-telegram").value, $("sp-whatsapp").value, $("sp-note").value, $("sp-messenger").value].join("|"));
       submit("sp-form"); await wait(() => state.suppliers.find((s) => s.short === short).messenger === "");
     }
-    for (const s of state.suppliers.filter((x) => /Логотип|Старый/.test(x.short))) await api("/api/suppliers?id=" + s.id, { method: "DELETE" });
+    for (const s of state.suppliers.filter((x) => /Logo|Old-/.test(x.short))) await api("/api/suppliers?id=" + s.id, { method: "DELETE" });
     state = await api("/api/data"); fillSupplier(null); render();
     return { typed, del, blur, short, tg1, tg2, mailErr, logo, size, badLogo, saved: { phone: saved.phone, whatsapp: saved.whatsapp, telegram: saved.telegram, minOrder: saved.minOrder, deliveryDays: saved.deliveryDays, note: saved.note, logo: saved.logo.slice(0, 15) }, table, edit, removed, old };`);
   assert.deepEqual(r.typed, { ru: "+7 900 123-45-67", plus: "+7 900 123-45-67", nine: "+7 900 123", intl: "+375291234567", empty: "+" });
@@ -494,41 +494,41 @@ test("supplier form: phone mask, e-mail and Telegram formats, separate WhatsApp,
   assert.match(r.mailErr, /e-mail/);
   assert.deepEqual(r.logo, { src: "data:image/webp;base64", del: true });
   assert.equal(r.size, "128x64");
-  assert.match(r.badLogo, /Не удалось открыть картинку/);
-  assert.deepEqual(r.saved, { phone: "+7 900 111-22-33", whatsapp: "+7 900 111-22-33", telegram: "@gas_srv", minOrder: "1500", deliveryDays: "1-2", note: "оплата картой", logo: "data:image/webp" });
+  assert.match(r.badLogo, /Could not open the picture/);
+  assert.deepEqual(r.saved, { phone: "+7 900 111-22-33", whatsapp: "+7 900 111-22-33", telegram: "@gas_srv", minOrder: "1500", deliveryDays: "1-2", note: "card payment", logo: "data:image/webp" });
   assert.equal(r.table.img, true);
-  assert.equal(r.table.text, "мин. заказ 1 500 л; доставка 1-2 дн.; оплата картой");
+  assert.equal(r.table.text, "min. order 1,500 L; delivery 1-2 days; card payment");
   assert.ok(r.table.links.includes("https://t.me/gas_srv") && r.table.links.includes("https://wa.me/79001112233"));
   assert.deepEqual(r.edit, { logo: true });
   assert.equal(r.removed, true);
-  assert.deepEqual(r.old, ["@old_tg||заметка|", "|+7 901 222-33-44|заметка|", "||заметка; по звонку|"]);
+  assert.deepEqual(r.old, ["@old_tg||note|", "|+7 901 222-33-44|note|", "||note; by call|"]);
 });
 
 test("passport: the installer is picked from the suppliers or typed in; own parameters are name and value pairs; old service fields stay as own parameters", { skip }, async () => {
   const r = await B.eval(`
     const post = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const put = (params) => api("/api/passport", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ params }) });
-    await post("/api/suppliers", { id: "o1", short: "Монтаж-Газ" });
-    await post("/api/suppliers", { id: "o2", short: "Сервис-Пропан" });
+    await post("/api/suppliers", { id: "o1", short: "Install-Gas" });
+    await post("/api/suppliers", { id: "o2", short: "Service-Propane" });
     const old = state.passport.params;
     state = await api("/api/data");
-    state.passport = await put([{ k: "Производитель", v: "Chemet" }, { k: "Модель / марка", v: "CITI" }, { k: "Обслуживание, контакты", v: "ТехГаз" }]);
+    state.passport = await put([{ k: "\u041f\u0440\u043e\u0438\u0437\u0432\u043e\u0434\u0438\u0442\u0435\u043b\u044c", v: "Chemet" }, { k: "\u041c\u043e\u0434\u0435\u043b\u044c / \u043c\u0430\u0440\u043a\u0430", v: "CITI" }, { k: "\u041e\u0431\u0441\u043b\u0443\u0436\u0438\u0432\u0430\u043d\u0438\u0435, \u043a\u043e\u043d\u0442\u0430\u043a\u0442\u044b", v: "TechGas" }]);
     renderPassport(); render();
-    const M = "Монтажная организация", inp = () => document.querySelector('#pp-params input[data-key="' + M + '"]'), sel = () => $("pp-params").querySelector("[data-pp-mount]");
+    const M = "\u041c\u043e\u043d\u0442\u0430\u0436\u043d\u0430\u044f \u043e\u0440\u0433\u0430\u043d\u0438\u0437\u0430\u0446\u0438\u044f", inp = () => document.querySelector('#pp-params input[data-key="' + M + '"]'), sel = () => $("pp-params").querySelector("[data-pp-mount]");
     const pick = (v) => { sel().value = v; sel().dispatchEvent(new Event("change", { bubbles: true })); };
     const opts = [...sel().options].map((o) => o.value).join(",");
-    const start = { model: document.querySelector('#pp-params input[data-key="Модель / марка"]').value, custom: [...$("pp-params").querySelectorAll(".pp-custom")].map((x) => x.querySelector("[data-pk]").value + "=" + x.querySelector("[data-pv]").value).join(), hidden: inp().hidden, title: $("pp-sum").textContent.split(" · ")[0] };
+    const start = { model: document.querySelector('#pp-params input[data-key="\u041c\u043e\u0434\u0435\u043b\u044c / \u043c\u0430\u0440\u043a\u0430"]').value, custom: [...$("pp-params").querySelectorAll(".pp-custom")].map((x) => x.querySelector("[data-pk]").value + "=" + x.querySelector("[data-pv]").value).join(), hidden: inp().hidden, title: $("pp-sum").textContent.split(" · ")[0] };
     pick("o1");
     const chosen = inp().value + "|" + inp().hidden + "|" + sel().value;
     pick("own");
     const own = inp().value + "|" + inp().hidden + "|" + sel().value;
-    inp().value = "Своя фирма";
+    inp().value = "Own company";
     render();
     const kept = sel().value + "|" + inp().hidden;
     $("pp-add").click();
     const row = [...$("pp-params").querySelectorAll(".pp-custom")].at(-1);
-    row.querySelector("[data-pk]").value = "Клапан"; row.querySelector("[data-pv]").value = "СППК";
-    $("pp-form").requestSubmit(); await wait(() => state.passport.params.some((p) => p.k === "Клапан"));
+    row.querySelector("[data-pk]").value = "Valve"; row.querySelector("[data-pv]").value = "PRV";
+    $("pp-form").requestSubmit(); await wait(() => state.passport.params.some((p) => p.k === "Valve"));
     const saved = state.passport.params.map((p) => p.k + "=" + p.v).join(",");
     renderPassport();
     const back = sel().value + "|" + inp().value;
@@ -539,31 +539,31 @@ test("passport: the installer is picked from the suppliers or typed in; own para
     state = await api("/api/data"); render();
     return { opts, start, chosen, own, kept, saved, back, sup2, cleared, empty };`);
   assert.match(r.opts, /^,.*o1,o2,own$/);
-  assert.deepEqual(r.start, { model: "Chemet CITI", custom: "Обслуживание, контакты=ТехГаз", hidden: true, title: "Chemet CITI" });
-  assert.equal(r.chosen, "Монтаж-Газ|true|o1");
+  assert.deepEqual(r.start, { model: "Chemet CITI", custom: "\u041e\u0431\u0441\u043b\u0443\u0436\u0438\u0432\u0430\u043d\u0438\u0435, \u043a\u043e\u043d\u0442\u0430\u043a\u0442\u044b=TechGas", hidden: true, title: "Chemet CITI" });
+  assert.equal(r.chosen, "Install-Gas|true|o1");
   assert.equal(r.own, "|false|own");
   assert.equal(r.kept, "own|false");
-  assert.equal(r.saved, "Модель / марка=Chemet CITI,Монтажная организация=Своя фирма,Обслуживание, контакты=ТехГаз,Клапан=СППК");
-  assert.equal(r.back, "own|Своя фирма");
-  assert.equal(r.sup2, "Сервис-Пропан");
+  assert.equal(r.saved, "\u041c\u043e\u0434\u0435\u043b\u044c / \u043c\u0430\u0440\u043a\u0430=Chemet CITI,\u041c\u043e\u043d\u0442\u0430\u0436\u043d\u0430\u044f \u043e\u0440\u0433\u0430\u043d\u0438\u0437\u0430\u0446\u0438\u044f=Own company,\u041e\u0431\u0441\u043b\u0443\u0436\u0438\u0432\u0430\u043d\u0438\u0435, \u043a\u043e\u043d\u0442\u0430\u043a\u0442\u044b=TechGas,Valve=PRV");
+  assert.equal(r.back, "own|Own company");
+  assert.equal(r.sup2, "Service-Propane");
   assert.equal(r.cleared, "|true");
   assert.equal(r.empty, "");
 });
 
 test("tanks: create, switch, rename, delete; fold and unfold panels", { skip }, async () => {
   const r = await B.eval(`
-    prompts.push("Дача", "1000", "150", "15", "10", "90", "500", "7", "сто", "6 мес"); $("pf-new").click(); await wait(() => curProfile().name === "Дача" && state.settings.volume === 1000);
+    prompts.push("Cottage", "1000", "150", "15", "10", "90", "500", "7", "hundred", "6 mo"); $("pf-new").click(); await wait(() => curProfile().name === "Cottage" && state.settings.volume === 1000);
     const made = [state.settings.minPct, state.settings.maxPct, state.settings.minDelivery, state.settings.leadDays, JSON.stringify(state.settings.servicePeriod), prompts.length].join("|");
     const empty = $("sub").textContent + $("t-now").textContent;
-    prompts.push("Дача у реки"); $("pf-ren").click(); await wait(() => curProfile().name === "Дача у реки");
+    prompts.push("Riverside Cottage"); $("pf-ren").click(); await wait(() => curProfile().name === "Riverside Cottage");
     prompts.push("", null); $("pf-new").click(); await sleep(100);
     prompts.push("X", "abc"); $("pf-new").click(); await sleep(100);
     for (let k = 2; k < 7; k++) { prompts.length = 0; prompts.push(...["X", "100", "20", "85", "50", "3"].slice(0, k)); $("pf-new").click(); await sleep(150); }
     const n1 = profiles.length;
-    prompts.length = 0; prompts.push("Без ТО", "100", "20", "85", "50", "3", ""); $("pf-new").click(); await wait(() => curProfile().name === "Без ТО");
+    prompts.length = 0; prompts.push("No service", "100", "20", "85", "50", "3", ""); $("pf-new").click(); await wait(() => curProfile().name === "No service");
     const noSvc = JSON.stringify(state.settings.servicePeriod) + "|" + (profiles.length - n1);
-    $("pf-del").click(); await wait(() => !profiles.some((p) => p.name === "Без ТО"));
-    $("pf-sel").value = profiles.find((p) => p.name === "Дача у реки").id; $("pf-sel").dispatchEvent(new Event("change")); await wait(() => curProfile().name === "Дача у реки");
+    $("pf-del").click(); await wait(() => !profiles.some((p) => p.name === "No service"));
+    $("pf-sel").value = profiles.find((p) => p.name === "Riverside Cottage").id; $("pf-sel").dispatchEvent(new Event("change")); await wait(() => curProfile().name === "Riverside Cottage");
     $("pf-del").click(); await wait(() => curProfile().id === "default");
     $("pf-sel").value = "default"; $("pf-sel").dispatchEvent(new Event("change")); await sleep(200);
     await clickAll(".fold"); await clickAll(".fold");
@@ -587,10 +587,10 @@ test("tanks: import archive as a new tank or over the current one", { skip }, as
     window.gasFetch = async (url, opts = {}) => {
       if (!url.startsWith("/api/import")) return real(url, opts);
       calls.push(url);
-      if (/name=bad/.test(url)) return json({ error: "Это не архив .zip" }, 400);
+      if (/name=bad/.test(url)) return json({ error: "This is not a .zip archive" }, 400);
       const rep = new URL(url, location.href).searchParams.get("replace");
       if (rep) return json({ id: rep, name: curProfile().name, files: 3, readings: 2, refuels: 1, backup: "profiles/.deleted/x" });
-      const p = await (await real("/api/profiles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: "С телефона", volume: 4600 }) })).json();
+      const p = await (await real("/api/profiles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: "From the phone", volume: 4600 }) })).json();
       return json({ ...p, files: 5, readings: 96, refuels: 9, main: /phone/.test(url) });
     };
     const pick = async (name, choice) => {
@@ -609,28 +609,28 @@ test("tanks: import archive as a new tank or over the current one", { skip }, as
     const afterCancel = calls.length;
     let asked = "";
     window.confirm = (m) => { asked = String(m); return false; };
-    await pick("gazgolder-phone.zip", "new"); await wait(() => curProfile().name === "С телефона"); await wait(() => asked);
+    await pick("gazgolder-phone.zip", "new"); await wait(() => curProfile().name === "From the phone"); await wait(() => asked);
     window.confirm = () => true;
     const added = alerts.at(-1), newId = curProfile().id;
     window.confirm = () => false; await pick("no.zip", "replace"); window.confirm = () => true;
     const afterNo = calls.length;
-    await pick("over.zip", "replace"); await wait(() => /заменены/.test(alerts.at(-1)));
+    await pick("over.zip", "replace"); await wait(() => /replaced/.test(alerts.at(-1)));
     const replaced = alerts.at(-1), repUrl = calls.at(-1);
-    await pick("bad.zip", "new"); await wait(() => /не архив/.test(alerts.at(-1)));
+    await pick("bad.zip", "new"); await wait(() => /not a .zip/.test(alerts.at(-1)));
     const label = $("pf-imp").textContent;
     $("pf-del").click(); await wait(() => curProfile().id === "default");
     window.gasFetch = real;
     return { asked, hidden, shown, afterCancel, added, afterNo, replaced, repOk: repUrl.includes("replace=" + newId), bad: alerts.at(-1), label, profiles: profiles.length };`);
-  assert.match(r.asked, /^Сделать «С телефона» основной ёмкостью\?/);
+  assert.match(r.asked, /^Make «From the phone» the main tank\?/);
   assert.equal(r.hidden, true);
-  assert.equal(r.shown, "cancel.zip «Основной»");
+  assert.equal(r.shown, "cancel.zip «Main»");
   assert.equal(r.afterCancel, 0);
-  assert.equal(r.added, "Добавлена ёмкость «С телефона»: показаний 96, заправок 9, файлов 5.");
+  assert.equal(r.added, "Tank «From the phone» added: readings 96, refuels 9, files 5.");
   assert.equal(r.afterNo, 1);
-  assert.match(r.replaced, /^Данные ёмкости «С телефона» заменены: показаний 2, заправок 1, файлов 3\.\nПрежние файлы — в папке profiles\/\.deleted\/x\.$/);
+  assert.match(r.replaced, /^Data of tank «From the phone» replaced: readings 2, refuels 1, files 3\.\nThe previous files are in profiles\/\.deleted\/x\.$/);
   assert.equal(r.repOk, true);
-  assert.equal(r.bad, "Это не архив .zip");
-  assert.equal(r.label, "импорт архива");
+  assert.equal(r.bad, "This is not a .zip archive");
+  assert.equal(r.label, "import archive");
   assert.equal(r.profiles, 1);
   assert.deepEqual(B.errors.filter((e) => !/Failed to load resource/.test(e)), []);
 });
@@ -640,48 +640,48 @@ test("server errors are shown next to the action and nothing changes", { skip },
     const real = window.gasFetch; window.alerts = []; window.alert = (m) => alerts.push(String(m));
     let fail = null;
     window.gasFetch = async (url, opts = {}) => {
-      if (fail && url.startsWith(fail)) { fail = null; return new Response(JSON.stringify({ error: "сбой сервера" }), { status: 500, headers: { "Content-Type": "application/json" } }); }
+      if (fail && url.startsWith(fail)) { fail = null; return new Response(JSON.stringify({ error: "server failure" }), { status: 500, headers: { "Content-Type": "application/json" } }); }
       return real(url, opts);
     };
     const n0 = { profiles: profiles.length, readings: state.readings.length, refuels: state.refuels.length, photos: state.passport.photos.length };
-    prompts.length = 0; fail = "/api/profiles"; prompts.push("Склад", "500", "20", "85", "500", "14", "1 год"); $("pf-new").click(); await wait(() => alerts.length === 1);
-    prompts.push("Дом"); fail = "/api/profiles"; $("pf-ren").click(); await wait(() => alerts.length === 2);
+    prompts.length = 0; fail = "/api/profiles"; prompts.push("Storehouse", "500", "20", "85", "500", "14", "1 year"); $("pf-new").click(); await wait(() => alerts.length === 1);
+    prompts.push("House"); fail = "/api/profiles"; $("pf-ren").click(); await wait(() => alerts.length === 2);
     fail = "/api/settings"; $("m-thr").value = "5"; $("m-thr").dispatchEvent(new Event("change")); await wait(() => alerts.length === 3);
     $("m-thr").value = "";
-    const armed = async (sel, re) => { const b = document.querySelector(sel); b.click(); await sleep(20); fail = re; b.click(); await wait(() => /сбой/.test(b.textContent)); return b.textContent; };
+    const armed = async (sel, re) => { const b = document.querySelector(sel); b.click(); await sleep(20); fail = re; b.click(); await wait(() => /failure/.test(b.textContent)); return b.textContent; };
     const rd = await armed("[data-del]", "/api/readings");
     const rf = await armed("[data-rf-del]", "/api/refuels");
     const pp = await armed("[data-pp-del]", "/api/passport/photo");
-    const cap = document.querySelector("[data-pp-cap]"); cap.value = "Шильдик"; fail = "/api/passport";
+    const cap = document.querySelector("[data-pp-cap]"); cap.value = "Plate"; fail = "/api/passport";
     cap.dispatchEvent(new Event("change", { bubbles: true })); await wait(() => alerts.length === 4);
     $("pp-add").click(); await sleep(30);
     const before = $("pp-params").querySelectorAll("[data-pk]").length;
     document.querySelector("[data-pp-rm]").click(); await sleep(30);
     const removed = before - $("pp-params").querySelectorAll("[data-pk]").length;
-    fail = "/api/passport"; submit("pp-form"); await wait(() => /сбой/.test($("pp-status").textContent));
+    fail = "/api/passport"; submit("pp-form"); await wait(() => /failure/.test($("pp-status").textContent));
     const ppForm = $("pp-status").textContent;
     const pdt = new DataTransfer(); pdt.items.add(await png(20, 20, "#0a0", "plate.png"));
     fail = "/api/passport/photo"; $("pp-file").files = pdt.files; $("pp-file").dispatchEvent(new Event("change"));
-    await wait(() => /сбой/.test($("pp-drop-note").textContent));
+    await wait(() => /failure/.test($("pp-drop-note").textContent));
     const upload = $("pp-drop-note").textContent;
     await sleep(1600);
-    prompts.push("Склад", "500", "20", "85", "500", "14", "1 год"); $("pf-new").click(); await wait(() => curProfile().name === "Склад");
+    prompts.push("Storehouse", "500", "20", "85", "500", "14", "1 year"); $("pf-new").click(); await wait(() => curProfile().name === "Storehouse");
     fail = "/api/profiles"; $("pf-del").click(); await wait(() => alerts.length === 5);
     const kept = curProfile().name;
     $("pf-del").click(); await wait(() => curProfile().id === "default");
-    fail = "/api/data"; $("pf-sel").dispatchEvent(new Event("change")); await wait(() => /Не удалось загрузить/.test($("sub").textContent));
+    fail = "/api/data"; $("pf-sel").dispatchEvent(new Event("change")); await wait(() => /Could not load/.test($("sub").textContent));
     const sub = $("sub").textContent;
     window.gasFetch = real; $("pf-sel").dispatchEvent(new Event("change")); await wait(() => state.readings.length === n0.readings);
     return { alerts, rd, rf, pp, removed, ppForm, upload, kept, sub, name: curProfile().name,
       same: profiles.length === n0.profiles && state.refuels.length === n0.refuels && state.passport.photos.length === n0.photos };`);
-  assert.deepEqual(r.alerts, Array(5).fill("сбой сервера"));
-  assert.equal(r.ppForm, "сбой сервера");
-  assert.equal(r.upload, "plate.png: сбой сервера");
-  assert.equal(r.kept, "Склад");
-  assert.deepEqual([r.rd, r.rf, r.pp], ["сбой сервера", "сбой сервера", "сбой сервера"]);
+  assert.deepEqual(r.alerts, Array(5).fill("server failure"));
+  assert.equal(r.ppForm, "server failure");
+  assert.equal(r.upload, "plate.png: server failure");
+  assert.equal(r.kept, "Storehouse");
+  assert.deepEqual([r.rd, r.rf, r.pp], ["server failure", "server failure", "server failure"]);
   assert.equal(r.removed, 1);
-  assert.equal(r.sub, "Не удалось загрузить данные: сбой сервера");
-  assert.equal(r.name, "Основной");
+  assert.equal(r.sub, "Could not load data: server failure");
+  assert.equal(r.name, "Main");
   assert.equal(r.same, true);
   assert.deepEqual(B.errors.filter((e) => !/Failed to load resource/.test(e)), []);
 });
@@ -714,7 +714,7 @@ test("reading editor: delete with confirmation, server error; photo names get an
     const shown = !$("ed-del").hidden;
     $("ed-del").click();
     const armed = $("ed-del").textContent;
-    window.gasFetch = async (url, o) => url.startsWith("/api/readings?id=") ? new Response(JSON.stringify({ error: "сбой сервера" }), { status: 500 }) : real(url, o);
+    window.gasFetch = async (url, o) => url.startsWith("/api/readings?id=") ? new Response(JSON.stringify({ error: "server failure" }), { status: 500 }) : real(url, o);
     $("ed-del").click(); await wait(() => $("ed-err").textContent);
     const err = $("ed-err").textContent;
     window.gasFetch = real;
@@ -729,8 +729,8 @@ test("reading editor: delete with confirmation, server error; photo names get an
     const other = new File([new Uint8Array([1, 2, 3, 4])], "x.bin", { type: "" });
     return { shown, armed, err, removed, hiddenForNew, names: [await photoName(jpg), await photoName(png), await photoName(typed), await photoName(other), await photoName(new File([1], "a.JPG"))] };`);
   assert.equal(r.shown, true);
-  assert.equal(r.armed, "Точно удалить?");
-  assert.equal(r.err, "сбой сервера");
+  assert.equal(r.armed, "Delete for sure?");
+  assert.equal(r.err, "server failure");
   assert.equal(r.removed, true);
   assert.equal(r.hiddenForNew, true);
   assert.deepEqual(r.names, ["1000012347.jpg", "photo.png", "photo.jpg", "x.bin", "a.JPG"]);
@@ -764,9 +764,9 @@ test("bulk delete: checkboxes, Shift range, select all, clear, cancel, partial f
     const afterCancel = state.readings.length;
     window.confirm = () => true;
     let n = 0;
-    window.gasFetch = async (url, o) => (url.startsWith("/api/readings?id=") && ++n === 2 ? new Response(JSON.stringify({ error: "сбой сервера" }), { status: 500 }) : real(url, o));
+    window.gasFetch = async (url, o) => (url.startsWith("/api/readings?id=") && ++n === 2 ? new Response(JSON.stringify({ error: "server failure" }), { status: 500 }) : real(url, o));
     document.querySelector('[data-bulk-del="rd"]').click();
-    await wait(() => /Не удалось удалить/.test($("rd-bulk").textContent));
+    await wait(() => /Could not delete/.test($("rd-bulk").textContent));
     const partial = { left: picked.rd.size, err: $("rd-bulk").querySelector(".err").textContent, count: state.readings.length };
     window.gasFetch = real;
     document.querySelector('[data-bulk-del="rd"]').click();
@@ -781,43 +781,43 @@ test("bulk delete: checkboxes, Shift range, select all, clear, cancel, partial f
   assert.equal(r.range.n, 4);
   assert.equal(r.range.rows, 4);
   assert.equal(r.range.ind, true);
-  assert.match(r.range.bar, /Выбрано показаний: 4/);
+  assert.match(r.range.bar, /Readings selected: 4/);
   assert.equal(r.unpicked, false);
   assert.deepEqual(r.cleared, { n: 0, hidden: true });
   assert.equal(r.all, true);
   assert.equal(r.afterCancel > 0, true);
   assert.equal(r.partial.left, 1);
-  assert.equal(r.partial.err, "Не удалось удалить: 1 из 5 — сбой сервера");
-  assert.match(r.rfBar, /Выбрано заправок: 2/);
+  assert.equal(r.partial.err, "Could not delete: 1 of 5 — server failure");
+  assert.match(r.rfBar, /Refuels selected: 2/);
   assert.equal(r.rd, true);
   assert.equal(r.rf, true);
   assert.equal(r.hiddenEnd, true);
   assert.deepEqual(B.errors.filter((e) => !/Failed to load resource/.test(e)), []);
 });
 
-test("desktop: «сделать основной» swaps the current tank with the main one; declined and failed attempts change nothing", { skip }, async () => {
+test("desktop: «make main» swaps the current tank with the main one; declined and failed attempts change nothing", { skip }, async () => {
   const r = await B.eval(`
     const real = window.gasFetch; window.alerts = []; window.alert = (m) => alerts.push(String(m));
     const n0 = state.readings.length;
-    prompts.length = 0; prompts.push("Дача", "2700", "20", "85", "1000", "14", "1 год"); $("pf-new").click(); await wait(() => curProfile().name === "Дача");
+    prompts.length = 0; prompts.push("Cottage", "2700", "20", "85", "1000", "14", "1 year"); $("pf-new").click(); await wait(() => curProfile().name === "Cottage");
     const id = curProfile().id;
-    await api("/api/readings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: "2026-01-05", time: "10:00", level: 64, note: "дача" }) });
+    await api("/api/readings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: "2026-01-05", time: "10:00", level: 64, note: "cottage" }) });
     const shown = !$("pf-main").hidden;
     window.confirm = () => false; $("pf-main").click(); await sleep(100);
     const declined = view.profile === id;
     window.confirm = () => true;
-    window.gasFetch = async (url, o) => (url.startsWith("/api/profiles/main") ? new Response(JSON.stringify({ error: "сбой сервера" }), { status: 500 }) : real(url, o));
+    window.gasFetch = async (url, o) => (url.startsWith("/api/profiles/main") ? new Response(JSON.stringify({ error: "server failure" }), { status: 500 }) : real(url, o));
     $("pf-main").click(); await wait(() => alerts.length === 1);
     window.gasFetch = real;
     $("pf-main").click(); await wait(() => view.profile === "default" && state.readings.length === 1);
     const swapped = { names: profiles.map((p) => p.name).join("|"), hidden: $("pf-main").hidden && $("pf-del").hidden, title: document.title, sel: $("pf-sel").selectedOptions[0].textContent };
     await makeMain(id);
     await switchProfile(id); $("pf-del").click(); await wait(() => view.profile === "default" && profiles.length === 1);
-    return { shown, declined, alerts, swapped, restored: profiles[0].name === "Основной" && state.readings.length === n0, noop: await makeMain("default") };`);
+    return { shown, declined, alerts, swapped, restored: profiles[0].name === "Main" && state.readings.length === n0, noop: await makeMain("default") };`);
   assert.equal(r.shown, true);
   assert.equal(r.declined, true);
-  assert.deepEqual(r.alerts, ["сбой сервера"]);
-  assert.deepEqual(r.swapped, { names: "Дача|Основной", hidden: true, title: "Газгольдер — Дача", sel: "Дача" });
+  assert.deepEqual(r.alerts, ["server failure"]);
+  assert.deepEqual(r.swapped, { names: "Cottage|Main", hidden: true, title: "Gazgolder — Cottage", sel: "Cottage" });
   assert.equal(r.restored, true);
   assert.equal(r.noop, false);
   assert.deepEqual(B.errors.filter((e) => !/Failed to load resource/.test(e)), []);
@@ -827,19 +827,19 @@ test("passport: fields renamed with units keep the old values and save them unde
   const r = await B.eval(`
     const put = (params) => api("/api/passport", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ params }) });
     const old = state.passport.params;
-    state.passport = await put([{ k: "Масса", v: "950" }, { k: "Год изготовления", v: "2019" }, { k: "Рабочее давление", v: "1,6" }, { k: "Масса, кг", v: "" }, { k: "Своё", v: "x" }]);
+    state.passport = await put([{ k: "\u041c\u0430\u0441\u0441\u0430", v: "950" }, { k: "\u0413\u043e\u0434 \u0438\u0437\u0433\u043e\u0442\u043e\u0432\u043b\u0435\u043d\u0438\u044f", v: "2019" }, { k: "\u0420\u0430\u0431\u043e\u0447\u0435\u0435 \u0434\u0430\u0432\u043b\u0435\u043d\u0438\u0435", v: "1,6" }, { k: "\u041c\u0430\u0441\u0441\u0430, \u043a\u0433", v: "" }, { k: "Own", v: "x" }]);
     renderPassport();
-    const shown = ["Масса, кг", "Год выпуска", "Рабочее давление, МПа", "Расчётное давление, МПа"].map((k) => $("pp-params").querySelector('input[data-key="' + k + '"]').value);
+    const shown = ["\u041c\u0430\u0441\u0441\u0430, \u043a\u0433", "\u0413\u043e\u0434 \u0432\u044b\u043f\u0443\u0441\u043a\u0430", "\u0420\u0430\u0431\u043e\u0447\u0435\u0435 \u0434\u0430\u0432\u043b\u0435\u043d\u0438\u0435, \u041c\u041f\u0430", "\u0420\u0430\u0441\u0447\u0451\u0442\u043d\u043e\u0435 \u0434\u0430\u0432\u043b\u0435\u043d\u0438\u0435, \u041c\u041f\u0430"].map((k) => $("pp-params").querySelector('input[data-key="' + k + '"]').value);
     const custom = [...$("pp-params").querySelectorAll("input[data-pk]")].map((x) => x.value);
     const first = [...$("pp-params").querySelectorAll(".k")].slice(0, 6).map((x) => x.textContent).join("|");
-    submit("pp-form"); await wait(() => /Сохранено/.test($("pp-status").textContent));
+    $("pp-status").textContent = ""; submit("pp-form"); await wait(() => /Saved/.test($("pp-status").textContent));
     const saved = state.passport.params.map((p) => p.k + "=" + p.v).join(",");
     state.passport = await put(old); renderPassport();
     return { shown, custom, first, saved };`);
   assert.deepEqual(r.shown, ["950", "2019", "1,6", ""]);
-  assert.deepEqual(r.custom, ["Своё"]);
-  assert.equal(r.first, "Модель / марка|Заводской номер|Объём по паспорту|Рабочее давление, МПа|Расчётное давление, МПа|Масса, кг");
-  assert.equal(r.saved, "Рабочее давление, МПа=1,6,Масса, кг=950,Год выпуска=2019,Своё=x");
+  assert.deepEqual(r.custom, ["Own"]);
+  assert.equal(r.first, "Model / brand|Serial number|Volume per passport|Working pressure, MPa|Design pressure, MPa|Weight, kg");
+  assert.equal(r.saved, "\u0420\u0430\u0431\u043e\u0447\u0435\u0435 \u0434\u0430\u0432\u043b\u0435\u043d\u0438\u0435, \u041c\u041f\u0430=1,6,\u041c\u0430\u0441\u0441\u0430, \u043a\u0433=950,\u0413\u043e\u0434 \u0432\u044b\u043f\u0443\u0441\u043a\u0430=2019,Own=x");
 });
 
 test("passport: the year takes digits only, the installation date is a date field; old dates are converted, other text is kept", { skip }, async () => {
@@ -847,17 +847,17 @@ test("passport: the year takes digits only, the installation date is a date fiel
     const put = (params) => api("/api/passport", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ params }) });
     const old = state.passport.params;
     const f = (k) => $("pp-params").querySelector('input[data-key="' + k + '"]');
-    state.passport = await put([{ k: "Дата установки", v: "5.6.2020" }]); renderPassport();
-    const y = f("Год выпуска"); y.value = "20a1-9x9"; y.dispatchEvent(new Event("input", { bubbles: true }));
+    state.passport = await put([{ k: "\u0414\u0430\u0442\u0430 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438", v: "5.6.2020" }]); renderPassport();
+    const y = f("\u0413\u043e\u0434 \u0432\u044b\u043f\u0443\u0441\u043a\u0430"); y.value = "20a1-9x9"; y.dispatchEvent(new Event("input", { bubbles: true }));
     const year = y.value + "|" + y.inputMode;
-    const conv = f("Дата установки").type + "|" + f("Дата установки").value;
-    state.passport = await put([{ k: "Дата установки", v: "весной 2020" }]); renderPassport();
-    const text = f("Дата установки").type + "|" + f("Дата установки").value;
-    state.passport = await put([{ k: "Дата установки", v: "2021-03-04" }]); renderPassport();
-    const iso = f("Дата установки").type + "|" + f("Дата установки").value;
+    const conv = f("\u0414\u0430\u0442\u0430 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438").type + "|" + f("\u0414\u0430\u0442\u0430 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438").value;
+    state.passport = await put([{ k: "\u0414\u0430\u0442\u0430 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438", v: "in spring 2020" }]); renderPassport();
+    const text = f("\u0414\u0430\u0442\u0430 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438").type + "|" + f("\u0414\u0430\u0442\u0430 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438").value;
+    state.passport = await put([{ k: "\u0414\u0430\u0442\u0430 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438", v: "2021-03-04" }]); renderPassport();
+    const iso = f("\u0414\u0430\u0442\u0430 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438").type + "|" + f("\u0414\u0430\u0442\u0430 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438").value;
     state.passport = await put([]); renderPassport();
-    const empty = f("Дата установки").type;
+    const empty = f("\u0414\u0430\u0442\u0430 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438").type;
     state.passport = await put(old); renderPassport();
     return { year, conv, text, iso, empty };`);
-  assert.deepEqual(r, { year: "2019|numeric", conv: "date|2020-06-05", text: "text|весной 2020", iso: "date|2021-03-04", empty: "date" });
+  assert.deepEqual(r, { year: "2019|numeric", conv: "date|2020-06-05", text: "text|in spring 2020", iso: "date|2021-03-04", empty: "date" });
 });

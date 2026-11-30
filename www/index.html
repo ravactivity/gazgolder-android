@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Газгольдер</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Gazgolder</title>
 <style>
 :root {
   --bg: #f3f4f5; --surface: #ffffff; --ink: #1c2227; --ink-2: #4f5a63; --muted: #87919a; --line: #dde1e5; --grid: #eceef0;
@@ -217,90 +217,91 @@ textarea { font: inherit; color: inherit; background: var(--surface); border: 1p
 <div class="wrap">
   <header>
     <div>
-      <h1>Газгольдер</h1>
+      <h1>Gazgolder</h1>
       <div class="profiles">
-        <select id="pf-sel" aria-label="Ёмкость"></select>
-        <button type="button" class="link" id="pf-new">+ ёмкость</button>
-        <button type="button" class="link" id="pf-imp" title="Загрузить архив .zip из приложения для телефона как новую ёмкость">импорт архива</button>
+        <select id="pf-sel" aria-label="Tank"></select>
+        <button type="button" class="link" id="pf-new">+ tank</button>
+        <button type="button" class="link" id="pf-imp" title="Load a .zip archive from the phone app as a new tank">import archive</button>
         <input type="file" id="pf-imp-file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
-        <button type="button" class="link" id="pf-ren">переименовать</button>
-        <button type="button" class="link" id="pf-main" title="Поменять местами с основной ёмкостью: эта станет основной (открывается первой, её нельзя удалить)">сделать основной</button>
-        <button type="button" class="link danger" id="pf-del">удалить</button>
+        <button type="button" class="link" id="pf-ren">rename</button>
+        <button type="button" class="link" id="pf-main" title="Swap with the main tank: this one becomes the main tank (opens first, cannot be deleted)">make main</button>
+        <button type="button" class="link danger" id="pf-del">delete</button>
         <span class="muted">·</span>
-        <button type="button" class="link fold-all" data-fold-all="1">свернуть всё</button>
-        <button type="button" class="link fold-all" data-fold-all="0">развернуть всё</button>
+        <button type="button" class="link fold-all" data-fold-all="1">collapse all</button>
+        <button type="button" class="link fold-all" data-fold-all="0">expand all</button>
+        <button type="button" class="link lang-tg" id="lang-tg" data-noi18n hidden></button>
       </div>
-      <div class="muted" id="sub">Загрузка данных…</div>
+      <div class="muted" id="sub">Loading data…</div>
     </div>
     <form class="settings" id="settings">
-      <label><span class="label">Объём ёмкости, л</span><input id="s-volume" type="number" min="1" step="1" required></label>
-      <label><span class="label">Мин. уровень, %</span><input id="s-min" type="number" min="0" max="99" step="1" required></label>
-      <label><span class="label">Макс. уровень, %</span><input id="s-max" type="number" min="1" max="100" step="1" required></label>
-      <label><span class="label">Мин. доставка, л</span><input id="s-delivery" type="number" min="0" step="50" required></label>
-      <label><span class="label">Запас на заправку, дн.</span><input id="s-lead" type="number" min="0" max="180" step="1" required></label>
-      <label class="svc-period"><span class="label">Период ТО</span><span class="svc-row"><input id="s-svc-n" type="number" min="1" max="999" step="1" placeholder="нет" title="Пусто — ТО не проводится, напоминаний нет"><select id="s-svc-u" aria-label="Единица периода ТО"><option value="day">день</option><option value="month">месяц</option><option value="year">год</option></select></span></label>
-      <button class="primary" type="submit">Сохранить</button>
-      <label><span class="label">Расход в</span>
-        <div class="seg" id="unit"><button type="button" data-u="l">литрах</button><button type="button" data-u="pct">процентах</button></div>
+      <label><span class="label">Tank volume, L</span><input id="s-volume" type="number" min="1" step="1" required></label>
+      <label><span class="label">Min. level, %</span><input id="s-min" type="number" min="0" max="99" step="1" required></label>
+      <label><span class="label">Max. level, %</span><input id="s-max" type="number" min="1" max="100" step="1" required></label>
+      <label><span class="label">Min. delivery, L</span><input id="s-delivery" type="number" min="0" step="50" required></label>
+      <label><span class="label">Refill lead time, days</span><input id="s-lead" type="number" min="0" max="180" step="1" required></label>
+      <label class="svc-period"><span class="label">Service interval</span><span class="svc-row"><input id="s-svc-n" type="number" min="1" max="999" step="1" placeholder="no" title="Empty: no service, no reminders"><select id="s-svc-u" aria-label="Service interval unit"><option value="day" data-ctx="unit">day</option><option value="month" data-ctx="unit">month</option><option value="year" data-ctx="unit">year</option></select></span></label>
+      <button class="primary" type="submit">Save</button>
+      <label><span class="label">Consumption in</span>
+        <div class="seg" id="unit"><button type="button" data-u="l">liters</button><button type="button" data-u="pct">percent</button></div>
       </label>
       <div class="status" id="s-status"></div>
     </form>
   </header>
 
-  <section data-panel="passport" class="panel" aria-label="Паспорт ёмкости">
+  <section data-panel="passport" class="panel" aria-label="Tank passport">
     <div class="panel-head">
-      <h2>Паспорт ёмкости</h2>
+      <h2>Tank passport</h2>
       <span class="muted" id="pp-sum"></span>
     </div>
     <div class="split">
       <div>
-        <h3 style="margin-bottom:8px">Фото</h3>
+        <h3 style="margin-bottom:8px">Photos</h3>
         <div class="pp-photos" id="pp-photos"></div>
         <div class="drop" id="pp-drop">
-          Перетащите сюда фото таблички, паспорта, ёмкости или <button type="button" id="pp-pick">выберите файлы</button>
+          Drop photos of the nameplate, passport or tank here, or <button type="button" id="pp-pick">choose files</button>
           <input type="file" id="pp-file" accept="image/jpeg,image/png" multiple hidden>
-          <div class="muted" style="margin-top:6px;font-size:12px" id="pp-drop-note">Под каждым фото можно написать подпись: «табличка», «паспорт, стр. 1»…</div>
+          <div class="muted" style="margin-top:6px;font-size:12px" id="pp-drop-note">You can add a caption under each photo: «nameplate», «passport, p. 1»…</div>
         </div>
       </div>
       <form id="pp-form">
-        <h3>Параметры</h3>
+        <h3>Parameters</h3>
         <div class="pp-params" id="pp-params"></div>
-        <div><button type="button" class="link" id="pp-add">+ свой параметр</button></div>
-        <label style="display:grid;gap:3px"><span class="label">Дополнительная информация</span><textarea id="pp-text" rows="5" placeholder="где стоит, особенности, контакты…"></textarea></label>
-        <div style="display:flex;gap:10px;align-items:center"><button class="primary" type="submit">Сохранить</button><span class="status" id="pp-status"></span></div>
+        <div><button type="button" class="link" id="pp-add">+ custom parameter</button></div>
+        <label style="display:grid;gap:3px"><span class="label">Additional information</span><textarea id="pp-text" rows="5" placeholder="location, specifics, contacts…"></textarea></label>
+        <div style="display:flex;gap:10px;align-items:center"><button class="primary" type="submit">Save</button><span class="status" id="pp-status"></span></div>
       </form>
     </div>
   </section>
 
-  <section data-panel="summary" class="summary panel" aria-label="Сводка">
-    <div class="panel-head" style="grid-column:1/-1;margin-bottom:-6px"><h2>Сводка</h2><span class="muted" id="sum-line"></span></div>
-    <div class="dial-tile"><svg id="dial" viewBox="0 0 200 196" width="180" height="176" role="img" aria-label="Текущий уровень"></svg></div>
+  <section data-panel="summary" class="summary panel" aria-label="Summary">
+    <div class="panel-head" style="grid-column:1/-1;margin-bottom:-6px"><h2>Summary</h2><span class="muted" id="sum-line"></span></div>
+    <div class="dial-tile"><svg id="dial" viewBox="0 0 200 196" width="180" height="176" role="img" aria-label="Current level"></svg></div>
     <div class="tile">
-      <span class="label">Сейчас (оценка)</span>
+      <span class="label">Now (estimate)</span>
       <span class="big num" id="t-now">—</span>
       <span class="sub" id="t-now-sub"></span>
     </div>
     <div class="tile">
       <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-        <span class="label">Расход</span>
-        <div class="seg seg-sm" data-per-seg><button type="button" data-per="day">сутки</button><button type="button" data-per="week">неделя</button><button type="button" data-per="month">месяц</button></div>
+        <span class="label">Consumption</span>
+        <div class="seg seg-sm" data-per-seg><button type="button" data-per="day">day</button><button type="button" data-per="week">week</button><button type="button" data-per="month">month</button></div>
       </div>
       <span class="big num" id="t-rate">—</span>
       <span class="sub" id="t-rate-sub"></span>
     </div>
     <div class="tile">
-      <span class="label">Следующая заправка</span>
+      <span class="label">Next refill</span>
       <span class="big num" id="t-next">—</span>
       <span class="sub" id="t-next-sub"></span>
     </div>
   </section>
 
-  <section data-panel="plan" class="panel" aria-label="Когда заказывать газ">
+  <section data-panel="plan" class="panel" aria-label="When to order gas">
     <div class="panel-head">
-      <h2>Когда заказывать газ</h2>
+      <h2>When to order gas</h2>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         <span class="muted" id="plan-note"></span>
-        <div class="seg" id="plan-mode"><button type="button" data-pm="normal">обычный план</button><button type="button" data-pm="annual">одна заправка в год</button></div>
+        <div class="seg" id="plan-mode"><button type="button" data-pm="normal">regular plan</button><button type="button" data-pm="annual">one refill per year</button></div>
       </div>
     </div>
     <div class="split">
@@ -319,43 +320,43 @@ textarea { font: inherit; color: inherit; background: var(--surface); border: 1p
 
   <section data-panel="level" class="panel">
     <div class="panel-head">
-      <h2>Уровень газа и прогноз</h2>
+      <h2>Gas level and forecast</h2>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-        <label class="muted" for="method">Прогноз по</label>
+        <label class="muted" for="method">Forecast by</label>
         <select id="method">
-          <option value="season">сезону и режимам котла</option>
-          <option value="recent">последнему темпу</option>
+          <option value="season">season and boiler modes</option>
+          <option value="recent">recent rate</option>
         </select>
         <div class="seg" id="range">
-          <button type="button" data-d="7">неделя</button>
-          <button type="button" data-d="30">месяц</button>
-          <button type="button" data-d="182">6 мес</button>
-          <button type="button" data-d="365">1 год</button>
-          <button type="button" data-d="0" aria-pressed="true">всё время</button>
+          <button type="button" data-d="7">week</button>
+          <button type="button" data-d="30">month</button>
+          <button type="button" data-d="182">6 mo</button>
+          <button type="button" data-d="365">1 year</button>
+          <button type="button" data-d="0" aria-pressed="true">all time</button>
         </div>
       </div>
     </div>
     <div class="chart" id="level-chart"></div>
     <div class="legend">
-      <span><i style="border-color:var(--series)"></i>уровень по фото, %</span>
-      <span><i style="border-color:var(--forecast);border-top-style:dashed"></i>прогноз</span>
-      <span><svg width="12" height="10" style="vertical-align:middle;margin-right:6px"><path d="M6 1 11 9H1Z" fill="var(--refill)"/></svg>заправка</span>
-      <span><i style="border-color:var(--crit);border-top-style:dotted"></i>мин. / макс.</span>
-      <span id="lg-window"><i style="width:14px;height:10px;border:0;background:var(--win-bg);outline:1px dashed var(--refill)"></i>окно заказа</span>
-      <span id="lg-annual" hidden><i style="border-color:var(--heat);border-top-style:dashed"></i>одна заправка в год (только отопление)</span>
+      <span><i style="border-color:var(--series)"></i>level from photos, %</span>
+      <span><i style="border-color:var(--forecast);border-top-style:dashed"></i>forecast</span>
+      <span><svg width="12" height="10" style="vertical-align:middle;margin-right:6px"><path d="M6 1 11 9H1Z" fill="var(--refill)"/></svg>refill</span>
+      <span><i style="border-color:var(--crit);border-top-style:dotted"></i>min. / max.</span>
+      <span id="lg-window"><i style="width:14px;height:10px;border:0;background:var(--win-bg);outline:1px dashed var(--refill)"></i>order window</span>
+      <span id="lg-annual" hidden><i style="border-color:var(--heat);border-top-style:dashed"></i>one refill per year (heating only)</span>
     </div>
   </section>
 
   <section data-panel="stats" class="panel">
     <div class="panel-head">
-      <h2>Расход газа</h2>
+      <h2>Gas consumption</h2>
       <span class="muted" id="stats-note"></span>
-      <div class="seg" id="stats-col"><button type="button" data-sc="1">месяц</button><button type="button" data-sc="2">6 мес</button><button type="button" data-sc="3">1 год</button><button type="button" data-sc="4">всё время</button></div>
+      <div class="seg" id="stats-col"><button type="button" data-sc="1">month</button><button type="button" data-sc="2">6 mo</button><button type="button" data-sc="3">1 year</button><button type="button" data-sc="4">all time</button></div>
     </div>
     <div class="split">
       <div class="table-wrap">
         <table class="stats" id="stats-t">
-          <thead><tr><th>Средний расход</th><th>1 месяц</th><th>6 месяцев</th><th>1 год</th><th>Всё время</th></tr></thead>
+          <thead><tr><th>Average consumption</th><th>1 month</th><th>6 months</th><th>1 year</th><th>All time</th></tr></thead>
           <tbody id="stats"></tbody>
         </table>
       </div>
@@ -366,7 +367,7 @@ textarea { font: inherit; color: inherit; background: var(--surface); border: 1p
     </div>
     <div class="table-wrap" style="margin-top:14px">
       <table class="stats" id="years-t">
-        <thead><tr><th>Год</th><th>Израсходовано</th><th>В среднем в сутки</th><th>Заправлено</th><th>Потрачено</th></tr></thead>
+        <thead><tr><th>Year</th><th>Used</th><th>Average per day</th><th>Filled</th><th>Spent</th></tr></thead>
         <tbody id="years"></tbody>
       </table>
     </div>
@@ -374,67 +375,67 @@ textarea { font: inherit; color: inherit; background: var(--surface); border: 1p
 
   <section data-panel="months" class="panel">
     <div class="panel-head">
-      <h2 id="month-title">Средний расход по месяцам, л/сутки</h2>
+      <h2 id="month-title">Average consumption by month, L/day</h2>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-        <label class="thr">Порог <input id="m-thr" type="number" min="0" step="any" placeholder="нет"> <span id="m-thr-unit"></span></label>
-        <div class="seg" id="month-range"><button type="button" data-mr="ytd">с 1 января</button><button type="button" data-mr="6">6 мес</button><button type="button" data-mr="12">1 год</button><button type="button" data-mr="0">всё время</button></div>
-        <div class="seg" data-per-seg><button type="button" data-per="day">в сутки</button><button type="button" data-per="week">в неделю</button><button type="button" data-per="month">за месяц</button></div>
+        <label class="thr">Threshold <input id="m-thr" type="number" min="0" step="any" placeholder="no"> <span id="m-thr-unit"></span></label>
+        <div class="seg" id="month-range"><button type="button" data-mr="ytd">since Jan 1</button><button type="button" data-mr="6">6 mo</button><button type="button" data-mr="12">1 year</button><button type="button" data-mr="0">all time</button></div>
+        <div class="seg" data-per-seg><button type="button" data-per="day">per day</button><button type="button" data-per="week">per week</button><button type="button" data-per="month" data-ctx="total">per month</button></div>
       </div>
     </div>
-    <div class="muted" style="font-size:12px;margin:-4px 0 6px"><span id="month-note"></span>Интервалы между фото длиннее 75 дней в помесячный расход не входят</div>
+    <div class="muted" style="font-size:12px;margin:-4px 0 6px"><span id="month-note"></span>Gaps between photos longer than 75 days are excluded from monthly consumption</div>
     <div class="chart" id="month-chart"></div>
   </section>
 
-  <section data-panel="calc" class="panel" aria-label="Расчёт">
+  <section data-panel="calc" class="panel" aria-label="Calculation">
     <div class="panel-head">
-      <h2>Расчёт</h2>
+      <h2>Calculation</h2>
       <span class="muted" id="cons-note"></span>
     </div>
     <div class="split">
       <div>
-        <h3>Сейчас</h3>
+        <h3>Now</h3>
         <form class="cons-form" id="cons-form">
-          <div class="muted" style="flex-basis:100%">Котёл греет отопление и горячую воду (ГВС).</div>
-          <label><span class="label">ГВС, °C</span><input id="c-dhw" type="number" min="20" max="95" step="1" required></label>
-          <label><span class="label">Подача отопл., °C</span><input id="c-heat" type="number" min="20" max="95" step="1" required></label>
-          <label><span class="label">Обычно отопление выкл. с</span><select id="c-off-from"></select></label>
-          <label><span class="label">по</span><select id="c-off-to"></select></label>
-          <button class="primary" type="submit">Сохранить</button>
+          <div class="muted" style="flex-basis:100%">The boiler heats the house and hot water (DHW).</div>
+          <label><span class="label">Hot water, °C</span><input id="c-dhw" type="number" min="20" max="95" step="1" required></label>
+          <label><span class="label">Heating supply, °C</span><input id="c-heat" type="number" min="20" max="95" step="1" required></label>
+          <label><span class="label">Heating usually off from</span><select id="c-off-from"></select></label>
+          <label><span class="label" data-ctx="upto">to</span><select id="c-off-to"></select></label>
+          <button class="primary" type="submit">Save</button>
           <span class="status" id="c-status"></span>
         </form>
         <div class="kpis" id="cons-kpis"></div>
-        <h3 style="margin-top:14px">Журнал режимов котла</h3>
-        <div class="muted" style="font-size:12px;margin:4px 0 6px">Когда включили или выключили отопление или ГВС, поменяли температуру. Запись действует до следующей записи или до ближайшей смены обычного сезона, дальше — снова обычный сезон. Температуры действуют, пока их не поменяли. Прогноз заправки считается с учётом журнала.</div>
+        <h3 style="margin-top:14px">Boiler mode log</h3>
+        <div class="muted" style="font-size:12px;margin:4px 0 6px">When heating or hot water was switched on or off, or a temperature changed. An entry lasts until the next entry or the next regular season change, then the regular season applies again. Temperatures stay until changed. The refill forecast takes the log into account.</div>
         <form class="cons-form" id="md-form" style="margin-top:0">
-          <label><span class="label">С даты</span><input id="md-date" type="date" required></label>
-          <label><span class="label">Режим</span><select id="md-mode">
-            <option value="both">отопление + ГВС</option><option value="dhw">только ГВС</option><option value="heat">только отопление</option><option value="off">котёл выключен</option>
+          <label><span class="label">From date</span><input id="md-date" type="date" required></label>
+          <label><span class="label">Mode</span><select id="md-mode">
+            <option value="both">heating + hot water</option><option value="dhw">hot water only</option><option value="heat">heating only</option><option value="off">boiler off</option>
           </select></label>
-          <label><span class="label">ГВС, °C</span><input id="md-dhw" type="number" min="20" max="95" step="1" placeholder="сейчас"></label>
-          <label><span class="label">Подача, °C</span><input id="md-heat" type="number" min="20" max="95" step="1" placeholder="сейчас"></label>
-          <button type="submit">Добавить</button>
+          <label><span class="label">Hot water, °C</span><input id="md-dhw" type="number" min="20" max="95" step="1" placeholder="now"></label>
+          <label><span class="label">Supply, °C</span><input id="md-heat" type="number" min="20" max="95" step="1" placeholder="now"></label>
+          <button type="submit">Add</button>
           <span class="status" id="md-status"></span>
         </form>
         <div class="table-wrap"><table class="stats" id="md-table"><tbody id="md-rows"></tbody></table></div>
       </div>
       <div>
-        <h3>Что если</h3>
+        <h3>What if</h3>
         <form class="cons-form" id="sc-form">
           <div class="seg" id="sc-presets" style="flex-basis:100%;width:max-content;max-width:100%;flex-wrap:wrap">
-            <button type="button" data-preset="now">как сейчас</button><button type="button" data-preset="dhw">только ГВС</button><button type="button" data-preset="heat">только отопление</button><button type="button" data-preset="eco">ниже температуры</button>
+            <button type="button" data-preset="now">as now</button><button type="button" data-preset="dhw">hot water only</button><button type="button" data-preset="heat">heating only</button><button type="button" data-preset="eco">below the temperature</button>
           </div>
-          <label class="chk"><input type="checkbox" id="sc-heat"> отопление</label>
-          <label class="chk"><input type="checkbox" id="sc-dhw"> ГВС</label>
-          <label><span class="label">ГВС, °C</span><input id="sc-tdhw" type="number" min="20" max="95" step="1"></label>
-          <label><span class="label">Подача, °C</span><input id="sc-theat" type="number" min="20" max="95" step="1"></label>
+          <label class="chk"><input type="checkbox" id="sc-heat"> heating</label>
+          <label class="chk"><input type="checkbox" id="sc-dhw"> Hot water</label>
+          <label><span class="label">Hot water, °C</span><input id="sc-tdhw" type="number" min="20" max="95" step="1"></label>
+          <label><span class="label">Supply, °C</span><input id="sc-theat" type="number" min="20" max="95" step="1"></label>
         </form>
         <div class="kpis" id="sc-kpis"></div>
       </div>
     </div>
     <div class="legend">
-      <span><i style="width:12px;height:10px;border:0;background:var(--heat)"></i>отопление (сценарий)</span>
-      <span><i style="width:12px;height:10px;border:0;background:var(--series)"></i>ГВС (сценарий)</span>
-      <span><i style="border-color:var(--ink)"></i>сейчас, всего</span>
+      <span><i style="width:12px;height:10px;border:0;background:var(--heat)"></i>heating (scenario)</span>
+      <span><i style="width:12px;height:10px;border:0;background:var(--series)"></i>Hot water (scenario)</span>
+      <span><i style="border-color:var(--ink)"></i>now, total</span>
     </div>
     <div class="chart" id="sc-chart"></div>
     <div class="muted" style="font-size:12px;margin-top:8px;display:grid;gap:4px" id="sc-notes"></div>
@@ -442,27 +443,27 @@ textarea { font: inherit; color: inherit; background: var(--surface); border: 1p
 
   <section data-panel="refuels" class="panel">
     <div class="panel-head">
-      <h2>Заправки</h2>
+      <h2>Refuels</h2>
       <span class="muted" id="rf-sum"></span>
     </div>
     <form class="rf-form" id="rf-form">
       <input type="hidden" id="rf-id">
-      <label><span class="label">Дата</span><input id="rf-date" type="date" required></label>
-      <label><span class="label">Литров</span><input id="rf-liters" type="number" min="0" step="0.01" inputmode="decimal"></label>
-      <label><span class="label">Цена за литр, ₽</span><input id="rf-price" type="number" min="0" step="0.01" inputmode="decimal"></label>
-      <label><span class="label">Сумма, ₽</span><input id="rf-total" type="number" min="0" step="0.01" inputmode="decimal"></label>
-      <label><span class="label">Поставщик</span><select id="rf-supplier"></select></label>
-      <label style="flex:1 1 160px"><span class="label">Примечание</span><input id="rf-note" type="text" placeholder="№ накладной, комментарий"></label>
-      <button class="primary" type="submit" id="rf-save">Добавить заправку</button>
-      <button type="button" id="rf-cancel" hidden>Отмена</button>
+      <label><span class="label">Date</span><input id="rf-date" type="date" required></label>
+      <label><span class="label">Liters</span><input id="rf-liters" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label><span class="label">Price per liter, ₽</span><input id="rf-price" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label><span class="label">Total, ₽</span><input id="rf-total" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label><span class="label">Supplier</span><select id="rf-supplier"></select></label>
+      <label style="flex:1 1 160px"><span class="label">Note</span><input id="rf-note" type="text" placeholder="invoice no., comment"></label>
+      <button class="primary" type="submit" id="rf-save">Add refuel</button>
+      <button type="button" id="rf-cancel" hidden>Cancel</button>
       <div class="err" id="rf-err"></div>
     </form>
-    <div class="muted" style="font-size:12px;margin:-4px 0 10px">Заполните два поля из трёх — третье посчитается.</div>
+    <div class="muted" style="font-size:12px;margin:-4px 0 10px">Fill in any two of the three fields — the third is calculated.</div>
     <div id="rf-hints"></div>
     <div class="bulk" id="rf-bulk" hidden></div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th class="chk"><input type="checkbox" data-bulk-all="rf" aria-label="Выбрать все заправки" title="Выбрать все (Shift — диапазон)"></th><th>Дата</th><th class="r">Литров</th><th class="r">% ёмкости</th><th class="r">Цена за литр</th><th class="r">Сумма</th><th>Поставщик</th><th>Примечание</th><th></th></tr></thead>
+        <thead><tr><th class="chk"><input type="checkbox" data-bulk-all="rf" aria-label="Select all refuels" title="Select all (Shift: range)"></th><th>Date</th><th class="r">Liters</th><th class="r">% of tank</th><th class="r">Price per liter</th><th class="r">Total</th><th>Supplier</th><th>Note</th><th></th></tr></thead>
         <tbody id="rf-rows"></tbody>
       </table>
     </div>
@@ -470,31 +471,31 @@ textarea { font: inherit; color: inherit; background: var(--surface); border: 1p
 
   <section data-panel="suppliers" class="panel">
     <div class="panel-head">
-      <h2>Поставщики</h2>
+      <h2>Suppliers</h2>
     </div>
     <form class="rf-form" id="sp-form">
       <input type="hidden" id="sp-id">
-      <label><span class="label">Краткое название</span><input id="sp-short" type="text" maxlength="40" required placeholder="Газ-Сервис"></label>
-      <label style="flex:1 1 200px"><span class="label">Полное наименование</span><input id="sp-full" type="text" maxlength="200" placeholder="ООО «Газ-Сервис»"></label>
-      <label><span class="label">Телефон</span><input id="sp-phone" type="tel" inputmode="tel" maxlength="100" placeholder="+7 900 123-45-67" data-phone></label>
-      <label><span class="label">E-mail</span><input id="sp-email" type="email" inputmode="email" maxlength="100" placeholder="info@example.ru"></label>
-      <label><span class="label">Telegram</span><input id="sp-telegram" type="text" maxlength="100" placeholder="@имя или t.me/…" autocapitalize="off" spellcheck="false"></label>
+      <label><span class="label">Short name</span><input id="sp-short" type="text" maxlength="40" required placeholder="Gas Service"></label>
+      <label style="flex:1 1 200px"><span class="label">Full name</span><input id="sp-full" type="text" maxlength="200" placeholder="Gas Service LLC"></label>
+      <label><span class="label">Phone</span><input id="sp-phone" type="tel" inputmode="tel" maxlength="100" placeholder="+7 900 123-45-67" data-phone></label>
+      <label><span class="label" data-noi18n>E-mail</span><input id="sp-email" type="email" inputmode="email" maxlength="100" placeholder="info@example.ru"></label>
+      <label><span class="label">Telegram</span><input id="sp-telegram" type="text" maxlength="100" placeholder="@name or t.me/…" autocapitalize="off" spellcheck="false"></label>
       <label><span class="label">WhatsApp</span><input id="sp-whatsapp" type="tel" inputmode="tel" maxlength="100" placeholder="+7 900 123-45-67" data-phone></label>
       <input type="hidden" id="sp-messenger">
-      <label style="flex:1 1 200px"><span class="label">Адрес</span><input id="sp-address" type="text" maxlength="200"></label>
-      <label><span class="label">Мин. заказ, л</span><input id="sp-minOrder" type="text" inputmode="numeric" maxlength="6" placeholder="2000"></label>
-      <label><span class="label">Срок доставки, дн.</span><input id="sp-deliveryDays" type="text" inputmode="numeric" maxlength="7" placeholder="2 или 1-3"></label>
-      <label style="flex:1 1 200px"><span class="label">Комментарий</span><input id="sp-note" type="text" maxlength="300"></label>
-      <div class="sp-logo"><span class="label">Логотип</span>
-        <span class="sp-logo-row"><img id="sp-logo-img" alt="" hidden><button type="button" id="sp-logo-pick">Выбрать картинку</button><button type="button" class="link danger" id="sp-logo-del" hidden>убрать</button></span>
+      <label style="flex:1 1 200px"><span class="label">Address</span><input id="sp-address" type="text" maxlength="200"></label>
+      <label><span class="label">Min. order, L</span><input id="sp-minOrder" type="text" inputmode="numeric" maxlength="6" placeholder="2000"></label>
+      <label><span class="label">Delivery time, days</span><input id="sp-deliveryDays" type="text" inputmode="numeric" maxlength="7" placeholder="2 or 1-3"></label>
+      <label style="flex:1 1 200px"><span class="label">Comment</span><input id="sp-note" type="text" maxlength="300"></label>
+      <div class="sp-logo"><span class="label">Logo</span>
+        <span class="sp-logo-row"><img id="sp-logo-img" alt="" hidden><button type="button" id="sp-logo-pick">Choose a picture</button><button type="button" class="link danger" id="sp-logo-del" hidden>remove</button></span>
         <input type="hidden" id="sp-logo"><input type="file" id="sp-logo-file" accept="image/*" hidden></div>
-      <button class="primary" type="submit" id="sp-save">Добавить поставщика</button>
-      <button type="button" id="sp-cancel" hidden>Отмена</button>
+      <button class="primary" type="submit" id="sp-save">Add supplier</button>
+      <button type="button" id="sp-cancel" hidden>Cancel</button>
       <div class="err" id="sp-err"></div>
     </form>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Поставщик</th><th>Контакты</th><th>Последняя заправка</th><th class="r">Заправок</th><th>Условия, комментарий</th><th></th></tr></thead>
+        <thead><tr><th>Supplier</th><th>Contacts</th><th>Last refuel</th><th class="r" data-ctx="col">Refuels</th><th>Terms, comment</th><th></th></tr></thead>
         <tbody id="sp-rows"></tbody>
       </table>
     </div>
@@ -502,18 +503,18 @@ textarea { font: inherit; color: inherit; background: var(--surface); border: 1p
 
   <section data-panel="readings" class="panel">
     <div class="panel-head">
-      <h2>Показания</h2>
+      <h2>Readings</h2>
       <span class="muted" id="count"></span>
     </div>
     <div class="drop" id="drop">
-      Перетащите сюда фото уровнемера или <button type="button" class="primary" id="pick">выберите файлы</button> или <button type="button" id="manual">добавьте без фото</button>
+      Drop gauge photos here, or <button type="button" class="primary" id="pick">choose files</button> or <button type="button" id="manual">add without a photo</button>
       <input type="file" id="file" accept="image/jpeg,image/png" multiple hidden>
-      <div class="muted" style="margin-top:6px;font-size:12px">Дату и время возьмём из данных фото. Уровень вы введёте, глядя на снимок. Без фото — дата, время и уровень вручную.</div>
+      <div class="muted" style="margin-top:6px;font-size:12px">Date and time come from the photo data. You enter the level looking at the picture. Without a photo, enter date, time and level manually.</div>
     </div>
     <div class="bulk" id="rd-bulk" hidden style="margin-top:14px"></div>
     <div class="table-wrap" style="margin-top:14px">
       <table>
-        <thead><tr><th class="chk"><input type="checkbox" data-bulk-all="rd" aria-label="Выбрать все показания" title="Выбрать все (Shift — диапазон)"></th><th>Дата</th><th>Время</th><th class="r">Уровень</th><th class="r">Литры</th><th>Фото</th><th>Примечание</th><th></th></tr></thead>
+        <thead><tr><th class="chk"><input type="checkbox" data-bulk-all="rd" aria-label="Select all readings" title="Select all (Shift: range)"></th><th>Date</th><th>Time</th><th class="r">Level</th><th class="r" data-ctx="col">Liters</th><th>Photos</th><th>Note</th><th></th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -522,48 +523,48 @@ textarea { font: inherit; color: inherit; background: var(--surface); border: 1p
 
 <dialog id="pp-view" class="pp-view">
   <div class="photo zoom" id="pp-view-photo"><img id="pp-view-img" alt="">
-    <div class="zoom-bar"><button type="button" id="pp-zoom-out" title="Уменьшить" aria-label="Уменьшить">−</button><span id="pp-zoom-v">100%</span><button type="button" id="pp-zoom-in" title="Увеличить" aria-label="Увеличить">+</button><button type="button" id="pp-zoom-fit" title="Весь снимок" aria-label="Весь снимок">⤢</button></div></div>
+    <div class="zoom-bar"><button type="button" id="pp-zoom-out" title="Zoom out" aria-label="Zoom out">−</button><span id="pp-zoom-v">100%</span><button type="button" id="pp-zoom-in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" id="pp-zoom-fit" title="Fit to view" aria-label="Fit to view">⤢</button></div></div>
   <div class="bar">
     <span id="pp-view-cap"></span>
-    <button type="button" id="pp-prev" aria-label="Предыдущее фото">←</button>
-    <button type="button" id="pp-next" aria-label="Следующее фото">→</button>
-    <a id="pp-orig" target="_blank" rel="noopener" class="muted" style="font-size:12px">оригинал</a>
-    <button type="button" id="pp-view-close">Закрыть</button>
+    <button type="button" id="pp-prev" aria-label="Previous photo">←</button>
+    <button type="button" id="pp-next" aria-label="Next photo">→</button>
+    <a id="pp-orig" target="_blank" rel="noopener" class="muted" style="font-size:12px">original</a>
+    <button type="button" id="pp-view-close">Close</button>
   </div>
 </dialog>
 
 <dialog id="editor">
   <div class="editor">
-    <div class="photo zoom" id="ed-photo"><img id="ed-img" alt="Фото уровнемера">
-      <div class="zoom-bar"><button type="button" id="ed-zoom-out" title="Уменьшить" aria-label="Уменьшить">−</button><span id="ed-zoom-v">100%</span><button type="button" id="ed-zoom-in" title="Увеличить" aria-label="Увеличить">+</button><button type="button" id="ed-zoom-fit" title="Весь снимок" aria-label="Весь снимок">⤢</button></div></div>
+    <div class="photo zoom" id="ed-photo"><img id="ed-img" alt="Gauge photo">
+      <div class="zoom-bar"><button type="button" id="ed-zoom-out" title="Zoom out" aria-label="Zoom out">−</button><span id="ed-zoom-v">100%</span><button type="button" id="ed-zoom-in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" id="ed-zoom-fit" title="Fit to view" aria-label="Fit to view">⤢</button></div></div>
     <form id="ed-form" method="dialog">
       <div>
         <div class="label" id="ed-queue"></div>
-        <h2 id="ed-title">Показание</h2>
+        <h2 id="ed-title">Reading</h2>
         <div class="muted" id="ed-file" style="font-size:12px;word-break:break-all"></div>
         <div id="ed-attach" hidden style="margin-top:6px">
-          <button type="button" id="ed-attach-btn">Приложить фото</button>
+          <button type="button" id="ed-attach-btn">Attach photo</button>
           <input type="file" id="ed-attach-file" accept="image/jpeg,image/png" hidden>
         </div>
         <div id="ed-detach" hidden style="margin-top:6px">
-          <button type="button" class="link danger" id="ed-detach-btn" title="Показание останется, файл фото — в папке img/">Отвязать фото</button>
+          <button type="button" class="link danger" id="ed-detach-btn" title="The reading stays, the photo file stays in img/">Detach photo</button>
         </div>
       </div>
       <div class="row">
-        <label><span class="label">Дата</span><input id="ed-date" type="date" required></label>
-        <label><span class="label">Время</span><input id="ed-time" type="time" step="1"></label>
+        <label><span class="label">Date</span><input id="ed-date" type="date" required></label>
+        <label><span class="label">Time</span><input id="ed-time" type="time" step="1"></label>
       </div>
-      <div class="warn" id="ed-exif" hidden>В фото нет даты съёмки — проверьте дату вручную.</div>
-      <div class="warn" id="ed-exifdiff" hidden><span></span> <button type="button" class="link" id="ed-exifuse">взять из фото</button></div>
-      <label><span class="label">Уровень по стрелке, %</span><input id="ed-level" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+      <div class="warn" id="ed-exif" hidden>The photo has no capture date: check the date manually.</div>
+      <div class="warn" id="ed-exifdiff" hidden><span></span> <button type="button" class="link" id="ed-exifuse">use photo time</button></div>
+      <label><span class="label">Level by the needle, %</span><input id="ed-level" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
       <div class="lvl-quick" id="ed-quick"></div>
-      <label><span class="label">Примечание</span><input id="ed-note" type="text" placeholder="например: заправка"></label>
+      <label><span class="label">Note</span><input id="ed-note" type="text" placeholder="e.g. refill"></label>
       <div class="err" id="ed-err"></div>
       <div class="actions">
-        <button class="primary" type="submit" id="ed-save">Сохранить</button>
-        <button type="button" id="ed-skip">Пропустить</button>
-        <button type="button" id="ed-close">Закрыть</button>
-        <button type="button" class="danger" id="ed-del" hidden title="Удалить показание (файл фото остаётся в папке img/)">Удалить</button>
+        <button class="primary" type="submit" id="ed-save">Save</button>
+        <button type="button" id="ed-skip">Skip</button>
+        <button type="button" id="ed-close">Close</button>
+        <button type="button" class="danger" id="ed-del" hidden title="Delete the reading (the photo file stays in the img/ folder)">Delete</button>
       </div>
     </form>
   </div>
@@ -574,20 +575,20 @@ textarea { font: inherit; color: inherit; background: var(--surface); border: 1p
     <h3 id="ui-dlg-h"></h3>
     <div class="ui-dlg-t" id="ui-dlg-t"></div>
     <input id="ui-dlg-in" type="text" autocomplete="off" hidden>
-    <div class="actions"><button type="button" id="ui-dlg-no">Отмена</button><button class="primary" value="ok" id="ui-dlg-ok">ОК</button></div>
+    <div class="actions"><button type="button" id="ui-dlg-no">Cancel</button><button class="primary" value="ok" id="ui-dlg-ok">OK</button></div>
   </form>
 </dialog>
 
 <dialog id="imp-dlg" class="imp-dlg">
   <form method="dialog">
-    <h3>Импорт архива</h3>
+    <h3>Import archive</h3>
     <p id="imp-file" class="muted"></p>
-    <p>Добавить данные из архива новой ёмкостью или заменить ими ёмкость <b id="imp-cur"></b>?</p>
-    <p class="muted">При замене таблицы, настройки, паспорт и фото этой ёмкости заменяются данными из архива. Старые файлы не стираются — они переносятся в папку <code>profiles/.deleted</code>, их можно вернуть вручную.</p>
+    <p>Add the archive data as a new tank or replace tank <b id="imp-cur"></b> with it?</p>
+    <p class="muted">Replacing swaps this tank's tables, settings, passport and photos for the archive data. Old files are not erased: they move to the <code>profiles/.deleted</code> folder and can be restored by hand.</p>
     <div class="actions">
-      <button class="primary" value="new">Новая ёмкость</button>
-      <button class="danger" value="replace" id="imp-replace">Заменить текущую</button>
-      <button value="cancel">Отмена</button>
+      <button class="primary" value="new">New tank</button>
+      <button class="danger" value="replace" id="imp-replace">Replace current</button>
+      <button value="cancel">Cancel</button>
     </div>
   </form>
 </dialog>
@@ -610,11 +611,11 @@ textarea { font: inherit; color: inherit; background: var(--surface); border: 1p
 <script>
 "use strict";
 const DAY = 864e5, MERGE_MS = 30 * 60e3, REFILL_DELTA = 5, MAX_GAP_DAYS = 75;
-const MONTHS = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
-const MONTHS_FULL = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const $ = (id) => document.getElementById(id);
-const fmt = (n, d = 0) => n.toLocaleString("ru-RU", { maximumFractionDigits: d, minimumFractionDigits: d });
-const fmtDate = (t) => new Date(t).toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" });
+const fmt = (n, d = 0) => n.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+const fmtDate = (t) => new Date(t).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
 let uiQueue = Promise.resolve();
 function uiDialog(o) {
   const run = () => new Promise((resolve) => {
@@ -622,7 +623,7 @@ function uiDialog(o) {
     const title = o.title ?? (lines.length > 1 ? lines.shift() : "");
     $("ui-dlg-h").textContent = title; $("ui-dlg-h").hidden = !title;
     $("ui-dlg-t").replaceChildren(...lines.filter(Boolean).map((l) => Object.assign(document.createElement("div"), { textContent: l })));
-    $("ui-dlg-ok").textContent = o.ok || "ОК";
+    $("ui-dlg-ok").textContent = o.ok || "OK";
     $("ui-dlg-ok").classList.toggle("danger", !!o.danger);
     $("ui-dlg-no").hidden = o.cancel === false;
     inp.hidden = o.input == null; inp.value = o.input ?? "";
@@ -638,24 +639,26 @@ function uiAsk(text, o = {}) { return uiDialog({ ...o, text }); }
 function uiSay(text, o = {}) { return uiDialog({ ...o, text, cancel: false }).then(() => undefined); }
 function uiPrompt(text, value = "", o = {}) { return uiDialog({ ...o, text, input: String(value ?? "") }); }
 const yl = (s) => `<span class="yl">${s}</span>`;
+const PL = (n, one, other) => (window.gasI18n ? window.gasI18n.plural(n, one, other) : n === 1 ? one : other);
+const T = (k, p) => (window.gasI18n ? window.gasI18n.t(k, p) : String(k).replace(/\{(\w+)\}/g, (x, n) => (p && n in p ? String(p[n]) : x)));
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 let state = { settings: { volume: 4600, minPct: 20, maxPct: 85, minDelivery: 2000 }, readings: [], refuels: [] };
 let view = { days: 0, method: "recent", unit: "l", per: "day", sc: {}, statsCol: "1" };
 const PER = {
-  day: { mult: () => 1, label: "в сутки", short: "сут" },
-  week: { mult: () => 7, label: "в неделю", short: "нед" },
-  month: { mult: (dim) => dim ?? 30.44, label: "в месяц", short: "мес" },
+  day: { mult: () => 1, label: "per day", short: "day" },
+  week: { mult: () => 7, label: "per week", short: "wk" },
+  month: { mult: (dim) => dim ?? 30.44, label: "per month", short: "mo" },
 };
 const pctOf = (l) => l / state.settings.volume * 100;
-const vol = (l, d) => (view.unit === "pct" ? fmt(pctOf(l), d ?? 1) + "%" : fmt(l, d ?? 0) + " л");
-const volAlt = (l, d) => (view.unit === "pct" ? fmt(l, d ?? 0) + " л" : fmt(pctOf(l), d ?? 1) + "%");
-const rate = (lpd, mult = 1) => (view.unit === "pct" ? fmt(pctOf(lpd * mult), mult >= 7 ? 1 : 2) + "%" : fmt(lpd * mult, mult >= 7 ? 0 : 1) + " л");
+const vol = (l, d) => (view.unit === "pct" ? fmt(pctOf(l), d ?? 1) + "%" : fmt(l, d ?? 0) + " L");
+const volAlt = (l, d) => (view.unit === "pct" ? fmt(l, d ?? 0) + " L" : fmt(pctOf(l), d ?? 1) + "%");
+const rate = (lpd, mult = 1) => (view.unit === "pct" ? fmt(pctOf(lpd * mult), mult >= 7 ? 1 : 2) + "%" : fmt(lpd * mult, mult >= 7 ? 0 : 1) + " L");
 const alt = (s) => `<span class="alt">(${s})</span>`;
 const volH = (l, d) => `${vol(l, d)} ${alt(volAlt(l, d))}`;
-const rateAlt = (lpd, mult = 1) => (view.unit === "pct" ? fmt(lpd * mult, mult >= 7 ? 0 : 1) + " л" : fmt(pctOf(lpd * mult), mult >= 7 ? 1 : 2) + "%");
+const rateAlt = (lpd, mult = 1) => (view.unit === "pct" ? fmt(lpd * mult, mult >= 7 ? 0 : 1) + " L" : fmt(pctOf(lpd * mult), mult >= 7 ? 1 : 2) + "%");
 const rateH = (lpd, mult = 1) => `${rate(lpd, mult)} ${alt(rateAlt(lpd, mult))}`;
-const lvlParts = (p, d = 0) => { const l = fmt(p * state.settings.volume / 100) + " л", q = fmt(p, d) + "%"; return view.unit === "pct" ? [q, l] : [l, q]; };
+const lvlParts = (p, d = 0) => { const l = fmt(p * state.settings.volume / 100) + " L", q = fmt(p, d) + "%"; return view.unit === "pct" ? [q, l] : [l, q]; };
 const lvlH = (p, d) => { const [a, b] = lvlParts(p, d); return `${a} ${alt(b)}`; };
 const rub = (v) => fmt(v, v % 1 && v < 1000 ? 2 : 0) + " ₽";
 try { const v = JSON.parse(localStorage.getItem("gas-view") || "{}"); Object.assign(view, v); } catch {}
@@ -669,7 +672,7 @@ const withP = (path) => (path.startsWith("/api/profiles") ? path : path + (path.
 async function api(path, opts = {}, pid) {
   const res = await (window.gasFetch || fetch)(pid == null ? withP(path) : path + (path.includes("?") ? "&" : "?") + "p=" + encodeURIComponent(pid), opts);
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error || `Ошибка сервера (${res.status})`);
+  if (!res.ok) throw new Error(body.error || `Server error (${res.status})`);
   return body;
 }
 const imgUrl = (kind, file) => (window.gasImgUrl ? window.gasImgUrl(kind, file, view.profile || "default")
@@ -678,7 +681,7 @@ const imgUrl = (kind, file) => (window.gasImgUrl ? window.gasImgUrl(kind, file, 
 function analyse() {
   const { volume: V, minPct, maxPct } = state.settings;
   const raw = state.readings.filter((r) => r.level != null)
-    .map((r) => ({ t: Date.parse(`${r.date}T${r.time || "00:00:00"}`), level: r.level, files: [r.file || "без фото"], ids: [r.id] }))
+    .map((r) => ({ t: Date.parse(`${r.date}T${r.time || "00:00:00"}`), level: r.level, files: [r.file || "no photo"], ids: [r.id] }))
     .filter((r) => !isNaN(r.t)).sort((a, b) => a.t - b.t);
   const pts = [];
   for (const r of raw) {
@@ -807,15 +810,15 @@ function drawDial(level) {
   t.textContent = "Vol. %";
 }
 
-function xTicks(t0, t1) {
-  const span = (t1 - t0) / DAY, out = [];
+function xTicks(t0, t1, px = Infinity) {
+  const span = (t1 - t0) / DAY, out = [], fits = (days) => px * days / span >= 44;
   const d = new Date(t0); d.setDate(1); d.setHours(0, 0, 0, 0);
   if (span <= 70) {
-    const k = span <= 20 ? 2 : 7, dd = new Date(t0); dd.setHours(0, 0, 0, 0); dd.setDate(dd.getDate() + 1);
+    const k = [2, 7, 14].find((s) => s >= (span <= 20 ? 2 : 7) && fits(s)) || 14, dd = new Date(t0); dd.setHours(0, 0, 0, 0); dd.setDate(dd.getDate() + 1);
     for (; dd.getTime() <= t1; dd.setDate(dd.getDate() + k)) out.push({ t: dd.getTime(), label: dd.getDate() + "." + String(dd.getMonth() + 1).padStart(2, "0") });
     return out;
   }
-  const step = span > 900 ? 12 : span > 400 ? 3 : 1;
+  const step = [1, 2, 3, 6, 12].find((s) => s >= (span > 900 ? 12 : span > 400 ? 3 : 1) && fits(s * 30.4)) || 12;
   if (step === 12) d.setMonth(0); else d.setMonth(Math.floor(d.getMonth() / step) * step);
   while (d.getTime() <= t1) {
     if (d.getTime() >= t0) out.push({ t: d.getTime(), label: step === 12 ? String(d.getFullYear()) : (d.getMonth() === 0 ? String(d.getFullYear()) : MONTHS[d.getMonth()]) });
@@ -826,7 +829,7 @@ function xTicks(t0, t1) {
 function drawLevel(A) {
   const box = $("level-chart"); box.innerHTML = "";
   const { volume: V, minPct, maxPct } = state.settings;
-  if (!A.pts.length) { box.innerHTML = '<p class="muted">Нет показаний с уровнем. Добавьте фото ниже.</p>'; return; }
+  if (!A.pts.length) { box.innerHTML = '<p class="muted">No readings with a level yet. Add photos below.</p>'; return; }
   const W = Math.max(320, box.clientWidth), H = W < 600 ? 260 : 340, m = { l: 36, r: 16, t: 12, b: 26 };
   const fEnd = A.forecast?.path.at(-1)?.t ?? A.last.t;
   let t1 = Math.max(A.last.t, Math.min(fEnd, A.last.t + 500 * DAY)) + 10 * DAY;
@@ -836,7 +839,7 @@ function drawLevel(A) {
   let t0 = span ? tNow - span : A.pts[0].t - 10 * DAY;
   if (span && !Y) t1 = Math.min(t1, tNow + span + span / 20);
   const x = (t) => m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r), y = (p) => m.t + (100 - p) / 100 * (H - m.t - m.b);
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "График уровня газа" }, box);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Gas level chart" }, box);
   const defs = el("defs", {}, svg), clip = el("clipPath", { id: "plot" }, defs);
   el("rect", { x: m.l, y: 0, width: W - m.l - m.r, height: H }, clip);
   el("rect", { x: m.l, y: y(minPct), width: W - m.l - m.r, height: y(0) - y(minPct), fill: "var(--crit-bg)" }, svg);
@@ -846,9 +849,9 @@ function drawLevel(A) {
   }
   for (const p of [minPct, maxPct]) {
     el("line", { x1: m.l, x2: W - m.r, y1: y(p), y2: y(p), stroke: "var(--crit)", "stroke-dasharray": "2 3", opacity: .8 }, svg);
-    el("text", { x: p === minPct ? m.l + 4 : W - m.r - 4, y: y(p) - 4, "text-anchor": p === minPct ? "start" : "end", fill: "var(--crit)", class: "lbl" }, svg).textContent = (p === minPct ? "мин " : "макс ") + p + "%";
+    el("text", { x: p === minPct ? m.l + 4 : W - m.r - 4, y: y(p) - 4, "text-anchor": p === minPct ? "start" : "end", fill: "var(--crit)", class: "lbl" }, svg).textContent = (p === minPct ? "min " : "max ") + p + "%";
   }
-  for (const tk of xTicks(t0, t1)) {
+  for (const tk of xTicks(t0, t1, W - m.l - m.r)) {
     el("line", { x1: x(tk.t), x2: x(tk.t), y1: H - m.b, y2: H - m.b + 4, stroke: "var(--line)" }, svg);
     el("text", { x: x(tk.t), y: H - 8, "text-anchor": "middle" }, svg).textContent = tk.label;
   }
@@ -857,7 +860,7 @@ function drawLevel(A) {
   if (P && !P.infeasible) {
     el("rect", { x: x(P.open), y: m.t, width: Math.max(2, x(P.latest) - x(P.open)), height: H - m.t - m.b, fill: "var(--win-bg)" }, g);
     el("line", { x1: m.l, x2: W - m.r, y1: y(P.orderPct), y2: y(P.orderPct), stroke: "var(--refill)", "stroke-dasharray": "2 4", opacity: .8 }, g);
-    el("text", { x: m.l + 4, y: y(P.orderPct) - 4, fill: "var(--refill)", class: "lbl" }, svg).textContent = `заказ от ${fmt(P.orderPct, 1)}% (${fmt(P.D)} л)`;
+    el("text", { x: m.l + 4, y: y(P.orderPct) - 4, fill: "var(--refill)", class: "lbl" }, svg).textContent = `order from ${fmt(P.orderPct, 1)}% (${fmt(P.D)} L)`;
   }
   const vis = A.pts;
   for (let i = 1; i < vis.length; i++) {
@@ -874,9 +877,9 @@ function drawLevel(A) {
     const endL = Math.max(0, Y.typ.end);
     el("line", { x1: x(Y.typ.tEnd), x2: x(Y.typ.tEnd), y1: y(endL), y2: y(maxPct), stroke: "var(--refill)", "stroke-width": 1.5, "stroke-dasharray": "2 3" }, g);
     for (const t of [s.t, Y.typ.tEnd]) el("path", { d: `M${x(t)} ${y(maxPct) - 13}l5 8h-10z`, fill: "none", stroke: "var(--refill)", "stroke-width": 1.5 }, g);
-    el("text", { x: x(s.t), y: y(maxPct) - 18, "text-anchor": "middle", fill: "var(--ink-2)", class: "lbl" }, svg).textContent = "заправка " + fmtDate(s.t);
+    el("text", { x: x(s.t), y: y(maxPct) - 18, "text-anchor": "middle", fill: "var(--ink-2)", class: "lbl" }, svg).textContent = "refill " + fmtDate(s.t);
     if (Y.typ.hit) el("circle", { cx: x(Y.typ.hit), cy: y(minPct), r: 4.5, fill: "var(--surface)", stroke: "var(--crit)", "stroke-width": 2 }, g);
-    else el("text", { x: Math.min(x(Y.typ.tEnd), W - m.r - 4), y: y(endL) + 16, "text-anchor": "end", fill: "var(--ink-2)", class: "lbl" }, svg).textContent = `остаток ≈ ${lvlParts(Y.typ.end).join(" / ")}`;
+    else el("text", { x: Math.min(x(Y.typ.tEnd), W - m.r - 4), y: y(endL) + 16, "text-anchor": "end", fill: "var(--ink-2)", class: "lbl" }, svg).textContent = `remaining ≈ ${lvlParts(Y.typ.end).join(" / ")}`;
   } else if (A.forecast && A.forecast.path.length > 1) {
     el("polyline", { points: A.forecast.path.map((p) => `${x(p.t)},${y(p.level)}`).join(" "), fill: "none", stroke: "var(--forecast)", "stroke-width": 2, "stroke-dasharray": "6 5", opacity: .75 }, g);
     const h = A.forecast.hit;
@@ -908,10 +911,10 @@ function drawLevel(A) {
     cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
     dot.setAttribute("cx", px); dot.setAttribute("cy", py); dot.setAttribute("visibility", "visible");
     const rf = A.refills.find((f) => f.point === best);
-    tip.innerHTML = `<div class="muted">${new Date(best.t).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" })}</div>
+    tip.innerHTML = `<div class="muted">${new Date(best.t).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</div>
       ${(([a, b]) => `<b>${a}</b> ${alt(b)}`)(lvlParts(best.level, best.n > 1 ? 1 : 0))}
-      ${rf ? `<div style="color:var(--refill)">заправка: +${volH(rf.liters)}</div>` : ""}
-      ${rf?.record ? `<div>по данным заправки: ${volH(rf.record.liters)}${rf.record.total != null ? ", " + rub(rf.record.total) : ""}</div>` : ""}
+      ${rf ? `<div style="color:var(--refill)">refill: +${volH(rf.liters)}</div>` : ""}
+      ${rf?.record ? `<div>per refuel data: ${volH(rf.record.liters)}${rf.record.total != null ? ", " + rub(rf.record.total) : ""}</div>` : ""}
       <div class="muted">${best.files.map(esc).join("<br>")}</div>`;
     placeTip(box, tip, px * r.width / W, py * r.height / H);
   });
@@ -929,7 +932,7 @@ function thrShown() {
 function drawMonths(A) {
   const box = $("month-chart"); box.innerHTML = "";
   const keys = [...A.buckets.keys()].sort((a, b) => a - b);
-  if (!keys.length) { box.innerHTML = '<p class="muted">Нужно хотя бы два показания без заправки между ними.</p>'; $("month-note").innerHTML = ""; return; }
+  if (!keys.length) { box.innerHTML = '<p class="muted">At least two readings without a refill in between are needed.</p>'; $("month-note").innerHTML = ""; return; }
   let k0 = keys[0], k1 = keys[keys.length - 1];
   const mr = view.monthRange ?? "0", nowD = new Date();
   if (mr === "ytd") { k0 = nowD.getFullYear() * 12; k1 = Math.max(k1, k0 + nowD.getMonth()); }
@@ -940,17 +943,17 @@ function drawMonths(A) {
   const dimOf = (key) => new Date(Math.floor(key / 12), key % 12 + 1, 0).getDate();
   const conv = (lpd, key) => (view.unit === "pct" ? pctOf(lpd) : lpd) * per.mult(dimOf(key));
   const vals = list.map((it) => (it.b && it.b.days >= 5 ? conv(it.b.liters / it.b.days, it.key) : null));
-  $("month-title").textContent = `Средний расход по месяцам, ${view.unit === "pct" ? "% ёмкости" : "л"} ${per.label}`;
+  $("month-title").textContent = `Average consumption by month, ${view.unit === "pct" ? "% of tank" : "L"} ${per.label}`;
   const thr = thrShown(), thrD = (v) => fmt(v, v >= 100 ? 0 : v >= 10 ? 1 : 2);
   if (document.activeElement !== $("m-thr")) $("m-thr").value = thr == null ? "" : +thr.toFixed(thr >= 100 ? 0 : 2);
-  $("m-thr-unit").textContent = `${view.unit === "pct" ? "%" : "л"} ${per.label}`;
+  $("m-thr-unit").textContent = `${view.unit === "pct" ? "%" : "L"} ${per.label}`;
   const over = vals.filter((v) => v != null && thr != null && v > thr).length;
-  if (thr != null) $("month-note").innerHTML += `выше порога: <b style="color:var(--over)">${fmt(over)} мес.</b> · `;
+  if (thr != null) $("month-note").innerHTML += `above threshold: <b style="color:var(--over)">${fmt(over)} mo.</b> · `;
   const maxV = Math.max(0.01, thr ?? 0, ...vals.filter((v) => v != null));
   const niceMax = (() => { const s = [1, 2, 2.5, 5, 10]; const p = 10 ** Math.floor(Math.log10(maxV)); for (const f of s) if (f * p >= maxV) return f * p; return 10 * p; })();
   const W = Math.max(320, box.clientWidth), H = 220, m = { l: 36, r: 8, t: 10, b: 26 };
   const bw = (W - m.l - m.r) / list.length, y = (v) => m.t + (1 - v / niceMax) * (H - m.t - m.b);
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Средний расход по месяцам" }, box);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Average consumption by month" }, box);
   for (let i = 0; i <= 4; i++) {
     const v = niceMax * i / 4;
     el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: "var(--grid)" }, svg);
@@ -972,9 +975,9 @@ function drawMonths(A) {
       const dim = new Date(yr, mo + 1, 0).getDate();
       const lpd = it.b.liters / it.b.days;
       tip.innerHTML = `<div class="muted">${MONTHS_FULL[mo]} ${yr}</div>
-        <div>в сутки: <b>${rate(lpd)}</b> ${alt(rateAlt(lpd))}</div><div>в неделю: ${rateH(lpd, 7)}</div><div>за месяц: ${volH(lpd * dim)}</div>
-        ${isOver ? `<div style="color:var(--over)">выше порога на ${thrD(v - thr)} ${view.unit === "pct" ? "%" : "л"} (${fmt((v / thr - 1) * 100)}%)</div>` : ""}
-        <div class="muted">по данным за ${fmt(it.b.days)} дн.</div>`;
+        <div>per day: <b>${rate(lpd)}</b> ${alt(rateAlt(lpd))}</div><div>per week: ${rateH(lpd, 7)}</div><div>per month: ${volH(lpd * dim)}</div>
+        ${isOver ? `<div style="color:var(--over)">above the threshold by ${thrD(v - thr)} ${view.unit === "pct" ? "%" : "L"} (${fmt((v / thr - 1) * 100)}%)</div>` : ""}
+        <div class="muted">based on ${fmt(it.b.days)} days</div>`;
       const r2 = svg.getBoundingClientRect();
       placeTip(box, tip, (x0 + bw / 2) * r2.width / W, by * r2.height / H);
     });
@@ -982,12 +985,12 @@ function drawMonths(A) {
   });
   if (thr != null) {
     el("line", { x1: m.l, x2: W - m.r, y1: y(thr), y2: y(thr), stroke: "var(--over)", "stroke-width": 1.5, "stroke-dasharray": "5 4", "pointer-events": "none" }, svg);
-    el("text", { x: W - m.r - 2, y: y(thr) - 4, "text-anchor": "end", fill: "var(--over)", "pointer-events": "none" }, svg).textContent = `порог ${thrD(thr)}`;
+    el("text", { x: W - m.r - 2, y: y(thr) - 4, "text-anchor": "end", fill: "var(--over)", "pointer-events": "none" }, svg).textContent = `threshold ${thrD(thr)}`;
   }
   el("line", { x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), stroke: "var(--line)" }, svg);
 }
 
-const SEASONS = ["зимой", "весной", "летом", "осенью"], seasonOf = (t) => [0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 0][new Date(t).getMonth()];
+const SEASONS = ["in winter", "in spring", "in summer", "in autumn"], seasonOf = (t) => [0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 0][new Date(t).getMonth()];
 
 function priceModel(recs) {
   const P = recs.filter((r) => r.price > 0).sort((a, b) => a.t - b.t);
@@ -1102,78 +1105,78 @@ function annualPlan(A) {
 function renderAnnual(A) {
   const Y = A.annual, { minPct, maxPct } = state.settings;
   const kpis = $("plan-kpis"), text = $("plan-text"), rows = $("plan-rows");
-  $("plan-note").innerHTML = `только отопление, ГВС от электричества · заправка до ${lvlH(maxPct)}, мин. ${lvlH(minPct)}`;
-  $("plan-head").innerHTML = "<tr><th>Заправить</th><th>Уровень до</th><th>Влезет</th><th>Цена ≈</th><th>Сумма ≈</th></tr>";
+  $("plan-note").innerHTML = `heating only, hot water from electricity · fill to ${lvlH(maxPct)}, min. ${lvlH(minPct)}`;
+  $("plan-head").innerHTML = "<tr><th>Refill</th><th>Level before</th><th>Fits</th><th>Price ≈</th><th>Total ≈</th></tr>";
   if (!Y) {
     kpis.innerHTML = ""; rows.innerHTML = "";
-    text.innerHTML = "<p>Не из чего оценить расход на отопление отдельно от ГВС: нужны показания за время, когда работала только ГВС (обычно лето). Проверьте «обычно отопление выкл.» или журнал режимов.</p>";
+    text.innerHTML = "<p>Cannot separate heating from hot water: readings from a period with hot water only (usually summer) are needed. Check «heating usually off» or the mode log.</p>";
     return;
   }
   const s = Y.sel, ok = Y.margin >= 0, pctNeed = (m) => fmt(Math.abs(m) / Y.need * 100);
-  const marginTxt = (m) => `${m >= 0 ? "запас" : "не хватит"} ${volH(Math.abs(m))} — ${pctNeed(m)}% годовой нормы`;
+  const marginTxt = (m) => `${m >= 0 ? "spare" : "short by"} ${volH(Math.abs(m))} — ${pctNeed(m)}% of the yearly need`;
   const shortDays = (r) => (r.hit ? Math.round((r.tEnd - r.hit) / DAY) : 0);
   kpis.innerHTML = `
-    <div><div class="label">Хватит ли на год</div><div class="big num"><span class="pill ${ok ? "ok" : "crit"}">${ok ? "хватает" : "не хватает"}</span></div>
-      <div class="muted">${marginTxt(Y.margin)}${!ok ? ` · минимум ${lvlH(minPct)} ≈ за ${fmt(shortDays(Y.typ))} дн. до заправки` : ""}</div></div>
-    <div><div class="label">Отоплению нужно</div><div class="big num">${vol(Y.need)}<span class="muted" style="font-size:14px"> / год</span> ${alt(volAlt(Y.need))}</div>
-      <div class="muted">одна заправка даёт ${volH(Y.usable)}: ${maxPct}% → ${minPct}%</div></div>
-    <div><div class="label">Холодный год</div><div class="big num">${Y.cold ? `<span class="pill ${Y.marginCold >= 0 ? "ok" : "crit"}">${Y.marginCold >= 0 ? "хватает" : "не хватает"}</span>` : "—"}</div>
-      <div class="muted">${Y.cold ? `как сезон ${Y.cold.label}: отопление +${fmt((Y.cold.k - 1) * 100)}% · ${marginTxt(Y.marginCold)}` : "нет сезона холоднее типичного с полными данными"}</div></div>
-    <div><div class="label">Заправить</div><div class="big num">${fmtDate(s.t)}</div>
-      <div class="muted">≈ ${volH(Math.round(s.liters / 50) * 50)}${s.cost ? ` · ≈ ${rub(Math.round(s.cost / 100) * 100)}` : ""} · дальше каждый год ≈ ${volH(Math.round(Y.need / 50) * 50)}${s.yearCost ? ` ≈ ${rub(Math.round(s.yearCost / 1000) * 1000)}` : ""}</div></div>`;
+    <div><div class="label">Enough for a year</div><div class="big num"><span class="pill ${ok ? "ok" : "crit"}">${ok ? "enough" : "not enough"}</span></div>
+      <div class="muted">${marginTxt(Y.margin)}${!ok ? ` · minimum ${lvlH(minPct)} ≈ for ${fmt(shortDays(Y.typ))} days to refill` : ""}</div></div>
+    <div><div class="label">Heating needs</div><div class="big num">${vol(Y.need)}<span class="muted" style="font-size:14px"> / year</span> ${alt(volAlt(Y.need))}</div>
+      <div class="muted">one refill gives ${volH(Y.usable)}: ${maxPct}% → ${minPct}%</div></div>
+    <div><div class="label">Cold year</div><div class="big num">${Y.cold ? `<span class="pill ${Y.marginCold >= 0 ? "ok" : "crit"}">${Y.marginCold >= 0 ? "enough" : "not enough"}</span>` : "—"}</div>
+      <div class="muted">${Y.cold ? `as season ${Y.cold.label}: heating +${fmt((Y.cold.k - 1) * 100)}% · ${marginTxt(Y.marginCold)}` : "no season colder than typical with complete data"}</div></div>
+    <div><div class="label">Refill</div><div class="big num">${fmtDate(s.t)}</div>
+      <div class="muted">≈ ${volH(Math.round(s.liters / 50) * 50)}${s.cost ? ` · ≈ ${rub(Math.round(s.cost / 100) * 100)}` : ""} · then every year ≈ ${volH(Math.round(Y.need / 50) * 50)}${s.yearCost ? ` ≈ ${rub(Math.round(s.yearCost / 1000) * 1000)}` : ""}</div></div>`;
   const msgs = [];
-  if (s.early) msgs.push(`<span class="pill crit">не дотянуть</span> По текущему режиму уровень дойдёт до ${lvlH(minPct)} ≈ ${fmtDate(s.earlyHit)}, раньше заправки — понадобится промежуточная доставка или более ранний месяц.`);
-  else if (s.small) msgs.push(`<span class="pill warn">мало</span> К этой дате влезет только ${volH(s.liters)} — меньше минимальной доставки ${volH(Y.D)}. Со следующего года объём будет ≈ ${volH(Y.need)}.`);
+  if (s.early) msgs.push(`<span class="pill crit">won't last</span> At the current mode the level reaches ${lvlH(minPct)} ≈ ${fmtDate(s.earlyHit)}, before the refill: you will need an extra delivery or an earlier month.`);
+  else if (s.small) msgs.push(`<span class="pill warn">too little</span> By this date only ${volH(s.liters)} fits, less than the minimum delivery ${volH(Y.D)}. From next year the volume will be ≈ ${volH(Y.need)}.`);
   const pk = Y.price?.k;
   if (pk) {
     const ks = pk.map((k, i) => (Y.price.cnt[i] ? k : Infinity)), c = ks.indexOf(Math.min(...ks));
-    if (seasonOf(s.t) !== c && ks[c] < 1) msgs.push(`Дешевле всего газ обычно ${SEASONS[c]} — на ≈ ${fmt((1 - ks[c]) * 100)}% ниже тренда цены (по ${Y.price.n} заправкам). Сдвинуть ежегодную заправку туда можно, когда к этому сезону в ёмкость будет влезать минимальная доставка.`);
+    if (seasonOf(s.t) !== c && ks[c] < 1) msgs.push(`Gas is usually cheapest in ${SEASONS[c]} , ≈ ${fmt((1 - ks[c]) * 100)}% below the price trend (based on ${Y.price.n} refuels). You can move the yearly refill there once the minimum delivery fits into the tank by that season.`);
   }
-  if (!Y.price) msgs.push("Внесите цены в заправки — тогда подберу самый дешёвый месяц.");
-  const monthSel = `<label style="display:flex;gap:8px;align-items:center">Месяц заправки <select id="am-month">
-    <option value="">авто — ${MONTHS_FULL[Y.auto.month]}${Y.price ? ", дешевле всего" : ""}</option>
+  if (!Y.price) msgs.push("Add prices to the refuels and I will find the cheapest month.");
+  const monthSel = `<label style="display:flex;gap:8px;align-items:center">Refill month <select id="am-month">
+    <option value="">auto — ${MONTHS_FULL[Y.auto.month]}${Y.price ? ", cheapest" : ""}</option>
     ${MONTHS_FULL.map((n, i) => `<option value="${i}"${view.annualMonth === i ? " selected" : ""}>${n}</option>`).join("")}</select></label>`;
   text.innerHTML = [monthSel, ...msgs.map((m) => `<p style="margin:0">${m}</p>`)].join("");
   rows.innerHTML = Y.options.map((o) => `<tr data-am="${o.month}" class="${o === s ? "rec" : ""}">
-    <td>${fmtDate(o.t)}<small>${o.early ? "не дотянуть" : o.small ? `< ${fmt(Y.D)} л` : o === Y.auto && Y.price ? "дешевле всего" : ""}</small></td>
-    <td>${yl("Уровень до")}${lvlH(o.level)}</td>
-    <td>${yl("Влезет")}${volH(Math.round(o.liters / 10) * 10)}<small>до ${maxPct}%</small></td>
-    <td>${yl("Цена ≈")}${o.price ? rub(Math.round(o.price * 10) / 10) : "—"}</td>
-    <td>${yl("Сумма ≈")}${o.cost ? rub(Math.round(o.cost / 100) * 100) : "—"}</td></tr>`).join("");
+    <td>${fmtDate(o.t)}<small>${o.early ? "won't last" : o.small ? `< ${fmt(Y.D)} L` : o === Y.auto && Y.price ? "cheapest" : ""}</small></td>
+    <td>${yl("Level before")}${lvlH(o.level)}</td>
+    <td>${yl("Fits")}${volH(Math.round(o.liters / 10) * 10)}<small>to ${maxPct}%</small></td>
+    <td>${yl("Price ≈")}${o.price ? rub(Math.round(o.price * 10) / 10) : "—"}</td>
+    <td>${yl("Total ≈")}${o.cost ? rub(Math.round(o.cost / 100) * 100) : "—"}</td></tr>`).join("");
 }
 
 function renderPlan(A) {
   if (view.plan === "annual") return renderAnnual(A);
-  $("plan-head").innerHTML = "<tr><th>Заказать</th><th>Уровень</th><th>Влезет</th><th>Цена ≈</th><th>Сумма ≈</th></tr>";
+  $("plan-head").innerHTML = "<tr><th>Order</th><th>Level</th><th>Fits</th><th>Price ≈</th><th>Total ≈</th></tr>";
   const P = A.plan, { volume: V, minPct, maxPct } = state.settings;
   const note = $("plan-note"), kpis = $("plan-kpis"), text = $("plan-text"), rows = $("plan-rows");
-  if (!P) { kpis.innerHTML = ""; rows.innerHTML = ""; text.textContent = "Мало данных для прогноза."; note.textContent = ""; return; }
-  note.innerHTML = `мин. доставка ${volH(P.D)} · заказ возможен, когда уровень ≤ ${lvlH(P.orderPct, 1)}`;
+  if (!P) { kpis.innerHTML = ""; rows.innerHTML = ""; text.textContent = "Not enough data for a forecast."; note.textContent = ""; return; }
+  note.innerHTML = `min. delivery ${volH(P.D)} · an order fits when the level is ≤ ${lvlH(P.orderPct, 1)}`;
   if (P.infeasible) {
     kpis.innerHTML = ""; rows.innerHTML = "";
-    text.innerHTML = `<p><span class="pill crit">не помещается</span> Минимальная доставка ${volH(P.D)} больше рабочего диапазона ${minPct}–${maxPct}% (${fmt((maxPct - minPct) * V / 100)} л). Уменьшите мин. уровень или мин. доставку.</p>`;
+    text.innerHTML = `<p><span class="pill crit">does not fit</span> The minimum delivery ${volH(P.D)} is larger than the working range ${minPct}–${maxPct}% (${fmt((maxPct - minPct) * V / 100)} L). Lower the min. level or the min. delivery.</p>`;
     return;
   }
   const b = P.best, now = Date.now(), inWindow = P.open <= now + DAY;
   const daysTo = (t) => Math.round((t - now) / DAY);
   kpis.innerHTML = `
-    <div><div class="label">Окно заказа</div><div class="big num">${inWindow ? "открыто" : fmtDate(P.open)}</div><div class="muted">${inWindow ? "уже можно заказывать" : `через ${fmt(daysTo(P.open))} дн.`} · до ${fmtDate(P.latest)}</div></div>
-    <div><div class="label">Лучше заказать</div><div class="big num">${daysTo(b.t) <= 0 ? "сейчас" : fmtDate(b.t)}</div><div class="muted">≈ ${volH(Math.round(b.liters / 50) * 50)}${b.cost ? ` · ≈ ${rub(Math.round(b.cost / 100) * 100)}` : ""}</div></div>
-    <div><div class="label">Минимум ${minPct}%</div><div class="big num">${fmtDate(P.hit)}</div><div class="muted">${daysTo(P.hit) > 0 ? `через ${fmt(daysTo(P.hit))} дн.` : "уже достигнут"}</div></div>`;
+    <div><div class="label">Order window</div><div class="big num">${inWindow ? "open" : fmtDate(P.open)}</div><div class="muted">${inWindow ? "you can order already" : `in ${fmt(daysTo(P.open))} days`} · until ${fmtDate(P.latest)}</div></div>
+    <div><div class="label">Best to order</div><div class="big num">${daysTo(b.t) <= 0 ? "now" : fmtDate(b.t)}</div><div class="muted">≈ ${volH(Math.round(b.liters / 50) * 50)}${b.cost ? ` · ≈ ${rub(Math.round(b.cost / 100) * 100)}` : ""}</div></div>
+    <div><div class="label">Minimum ${minPct}%</div><div class="big num">${fmtDate(P.hit)}</div><div class="muted">${daysTo(P.hit) > 0 ? `in ${fmt(daysTo(P.hit))} days` : "already reached"}</div></div>`;
   const ls = lastSupplied(), sp = ls && supById(ls.supplier);
-  text.innerHTML = sp ? `<p class="muted">Последний поставщик: <b>${esc(sp.short)}</b>${ls.price != null ? ` · ${rub(ls.price)}/л` : ""} (${fmtDate(Date.parse(ls.date + "T12:00:00"))})${sp.phone ? ` · <a href="${esc(telHref(sp.phone))}">${esc(sp.phone)}</a>` : ""}</p>` : "";
+  text.innerHTML = sp ? `<p class="muted">Last supplier: <b>${esc(sp.short)}</b>${ls.price != null ? ` · ${rub(ls.price)}/L` : ""} (${fmtDate(Date.parse(ls.date + "T12:00:00"))})${sp.phone ? ` · <a href="${esc(telHref(sp.phone))}">${esc(sp.phone)}</a>` : ""}</p>` : "";
   rows.innerHTML = P.options.map((o) => `<tr class="${o === b ? "rec" : ""}">
-    <td>${o.t <= now + DAY ? "сейчас" : fmtDate(o.t)}<small>${o.left > 0 ? `${fmt(o.left)} дн. до мин.` : ""}</small></td>
-    <td>${yl("Уровень")}${lvlH(o.level)}</td>
-    <td>${yl("Влезет")}${volH(Math.round(o.liters / 10) * 10)}<small>до ${maxPct}%</small></td>
-    <td>${yl("Цена ≈")}${o.price ? rub(Math.round(o.price * 10) / 10) : "—"}</td>
-    <td>${yl("Сумма ≈")}${o.cost ? rub(Math.round(o.cost / 100) * 100) : "—"}</td></tr>`).join("");
+    <td>${o.t <= now + DAY ? "now" : fmtDate(o.t)}<small>${o.left > 0 ? `${fmt(o.left)} days to min.` : ""}</small></td>
+    <td>${yl("Level")}${lvlH(o.level)}</td>
+    <td>${yl("Fits")}${volH(Math.round(o.liters / 10) * 10)}<small>to ${maxPct}%</small></td>
+    <td>${yl("Price ≈")}${o.price ? rub(Math.round(o.price * 10) / 10) : "—"}</td>
+    <td>${yl("Total ≈")}${o.cost ? rub(Math.round(o.cost / 100) * 100) : "—"}</td></tr>`).join("");
 }
 
 const isHeatOff = (m) => { const { heatOffFrom: a, heatOffTo: b } = state.settings, k = m + 1; return a <= b ? k >= a && k <= b : k >= a || k <= b; };
 const dimTypical = (m) => new Date(2025, m + 1, 0).getDate();
-const MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
-const MODE_NAMES = { both: "отопление + ГВС", dhw: "только ГВС", heat: "только отопление", off: "котёл выключен" };
+const monthName = (i, form) => (window.gasI18n ? window.gasI18n.month(i, form) : MONTHS_FULL[i]);
+const MODE_NAMES = { both: "heating + hot water", dhw: "hot water only", heat: "heating only", off: "boiler off" };
 const T_COLD = [6, 5, 5, 6, 8, 11, 13, 14, 13, 10, 8, 7];
 const T_IN = 22, T_OUT = -2, RAD_DT = 5, RAD_N = 1.3;
 
@@ -1268,11 +1271,11 @@ function hitDate(A, rates) {
 function renderModes() {
   const S = state.settings, list = [...(S.modes || [])].reverse();
   $("md-rows").innerHTML = list.length ? list.map((x) => `<tr>
-    <td>с ${fmtDate(Date.parse(x.date + "T12:00:00"))}</td><td>${MODE_NAMES[x.mode]}</td>
-    <td>${x.mode === "both" || x.mode === "dhw" ? `ГВС ${fmt(x.tDhw ?? S.tDhw)} °C` : ""}</td>
-    <td>${x.mode === "both" || x.mode === "heat" ? `подача ${fmt(x.tHeat ?? S.tHeat)} °C` : ""}</td>
-    <td><button class="link danger" data-md-del="${x.date}">Удалить</button></td></tr>`).join("")
-    : '<tr><td class="muted">Записей нет — считаю, что отопление каждый год выключено ' + `с ${MONTHS_GEN[S.heatOffFrom - 1]} по ${MONTHS_FULL[S.heatOffTo - 1]}.</td></tr>`;
+    <td>from ${fmtDate(Date.parse(x.date + "T12:00:00"))}</td><td>${MODE_NAMES[x.mode]}</td>
+    <td>${x.mode === "both" || x.mode === "dhw" ? `Hot water ${fmt(x.tDhw ?? S.tDhw)} °C` : ""}</td>
+    <td>${x.mode === "both" || x.mode === "heat" ? `supply ${fmt(x.tHeat ?? S.tHeat)} °C` : ""}</td>
+    <td><button class="link danger" data-md-del="${x.date}">Delete</button></td></tr>`).join("")
+    : `<tr><td class="muted">${esc(T("No entries: assuming heating is off every year from {a} to {b}.", { a: monthName(S.heatOffFrom - 1, "gen"), b: monthName(S.heatOffTo - 1) }))}</td></tr>`;
 }
 
 function renderConsumers(A) {
@@ -1290,34 +1293,34 @@ function renderConsumers(A) {
   if (!C) {
     $("cons-kpis").innerHTML = ""; $("sc-kpis").innerHTML = "";
     $("cons-note").textContent = "";
-    $("sc-notes").textContent = "Нет показаний за время, когда работала только ГВС, — не из чего оценить расход на воду. Проверьте «обычно отопление выкл.» или журнал режимов.";
+    $("sc-notes").textContent = "No readings from a period with hot water only, so hot water use cannot be estimated. Check «heating usually off» or the mode log.";
     return;
   }
   const S2 = C.typical(sc);
   const yDhw = year(C.months, (x) => x.dhw), yHeat = year(C.months, (x) => x.heat), yNow = yDhw + yHeat;
   const sDhw = year(S2, (x) => x.dhw), sHeat = year(S2, (x) => x.heat), sTot = sDhw + sHeat;
   const per = PER[view.per], mult = per.mult();
-  $("cons-note").textContent = `типичный год · ГВС оценено по ${fmt(C.dhwDays)} дн. только с ГВС, отопление — по ${fmt(C.heatDays)} дн.`;
+  $("cons-note").textContent = `typical year · hot water estimated from ${fmt(C.dhwDays)} days with hot water only, heating from ${fmt(C.heatDays)} days`;
   $("cons-kpis").innerHTML = `
-    <div><div class="label">Отопление</div><div class="big num">${volH(yHeat)}<span class="muted" style="font-size:14px"> / год</span></div><div class="muted">${fmt(yHeat / yNow * 100)}% расхода${price ? ` · ≈ ${rub(Math.round(yHeat * price / 1000) * 1000)}` : ""}</div></div>
-    <div><div class="label">ГВС</div><div class="big num">${volH(yDhw)}<span class="muted" style="font-size:14px"> / год</span></div><div class="muted">${rateH(yDhw / 365, mult)} ${per.label} · ${fmt(yDhw / yNow * 100)}%${price ? ` · ≈ ${rub(Math.round(yDhw * price / 1000) * 1000)}` : ""}</div></div>`;
+    <div><div class="label">Heating</div><div class="big num">${volH(yHeat)}<span class="muted" style="font-size:14px"> / year</span></div><div class="muted">${fmt(yHeat / yNow * 100)}% of consumption${price ? ` · ≈ ${rub(Math.round(yHeat * price / 1000) * 1000)}` : ""}</div></div>
+    <div><div class="label">Hot water</div><div class="big num">${volH(yDhw)}<span class="muted" style="font-size:14px"> / year</span></div><div class="muted">${rateH(yDhw / 365, mult)} ${per.label} · ${fmt(yDhw / yNow * 100)}%${price ? ` · ≈ ${rub(Math.round(yDhw * price / 1000) * 1000)}` : ""}</div></div>`;
   const d = sTot - yNow, dp = yNow ? d / yNow * 100 : 0, cls = d < 0 ? "delta-good" : d > 0 ? "delta-bad" : "";
   const hNow = A.forecast?.hit ?? hitDate(A, C.months.map((x) => x.dhw + x.heat)), hSc = hitDate(A, S2.map((x) => x.dhw + x.heat));
   const usable = (S.maxPct - S.minPct) * S.volume / 100;
   const dDays = hNow && hSc ? Math.round((hSc - hNow) / DAY) : null;
   $("sc-kpis").innerHTML = `
-    <div><div class="label">Расход за год</div><div class="big num">${volH(sTot)}</div><div class="muted">сейчас ${volH(yNow)} · ${Math.abs(dp) < 0.5 ? "без изменений" : `<span class="${cls}">${d < 0 ? "−" : "+"}${volH(Math.abs(d))} (${d < 0 ? "−" : "+"}${fmt(Math.abs(dp))}%)</span>`}</div></div>
-    <div><div class="label">Деньги за год</div><div class="big num">${price ? rub(Math.round(sTot * price / 1000) * 1000) : "—"}</div><div class="muted">${price ? `${Math.abs(dp) < 0.5 ? "" : `<span class="${cls}">${d < 0 ? "экономия" : "дороже на"} ${rub(Math.round(Math.abs(d) * price / 100) * 100)}</span> `}по цене ≈ ${rub(Math.round(price * 10) / 10)}/л` : "внесите цены заправок"}</div></div>
-    <div><div class="label">Полных заправок в год</div><div class="big num">${fmt(sTot / usable, 1)}</div><div class="muted">сейчас ${fmt(yNow / usable, 1)} (по ${volH(usable)})</div></div>
-    ${sc.heat && sc.tHeat !== S.tHeat ? `<div><div class="label">В доме при подаче ${fmt(sc.tHeat)} °C</div><div class="big num">≈ ${fmt(indoorAt(sc.tHeat), 1)} °C</div><div class="muted">в сезон, если сейчас ${T_IN} °C</div></div>` : ""}
-    <div><div class="label">Минимум ${S.minPct}% при сценарии</div><div class="big num">${hSc ? fmtDate(hSc) : "не скоро"}</div><div class="muted">${hNow ? `сейчас ${fmtDate(hNow)}` : ""}${dDays ? ` · <span class="${dDays > 0 ? "delta-good" : "delta-bad"}">${dDays > 0 ? "+" : "−"}${fmt(Math.abs(dDays))} дн.</span>` : ""}</div></div>`;
+    <div><div class="label">Yearly consumption</div><div class="big num">${volH(sTot)}</div><div class="muted">now ${volH(yNow)} · ${Math.abs(dp) < 0.5 ? "no change" : `<span class="${cls}">${d < 0 ? "−" : "+"}${volH(Math.abs(d))} (${d < 0 ? "−" : "+"}${fmt(Math.abs(dp))}%)</span>`}</div></div>
+    <div><div class="label">Money per year</div><div class="big num">${price ? rub(Math.round(sTot * price / 1000) * 1000) : "—"}</div><div class="muted">${price ? `${Math.abs(dp) < 0.5 ? "" : `<span class="${cls}">${d < 0 ? "savings" : "more expensive by"} ${rub(Math.round(Math.abs(d) * price / 100) * 100)}</span> `}at ≈ ${rub(Math.round(price * 10) / 10)}/L` : "add refuel prices"}</div></div>
+    <div><div class="label">Full refills per year</div><div class="big num">${fmt(sTot / usable, 1)}</div><div class="muted">now ${fmt(yNow / usable, 1)} (by ${volH(usable)})</div></div>
+    ${sc.heat && sc.tHeat !== S.tHeat ? `<div><div class="label">Indoors at supply ${fmt(sc.tHeat)} °C</div><div class="big num">≈ ${fmt(indoorAt(sc.tHeat), 1)} °C</div><div class="muted">per season, if now ${T_IN} °C</div></div>` : ""}
+    <div><div class="label">Minimum ${S.minPct}% in the scenario</div><div class="big num">${hSc ? fmtDate(hSc) : "not soon"}</div><div class="muted">${hNow ? `now ${fmtDate(hNow)}` : ""}${dDays ? ` · <span class="${dDays > 0 ? "delta-good" : "delta-bad"}">${dDays > 0 ? "+" : "−"}${fmt(Math.abs(dDays))} days</span>` : ""}</div></div>`;
   const conv = (lpd, m) => (view.unit === "pct" ? pctOf(lpd) : lpd) * per.mult(dimTypical(m));
   const nowV = C.months.map((x, m) => conv(x.dhw + x.heat, m));
   const maxV = Math.max(0.01, ...nowV, ...S2.map((x, m) => conv(x.dhw + x.heat, m)));
   const niceMax = (() => { const st = [1, 2, 2.5, 5, 10]; const p = 10 ** Math.floor(Math.log10(maxV)); for (const f of st) if (f * p >= maxV) return f * p; return 10 * p; })();
   const W = Math.max(320, box.clientWidth), H = 220, m0 = { l: 36, r: 8, t: 10, b: 26 };
   const bw = (W - m0.l - m0.r) / 12, y = (v) => m0.t + (1 - v / niceMax) * (H - m0.t - m0.b);
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Расход по месяцам: сейчас и по сценарию" }, box);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Consumption by month: now and in the scenario" }, box);
   for (let i = 0; i <= 4; i++) {
     const v = niceMax * i / 4;
     el("line", { x1: m0.l, x2: W - m0.r, y1: y(v), y2: y(v), stroke: "var(--grid)" }, svg);
@@ -1339,10 +1342,10 @@ function renderConsumers(A) {
     const hit = el("rect", { x: x0, y: m0.t, width: bw, height: H - m0.t - m0.b, fill: "transparent" }, svg);
     hit.addEventListener("pointerenter", () => {
       const now = C.months[m], dim = dimTypical(m);
-      tip.innerHTML = `<div class="muted">${MONTHS_FULL[m]}${isHeatOff(m) ? " · без отопления" : ""} · вода ≈ ${T_COLD[m]} °C</div>
-        <div>сейчас: <b>${rateH(now.dhw + now.heat, per.mult(dim))}</b> ${per.label}</div>
-        <div>сценарий: <b>${rateH(x.dhw + x.heat, per.mult(dim))}</b></div>
-        <div class="muted">отопление ${rateH(x.heat, per.mult(dim))} · ГВС ${rateH(x.dhw, per.mult(dim))}</div>`;
+      tip.innerHTML = `<div class="muted">${MONTHS_FULL[m]}${isHeatOff(m) ? " · no heating" : ""} · water ≈ ${T_COLD[m]} °C</div>
+        <div>now: <b>${rateH(now.dhw + now.heat, per.mult(dim))}</b> ${per.label}</div>
+        <div>scenario: <b>${rateH(x.dhw + x.heat, per.mult(dim))}</b></div>
+        <div class="muted">heating ${rateH(x.heat, per.mult(dim))} · hot water ${rateH(x.dhw, per.mult(dim))}</div>`;
       const r2 = svg.getBoundingClientRect();
       placeTip(box, tip, (x0 + bw / 2) * r2.width / W, Math.min(yT, y(nowV[m])) * r2.height / H);
     });
@@ -1350,21 +1353,21 @@ function renderConsumers(A) {
   });
   el("line", { x1: m0.l, x2: W - m0.r, y1: y(0), y2: y(0), stroke: "var(--line)" }, svg);
   $("sc-notes").innerHTML = [
-    `Расход ${view.unit === "pct" ? "в % ёмкости" : "в литрах"} ${per.label}, типичный год по вашим фото: отопление выключено с ${MONTHS_GEN[S.heatOffFrom - 1]} по ${MONTHS_FULL[S.heatOffTo - 1]}, ГВС круглый год.`,
-    `ГВС: газ ∝ нагреву воды от холодной (≈ ${Math.min(...T_COLD)} °C зимой, ${Math.max(...T_COLD)} °C летом) до заданной температуры — поэтому зимой вода берёт больше газа.`,
-    `Подача: дом теряет тепло тем быстрее, чем теплее внутри. Если опустить подачу, радиаторы греют слабее и в доме устанавливается более низкая температура — отсюда экономия. Считаю, что сейчас в доме ${T_IN} °C, а на улице в среднем за сезон ${T_OUT} °C. Если котёл с комнатным термостатом или погодозависимым режимом и в доме остаётся так же тепло, экономия от подачи будет заметно меньше.`,
+    T("Consumption {u} {per}, a typical year from your photos: heating off from {a} to {b}, hot water all year.", { u: T(view.unit === "pct" ? "in % of tank" : "in liters"), per: T(per.label), a: monthName(S.heatOffFrom - 1, "gen"), b: monthName(S.heatOffTo - 1) }),
+    `Hot water: gas ∝ heating water from cold (≈ ${Math.min(...T_COLD)} °C in winter, ${Math.max(...T_COLD)} °C in summer) to the set temperature, so water takes more gas in winter.`,
+    `Supply: a house loses heat faster the warmer it is inside. Lowering the supply temperature makes radiators weaker and the house settles at a lower temperature, hence the savings. I assume it is now ${T_IN} °C indoors and on average ${T_OUT} °C outdoors over the season. If the boiler has a room thermostat or weather compensation and the house stays as warm, the savings from the supply will be much smaller.`,
   ].map((t) => `<div>${t}</div>`).join("");
 }
 
 function renderSummary(A) {
   const { volume: V, minPct, maxPct } = state.settings;
-  $("sub").textContent = `${ppTitle() ? ppTitle() + " · " : ""}${fmt(V)} л · рабочий диапазон ${minPct}–${maxPct}% (${fmt((maxPct - minPct) * V / 100)} л)`;
+  $("sub").textContent = `${ppTitle() ? ppTitle() + " · " : ""}${fmt(V)} L · working range ${minPct}–${maxPct}% (${fmt((maxPct - minPct) * V / 100)} L)`;
   const lvl = A.nowLevel ?? A.last?.level ?? null;
   drawDial(lvl);
-  if (lvl == null) { $("t-now").textContent = "—"; $("t-now-sub").textContent = "нет показаний"; }
+  if (lvl == null) { $("t-now").textContent = "—"; $("t-now-sub").textContent = "no readings"; }
   else {
     $("t-now").innerHTML = lvlH(lvl);
-    $("t-now-sub").innerHTML = `последнее фото: ${fmtDate(A.last.t)}, ${lvlH(A.last.level)}` + (lvl <= minPct ? ' <span class="pill crit">ниже минимума</span>' : "");
+    $("t-now-sub").innerHTML = `last photo: ${fmtDate(A.last.t)}, ${lvlH(A.last.level)}` + (lvl <= minPct ? ' <span class="pill crit">below minimum</span>' : "");
   }
   const curMonth = new Date().getMonth();
   const md = modeAt(Date.now());
@@ -1372,30 +1375,30 @@ function renderSummary(A) {
   const per = PER[view.per], mult = per.mult();
   $("t-rate").innerHTML = r ? `${rate(r, mult)}/${per.short} ${alt(rateAlt(r, mult))}` : "—";
   $("t-rate-sub").innerHTML = r ? `${per.label} · ` + (view.method === "recent" && A.recentRate != null
-    ? `по последнему темпу (${fmt(A.recentDays)} дн.)`
-    : A.C ? `${md.heat && md.dhw ? "отопление + ГВС" : md.heat ? "только отопление" : md.dhw ? "только ГВС" : "котёл выключен"}${md.logged ? " (по журналу)" : ""}, «${MONTHS_FULL[curMonth]}»; в среднем за год ${rateH(A.avgRate, mult)} ${per.label}`
-    : `типично для месяца «${MONTHS_FULL[curMonth]}»; в среднем за год ${rateH(A.avgRate, mult)} ${per.label}`) : "";
+    ? `at the recent rate (${fmt(A.recentDays)} days)`
+    : A.C ? `${md.heat && md.dhw ? "heating + hot water" : md.heat ? "heating only" : md.dhw ? "hot water only" : "boiler off"}${md.logged ? " (per log)" : ""}, «${MONTHS_FULL[curMonth]}»; yearly average ${rateH(A.avgRate, mult)} ${per.label}`
+    : `typical for «${MONTHS_FULL[curMonth]}»; yearly average ${rateH(A.avgRate, mult)} ${per.label}`) : "";
   const f = A.forecast;
-  if (!f || !f.hit) { $("t-next").textContent = "—"; $("t-next-sub").textContent = "мало данных для прогноза"; return; }
+  if (!f || !f.hit) { $("t-next").textContent = "—"; $("t-next-sub").textContent = "not enough data for a forecast"; return; }
   const days = Math.round((f.hit - Date.now()) / DAY);
-  $("t-next").textContent = days <= 0 ? "Пора заправляться" : fmtDate(f.hit);
+  $("t-next").textContent = days <= 0 ? "Time to refill" : fmtDate(f.hit);
   const cls = days <= 0 ? "crit" : days <= 30 ? "warn" : "ok";
   const lastPrice = [...A.recs].reverse().find((x) => x.price)?.price;
-  $("t-next-sub").innerHTML = `${days > 0 ? `<span class="pill ${cls}">через ${fmt(days)} дн.</span> ` : ""}когда уровень дойдёт до ${lvlH(minPct)}. `
-    + (A.plan?.best ? `Лучше заказать ${A.plan.best.t <= Date.now() + DAY ? "сейчас" : fmtDate(A.plan.best.t)}: ≈ ${volH(Math.round(A.plan.best.liters / 50) * 50)}`
-      : `Заказать ≈ ${volH(f.order)} до ${lvlH(maxPct)}` + (lastPrice ? `, ≈ ${rub(f.order * lastPrice)} по последней цене ${rub(lastPrice)}/л` : ""));
+  $("t-next-sub").innerHTML = `${days > 0 ? `<span class="pill ${cls}">in ${fmt(days)} days</span> ` : ""}when the level reaches ${lvlH(minPct)}. `
+    + (A.plan?.best ? `Best to order ${A.plan.best.t <= Date.now() + DAY ? "now" : fmtDate(A.plan.best.t)}: ≈ ${volH(Math.round(A.plan.best.liters / 50) * 50)}`
+      : `Order ≈ ${volH(f.order)} to ${lvlH(maxPct)}` + (lastPrice ? `, ≈ ${rub(f.order * lastPrice)} at the last price of ${rub(lastPrice)}/L` : ""));
 }
 
 function renderStats(A) {
   const periods = [30.44, 182.6, 365.25, 0].map((d) => windowStats(A, d));
-  const row = (label, mult) => `<tr><td>${label}</td>${periods.map((p) => `<td class="num">${p ? rate(p.perDay, mult) : "—"}<small>${p ? (view.unit === "pct" ? fmt(p.perDay * mult, mult >= 7 ? 0 : 1) + " л" : fmt(pctOf(p.perDay * mult), mult >= 7 ? 1 : 2) + "%") : ""}</small></td>`).join("")}</tr>`;
-  $("stats").innerHTML = row("в сутки", 1) + row("в неделю", 7) + row("в месяц", 30.44)
-    + `<tr class="total"><td>всего за период</td>${periods.map((p) => `<td class="num">${p ? volH(p.liters) : "—"}<small>${p && p.covered < p.span * 0.9 ? `данные за ${fmt(p.covered)} из ${fmt(p.span)} дн.` : ""}</small></td>`).join("")}</tr>`;
-  $("stats-note").textContent = A.last ? `Периоды отсчитываются назад от последнего фото (${fmtDate(A.last.t)}). Заправки в расход не входят.` : "";
+  const row = (label, mult) => `<tr><td>${label}</td>${periods.map((p) => `<td class="num">${p ? rate(p.perDay, mult) : "—"}<small>${p ? (view.unit === "pct" ? fmt(p.perDay * mult, mult >= 7 ? 0 : 1) + " L" : fmt(pctOf(p.perDay * mult), mult >= 7 ? 1 : 2) + "%") : ""}</small></td>`).join("")}</tr>`;
+  $("stats").innerHTML = row("per day", 1) + row("per week", 7) + row("per month", 30.44)
+    + `<tr class="total"><td>total for the period</td>${periods.map((p) => `<td class="num">${p ? volH(p.liters) : "—"}<small>${p && p.covered < p.span * 0.9 ? `data for ${fmt(p.covered)} of ${fmt(p.span)} days` : ""}</small></td>`).join("")}</tr>`;
+  $("stats-note").textContent = A.last ? `Periods count back from the last photo (${fmtDate(A.last.t)}). Refills are not counted as consumption.` : "";
   const first = A.pts[0], yrs = A.last ? (A.last.t - first.t) / DAY / 365.25 : 0;
   $("totals").innerHTML = A.last ? `
-    <div><div class="label">Израсходовано всего</div><div class="big num">${vol(A.total)}</div><div class="muted">${volAlt(A.total)} · ${fmt(A.total / state.settings.volume, 1)} объёма ёмкости</div></div>
-    <div><div class="label">С ${fmtDate(first.t)}</div><div class="big num">${volH(A.total / yrs)}</div><div class="muted">в среднем за год</div></div>` : "";
+    <div><div class="label">Used in total</div><div class="big num">${vol(A.total)}</div><div class="muted">${volAlt(A.total)} · ${fmt(A.total / state.settings.volume, 1)} tank volumes</div></div>
+    <div><div class="label">Since ${fmtDate(first.t)}</div><div class="big num">${volH(A.total / yrs)}</div><div class="muted">yearly average</div></div>` : "";
   drawCum(A);
   const years = new Map();
   const yr = (y) => years.get(y) || (years.set(y, { used: 0, days: 0, filled: 0, filledEst: 0, money: 0, moneyKnown: false }), years.get(y));
@@ -1409,10 +1412,10 @@ function renderStats(A) {
   for (const r of A.recs) { const o = yr(new Date(r.t).getFullYear()); o.filled += r.liters; if (r.total != null) { o.money += r.total; o.moneyKnown = true; } }
   for (const rf of A.refills) if (!rf.record) yr(new Date(rf.t).getFullYear()).filledEst += rf.liters;
   $("years").innerHTML = [...years.entries()].sort((a, b) => b[0] - a[0]).map(([y, o]) => `<tr>
-    <td>${y}</td><td class="num">${yl("Израсходовано")}${volH(o.used)}<small>${o.days < 360 ? `данные за ${fmt(o.days)} дн.` : ""}</small></td>
-    <td class="num">${yl("В среднем в сутки")}${o.days ? rateH(o.used / o.days) : "—"}</td>
-    <td class="num">${yl("Заправлено")}${o.filled || o.filledEst ? volH(o.filled + o.filledEst) : "—"}<small>${o.filledEst ? `≈ ${volH(o.filledEst)} по скачку уровня` : ""}</small></td>
-    <td class="num">${yl("Потрачено")}${o.moneyKnown ? rub(o.money) : "—"}</td></tr>`).join("");
+    <td>${y}</td><td class="num">${yl("Used")}${volH(o.used)}<small>${o.days < 360 ? `data for ${fmt(o.days)} days` : ""}</small></td>
+    <td class="num">${yl("Average per day")}${o.days ? rateH(o.used / o.days) : "—"}</td>
+    <td class="num">${yl("Filled")}${o.filled || o.filledEst ? volH(o.filled + o.filledEst) : "—"}<small>${o.filledEst ? `≈ ${volH(o.filledEst)} from the level jump` : ""}</small></td>
+    <td class="num">${yl("Spent")}${o.moneyKnown ? rub(o.money) : "—"}</td></tr>`).join("");
 }
 
 function drawCum(A) {
@@ -1424,12 +1427,12 @@ function drawCum(A) {
   const step = (() => { const raw = maxV / 4, p = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 2.5, 5, 10].map((f) => f * p).find((s) => s >= raw); })();
   const top = Math.ceil(maxV / step) * step;
   const x = (t) => m.l + (t - t0) / (t1 - t0 || 1) * (W - m.l - m.r), y = (v) => m.t + (1 - v / top) * (H - m.t - m.b);
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Накопленный расход" }, box);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Cumulative consumption" }, box);
   for (let v = 0; v <= top + 1e-9; v += step) {
     el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: "var(--grid)" }, svg);
     el("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = fmt(v) + (view.unit === "pct" ? "%" : "");
   }
-  for (const tk of xTicks(t0, t1)) el("text", { x: x(tk.t), y: H - 6, "text-anchor": "middle" }, svg).textContent = tk.label;
+  for (const tk of xTicks(t0, t1, W - m.l - m.r)) el("text", { x: x(tk.t), y: H - 6, "text-anchor": "middle" }, svg).textContent = tk.label;
   const line = A.cum.map((p) => `${x(p.t)},${y(conv(p.l))}`).join(" ");
   el("polygon", { points: `${x(t0)},${y(0)} ${line} ${x(t1)},${y(0)}`, fill: "var(--series)", opacity: .12 }, svg);
   el("polyline", { points: line, fill: "none", stroke: "var(--series)", "stroke-width": 2 }, svg);
@@ -1439,7 +1442,7 @@ function drawCum(A) {
   hit.addEventListener("pointermove", (e) => {
     const r = svg.getBoundingClientRect(), mx = (e.clientX - r.left) * W / r.width;
     const p = A.cum.reduce((b, q) => (Math.abs(x(q.t) - mx) < Math.abs(x(b.t) - mx) ? q : b));
-    tip.innerHTML = `<div class="muted">к ${fmtDate(p.t)}</div><b>${vol(p.l)}</b> <span class="muted">${volAlt(p.l)}</span>`;
+    tip.innerHTML = `<div class="muted">by ${fmtDate(p.t)}</div><b>${vol(p.l)}</b> <span class="muted">${volAlt(p.l)}</span>`;
     placeTip(box, tip, x(p.t) * r.width / W, y(conv(p.l)) * r.height / H);
   });
   hit.addEventListener("pointerleave", () => { tip.hidden = true; });
@@ -1449,18 +1452,18 @@ function renderRefuels(A) {
   const V = state.settings.volume, recs = [...A.recs].sort((a, b) => b.t - a.t);
   const sumL = recs.reduce((s, r) => s + r.liters, 0), money = recs.filter((r) => r.total != null);
   const sumR = money.reduce((s, r) => s + r.total, 0), litersPaid = money.reduce((s, r) => s + r.liters, 0);
-  $("rf-sum").innerHTML = recs.length ? `${recs.length} шт. · ${volH(sumL)}` + (money.length ? ` · ${rub(sumR)} · в среднем ${rub(sumR / litersPaid)}/л` : "") : "";
+  $("rf-sum").innerHTML = recs.length ? `${recs.length} pcs · ${volH(sumL)}` + (money.length ? ` · ${rub(sumR)} · on average ${rub(sumR / litersPaid)}/L` : "") : "";
   $("rf-rows").innerHTML = recs.length ? recs.map((r) => `<tr${picked.rf.has(r.id) ? ' class="picked"' : ""}>
     <td class="chk">${pickBox("rf", r.id)}</td><td>${esc(r.date)}</td><td class="r">${fmt(r.liters, r.liters % 1 ? 2 : 0)}</td><td class="r muted">${fmt(r.liters / V * 100, 1)}%</td>
     <td class="r">${r.price != null ? rub(r.price) : "—"}</td><td class="r">${r.total != null ? rub(r.total) : "—"}</td>
     <td>${supLabel(r.supplier)}</td><td class="note">${esc(r.note)}</td>
-    <td><button class="link" data-rf-edit="${esc(r.id)}">Изменить</button><button class="link danger" data-rf-del="${esc(r.id)}">Удалить</button></td></tr>`).join("")
-    : '<tr><td colspan="9" class="muted">Заправок пока нет. Добавьте данные из накладной формой выше.</td></tr>';
+    <td><button class="link" data-rf-edit="${esc(r.id)}">Edit</button><button class="link danger" data-rf-del="${esc(r.id)}">Delete</button></td></tr>`).join("")
+    : '<tr><td colspan="9" class="muted">No refuels yet. Add data from the invoice with the form above.</td></tr>';
   renderBulk("rf", recs.map((r) => r.id));
   const missing = A.refills.filter((rf) => !rf.record).sort((a, b) => b.t - a.t);
-  $("rf-hints").innerHTML = missing.length ? `<div class="label" style="margin-bottom:4px">По фото видны заправки без данных</div>` + missing.map((rf) => `
-    <div class="hint"><b>▲</b> между ${fmtDate(rf.tPrev)} и ${fmtDate(rf.t)}: уровень ${fmt(rf.from)}% → ${fmt(rf.to)}%, ≈ ${fmt(rf.liters)} л
-    <button class="link" data-rf-fill="${rf.t}">Внести данные</button></div>`).join("") : "";
+  $("rf-hints").innerHTML = missing.length ? `<div class="label" style="margin-bottom:4px">Photos show refills without data</div>` + missing.map((rf) => `
+    <div class="hint"><b>▲</b> between ${fmtDate(rf.tPrev)} and ${fmtDate(rf.t)}: level ${fmt(rf.from)}% → ${fmt(rf.to)}%, ≈ ${fmt(rf.liters)} L
+    <button class="link" data-rf-fill="${rf.t}">Add data</button></div>`).join("") : "";
 }
 const supById = (id) => (state.suppliers || []).find((x) => x.id === id);
 function supLabel(id) { const x = supById(id); return x ? esc(x.short) : id ? `<span class="muted">${esc(id)}</span>` : ""; }
@@ -1506,7 +1509,7 @@ function lastSupplied(id) {
 }
 function fillSupplierSelect(cur = $("rf-supplier").value) {
   const sel = $("rf-supplier");
-  sel.innerHTML = '<option value="">— не указан —</option>' + (state.suppliers || []).map((x) => `<option value="${esc(x.id)}">${esc(x.short)}</option>`).join("");
+  sel.innerHTML = '<option value="">— not set —</option>' + (state.suppliers || []).map((x) => `<option value="${esc(x.id)}">${esc(x.short)}</option>`).join("");
   if (cur && !supById(cur)) sel.insertAdjacentHTML("beforeend", `<option value="${esc(cur)}">${esc(cur)}</option>`);
   sel.value = cur;
 }
@@ -1517,10 +1520,10 @@ function renderSuppliers() {
     const last = lastSupplied(x.id), n = state.refuels.filter((r) => r.supplier === x.id).length;
     return `<tr><td>${logoOk(x.logo) ? `<img class="sp-ava" src="${esc(x.logo)}" alt="">` : ""}<b>${esc(x.short)}</b>${x.full ? `<div class="muted">${esc(x.full)}</div>` : ""}</td>
       <td>${contactsHtml(x)}</td>
-      <td>${last ? `${fmtDate(Date.parse(last.date + "T12:00:00"))}${last.price != null ? ` · ${rub(last.price)}/л` : ""}` : '<span class="muted">—</span>'}</td>
-      <td class="r">${n || ""}</td><td class="note">${esc([x.minOrder ? `мин. заказ ${fmt(+x.minOrder)} л` : "", x.deliveryDays ? `доставка ${x.deliveryDays} дн.` : "", x.note].filter(Boolean).join("; "))}</td>
-      <td><button class="link" data-sp-edit="${esc(x.id)}">Изменить</button><button class="link danger" data-sp-del="${esc(x.id)}">Удалить</button></td></tr>`;
-  }).join("") : '<tr><td colspan="6" class="muted">Поставщиков пока нет. Добавьте их формой выше — потом выбирайте в заправках.</td></tr>';
+      <td>${last ? `${fmtDate(Date.parse(last.date + "T12:00:00"))}${last.price != null ? ` · ${rub(last.price)}/L` : ""}` : '<span class="muted">—</span>'}</td>
+      <td class="r">${n || ""}</td><td class="note">${esc([x.minOrder ? T("min. order {n} L", { n: fmt(+x.minOrder) }) : "", x.deliveryDays ? T("delivery {n} days", { n: x.deliveryDays }) : "", x.note].filter(Boolean).join("; "))}</td>
+      <td><button class="link" data-sp-edit="${esc(x.id)}">Edit</button><button class="link danger" data-sp-del="${esc(x.id)}">Delete</button></td></tr>`;
+  }).join("") : '<tr><td colspan="6" class="muted">No suppliers yet. Add them with the form above, then pick them in refuels.</td></tr>';
 }
 const SP_KEYS = ["id", "short", "full", "phone", "email", "telegram", "whatsapp", "messenger", "address", "minOrder", "deliveryDays", "note", "logo"];
 function showLogo() { const v = $("sp-logo").value; $("sp-logo-img").hidden = $("sp-logo-del").hidden = !v; if (v) $("sp-logo-img").src = v; else $("sp-logo-img").removeAttribute("src"); }
@@ -1534,7 +1537,7 @@ function fillSupplier(x) {
     $("sp-messenger").value = "";
   }
   showLogo();
-  $("sp-save").textContent = x ? "Сохранить поставщика" : "Добавить поставщика";
+  $("sp-save").textContent = x ? "Save supplier" : "Add supplier";
   $("sp-cancel").hidden = !x; $("sp-err").textContent = "";
 }
 
@@ -1542,7 +1545,7 @@ function fillRefuel(r) {
   fillSupplierSelect(r ? r.supplier || "" : lastSupplied()?.supplier || "");
   $("rf-id").value = r?.id || ""; $("rf-date").value = r?.date || ""; $("rf-liters").value = r?.liters ?? "";
   $("rf-price").value = r?.price ?? ""; $("rf-total").value = r?.total ?? ""; $("rf-note").value = r?.note || "";
-  $("rf-save").textContent = r?.id ? "Сохранить заправку" : "Добавить заправку";
+  $("rf-save").textContent = r?.id ? "Save refuel" : "Add refuel";
   $("rf-cancel").hidden = !r; $("rf-err").textContent = "";
 }
 
@@ -1551,32 +1554,32 @@ function renderTable(A) {
   const refillIds = new Set(A.refills.flatMap((r) => r.point.ids));
   const rows = [...state.readings].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
   const nPh = rows.filter((r) => r.file).length;
-  $("count").textContent = `${rows.length} показ.` + (nPh < rows.length ? ` (без фото: ${rows.length - nPh})` : "");
+  $("count").textContent = `${rows.length} readings` + (nPh < rows.length ? ` (without photo: ${rows.length - nPh})` : "");
   $("rows").innerHTML = rows.map((r) => `
     <tr class="${refillIds.has(r.id) ? "refill" : ""}${picked.rd.has(r.id) ? " picked" : ""}">
       <td class="chk">${pickBox("rd", r.id)}</td><td>${esc(r.date)}</td><td class="muted">${esc(r.time)}</td>
       <td class="r">${r.level == null ? '<span class="muted">—</span>' : fmt(r.level) + "%"}</td>
       <td class="r muted">${r.level == null ? "" : fmt(r.level * V / 100)}</td>
-      <td>${r.file ? `<img class="thumb" loading="lazy" src="${imgUrl("thumb", r.file)}" alt="" data-open="${esc(r.id)}"> <span class="muted" style="font-size:12px">${esc(r.file)}</span>` : `<span class="muted" style="font-size:12px">без фото</span> <button class="link" data-attach="${esc(r.id)}">приложить фото</button>`}</td>
+      <td>${r.file ? `<img class="thumb" loading="lazy" src="${imgUrl("thumb", r.file)}" alt="" data-open="${esc(r.id)}"> <span class="muted" style="font-size:12px">${esc(r.file)}</span>` : `<span class="muted" style="font-size:12px">no photo</span> <button class="link" data-attach="${esc(r.id)}">attach photo</button>`}</td>
       <td class="note">${esc(r.note)}</td>
-      <td><button class="link" data-open="${esc(r.id)}">Изменить</button><button class="link danger" data-del="${esc(r.id)}">Удалить</button></td>
+      <td><button class="link" data-open="${esc(r.id)}">Edit</button><button class="link danger" data-del="${esc(r.id)}">Delete</button></td>
     </tr>`).join("");
   renderBulk("rd", rows.map((r) => r.id));
 }
 
 const picked = { rd: new Set(), rf: new Set() }, pickLast = { rd: null, rf: null };
 const BULK = {
-  rd: { tbody: "rows", api: "/api/readings", key: "readings", what: "показаний", ask: "Удалить выбранные показания: {n}?\nФайлы фото останутся в папке img/." },
-  rf: { tbody: "rf-rows", api: "/api/refuels", key: "refuels", what: "заправок", ask: "Удалить выбранные заправки: {n}?" },
+  rd: { tbody: "rows", api: "/api/readings", key: "readings", what: "Readings selected: {n}", ask: "Delete the selected readings: {n}?\nPhoto files stay in the img/ folder." },
+  rf: { tbody: "rf-rows", api: "/api/refuels", key: "refuels", what: "Refuels selected: {n}", ask: "Delete the selected refuels: {n}?" },
 };
-const pickBox = (kind, id) => `<input type="checkbox" data-bulk="${kind}" value="${esc(id)}"${picked[kind].has(id) ? " checked" : ""} aria-label="Выбрать">`;
+const pickBox = (kind, id) => `<input type="checkbox" data-bulk="${kind}" value="${esc(id)}"${picked[kind].has(id) ? " checked" : ""} aria-label="Select">`;
 function renderBulk(kind, ids) {
   for (const id of [...picked[kind]]) if (!ids.includes(id)) picked[kind].delete(id);
   const n = picked[kind].size, all = document.querySelector(`[data-bulk-all="${kind}"]`), bar = $(kind + "-bulk");
   all.checked = n > 0 && n === ids.length; all.indeterminate = n > 0 && n < ids.length; all.disabled = !ids.length;
   if (!n) { bar.hidden = true; return; }
   bar.hidden = false;
-  bar.innerHTML = `<span>Выбрано ${BULK[kind].what}: <b>${n}</b></span><button type="button" class="danger" data-bulk-del="${kind}">Удалить выбранные</button><button type="button" class="link" data-bulk-clear="${kind}">снять выделение</button><span class="err"></span>`;
+  bar.innerHTML = `<span>${esc(T(BULK[kind].what, { n: "\u0000" })).replace("\u0000", `<b>${n}</b>`)}</span><button type="button" class="danger" data-bulk-del="${kind}">Delete selected</button><button type="button" class="link" data-bulk-clear="${kind}">clear selection</button><span class="err"></span>`;
 }
 function refreshPicks(kind) {
   const boxes = [...$(BULK[kind].tbody).querySelectorAll("[data-bulk]")];
@@ -1599,7 +1602,7 @@ document.addEventListener("click", async (e) => {
   const del = e.target.closest("[data-bulk-del]");
   if (!del) return;
   const kind = del.dataset.bulkDel, B = BULK[kind], ids = [...picked[kind]];
-  if (!ids.length || !(await uiAsk(B.ask.replace("{n}", ids.length), { ok: "Удалить", danger: true }))) return;
+  if (!ids.length || !(await uiAsk(T(B.ask, { n: ids.length }), { ok: "Delete", danger: true }))) return;
   del.disabled = true;
   const failed = [];
   for (const id of ids) {
@@ -1610,7 +1613,7 @@ document.addEventListener("click", async (e) => {
     } catch (err) { failed.push(err.message); }
   }
   render();
-  if (failed.length) { const bar = $(kind + "-bulk"); bar.hidden = false; bar.querySelector(".err").textContent = `Не удалось удалить: ${failed.length} из ${ids.length} — ${failed[0]}`; }
+  if (failed.length) { const bar = $(kind + "-bulk"); bar.hidden = false; bar.querySelector(".err").textContent = `Could not delete: ${failed.length} of ${ids.length} — ${failed[0]}`; }
 });
 
 function render() {
@@ -1628,22 +1631,22 @@ function render() {
   document.querySelectorAll("[data-per]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.per === view.per)));
   $("method").value = view.method;
   const nowT = $("t-now").textContent.trim(), nextT = $("t-next").textContent.trim();
-  $("sum-line").textContent = [nowT && nowT !== "—" ? "сейчас " + nowT : "", nextT && nextT !== "—" ? "следующая заправка: " + nextT : ""].filter(Boolean).join(" · ");
+  $("sum-line").textContent = [nowT && nowT !== "—" ? "now " + nowT : "", nextT && nextT !== "—" ? "next refill: " + nextT : ""].filter(Boolean).join(" · ");
   if (window.gasOnRender) try { window.gasOnRender(A); } catch (e) { console.error(e); }
 }
 
 let queue = [], current = null;
 const EXIF_WARN = {
-  name: "В фото нет даты съёмки — дата взята из имени файла, проверьте её.",
-  "": "В фото и в имени файла нет даты съёмки — укажите дату и время вручную.",
+  name: "The photo has no capture date: the date is taken from the file name, check it.",
+  "": "Neither the photo nor its file name has a capture date: enter the date and time manually.",
 };
 function openEditor(item) {
   current = item;
   const ex = item.existing;
   showPhoto(item.file);
   $("ed-exifdiff").hidden = true;
-  $("ed-title").textContent = ex ? "Изменить показание" : "Новое показание";
-  $("ed-queue").textContent = queue.length ? `ещё в очереди: ${queue.length}` : "";
+  $("ed-title").textContent = ex ? "Edit reading" : "New reading";
+  $("ed-queue").textContent = queue.length ? `in queue: ${queue.length}` : "";
   $("ed-date").value = item.date || ex?.date || "";
   $("ed-time").value = item.time || ex?.time || "";
   $("ed-exif").hidden = !item.file || item.exif !== false;
@@ -1653,7 +1656,7 @@ function openEditor(item) {
   $("ed-note").value = ex?.note ?? "";
   $("ed-err").textContent = "";
   $("ed-skip").hidden = !queue.length;
-  $("ed-del").hidden = !ex; $("ed-del").textContent = "Удалить"; delete $("ed-del").dataset.armed;
+  $("ed-del").hidden = !ex; $("ed-del").textContent = "Delete"; delete $("ed-del").dataset.armed;
   if (!$("editor").open) $("editor").showModal();
   if (!document.documentElement.classList.contains("m-app")) setTimeout(() => $("ed-level").focus(), 50);
 }
@@ -1705,35 +1708,35 @@ function showPhoto(file) {
   edZoom.reset();
   document.querySelector("#editor .editor").classList.toggle("nophoto", !file);
   if (file) $("ed-img").src = imgUrl("img", file); else $("ed-img").removeAttribute("src");
-  $("ed-file").textContent = file || "без фото";
+  $("ed-file").textContent = file || T("no photo");
   $("ed-attach").hidden = !!file;
   $("ed-detach").hidden = !file || !current?.existing;
 }
 $("ed-detach-btn").onclick = () => {
   current.file = ""; showPhoto("");
   $("ed-exif").hidden = $("ed-exifdiff").hidden = true;
-  $("ed-err").textContent = $("ed-level").value === "" ? "Без фото нужно указать уровень" : "Фото будет отвязано после «Сохранить»";
+  $("ed-err").textContent = $("ed-level").value === "" ? "Without a photo, enter the level" : "The photo will be detached after «Save»";
 };
 $("ed-attach-btn").onclick = () => $("ed-attach-file").click();
 $("ed-attach-file").onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = "";
   if (!f || !current) return;
-  $("ed-err").textContent = ""; $("ed-attach-btn").disabled = true; $("ed-attach-btn").textContent = "Загружаю…";
+  $("ed-err").textContent = ""; $("ed-attach-btn").disabled = true; $("ed-attach-btn").textContent = "Uploading…";
   try {
     const res = await api("/api/upload?name=" + encodeURIComponent(f.name), { method: "POST", body: f });
-    if (res.existing && res.existing.id !== current.existing?.id) throw new Error(`Это фото уже привязано к показанию ${res.existing.date} ${res.existing.time}`);
+    if (res.existing && res.existing.id !== current.existing?.id) throw new Error(`This photo is already linked to the reading of ${res.existing.date} ${res.existing.time}`);
     current.file = res.file; showPhoto(res.file);
     current.exifDate = res.date; current.exifTime = res.time;
     const differs = !!res.date && (res.date !== $("ed-date").value || (res.time && res.time.slice(0, 5) !== $("ed-time").value.slice(0, 5)));
     $("ed-exifdiff").hidden = !differs;
     if (differs) {
-      $("ed-exifdiff").querySelector("span").textContent = `${res.exif ? "В фото другое время съёмки:" : "В имени файла другая дата:"} ${res.date} ${res.time}`.trim() + ".";
-      $("ed-exifuse").textContent = res.exif ? "взять из фото" : "взять из имени файла";
+      $("ed-exifdiff").querySelector("span").textContent = `${res.exif ? "The photo was taken at a different time:" : "The file name has a different date:"} ${res.date} ${res.time}`.trim() + ".";
+      $("ed-exifuse").textContent = res.exif ? "use photo time" : "use file name date";
     }
     $("ed-exif").hidden = res.exif || differs;
     $("ed-exif").textContent = EXIF_WARN[res.dateFrom || ""];
   } catch (err) { $("ed-err").textContent = err.message; }
-  finally { $("ed-attach-btn").disabled = false; $("ed-attach-btn").textContent = "Приложить фото"; }
+  finally { $("ed-attach-btn").disabled = false; $("ed-attach-btn").textContent = "Attach photo"; }
 };
 $("ed-exifuse").onclick = () => { $("ed-date").value = current.exifDate; if (current.exifTime) $("ed-time").value = current.exifTime; $("ed-exifdiff").hidden = true; };
 function nextInQueue() { const it = queue.shift(); if (it) openEditor(it); else { current = null; $("editor").close(); } }
@@ -1757,7 +1760,7 @@ $("ed-close").onclick = () => { queue = []; current = null; $("editor").close();
 $("ed-del").onclick = async () => {
   const b = $("ed-del"), id = current?.existing?.id;
   if (!id) return;
-  if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Точно удалить?"; return; }
+  if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Delete for sure?"; return; }
   try {
     await api("/api/readings?id=" + encodeURIComponent(id), { method: "DELETE" });
     state.readings = state.readings.filter((r) => r.id !== id);
@@ -1782,14 +1785,14 @@ async function uploadFiles(files) {
   let i = 0;
   for (const f of files) {
     const name = await photoName(f);
-    status(`Загружаю ${++i} из ${files.length}: ${name}`);
+    status(`Uploading ${++i} of ${files.length}: ${name}`);
     try {
       const res = await api("/api/upload?name=" + encodeURIComponent(name), { method: "POST", body: f });
       items.push(res);
     } catch (err) { failed.push(`${name}: ${err.message}`); status(failed.at(-1)); await new Promise((r) => setTimeout(r, 1500)); }
   }
   note.textContent = was;
-  if (window.gasStatus) window.gasStatus(failed.length ? `Не загружено фото: ${failed.length} из ${files.length}. ${failed[0]}` : "");
+  if (window.gasStatus) window.gasStatus(failed.length ? `Photos not uploaded: ${failed.length} of ${files.length}. ${failed[0]}` : "");
   items.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   queue.push(...items);
   if (!current) nextInQueue();
@@ -1809,7 +1812,7 @@ $("rows").addEventListener("click", async (e) => {
   if (open) { const r = state.readings.find((x) => x.id === open); if (r) { openEditor({ file: r.file, existing: r, date: r.date, time: r.time }); if (e.target.dataset.attach) $("ed-attach-file").click(); } }
   if (del) {
     const b = e.target;
-    if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Точно удалить?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "Удалить"; } }, 3000); return; }
+    if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Delete for sure?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "Delete"; } }, 3000); return; }
     try { await api("/api/readings?id=" + encodeURIComponent(del), { method: "DELETE" }); state.readings = state.readings.filter((r) => r.id !== del); render(); }
     catch (err) { b.textContent = err.message; }
   }
@@ -1821,7 +1824,7 @@ $("settings").addEventListener("submit", async (e) => {
   e.preventDefault();
   const body = { volume: +$("s-volume").value, minPct: +$("s-min").value, maxPct: +$("s-max").value, minDelivery: +$("s-delivery").value, leadDays: +$("s-lead").value,
     servicePeriod: $("s-svc-n").value.trim() ? { n: $("s-svc-n").value.trim(), unit: $("s-svc-u").value } : null };
-  try { state.settings = await api("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); $("s-status").textContent = "Сохранено"; render(); }
+  try { state.settings = await api("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); $("s-status").textContent = "Saved"; render(); }
   catch (err) { $("s-status").textContent = err.message; }
   setTimeout(() => { $("s-status").textContent = ""; }, 3000);
 });
@@ -1834,7 +1837,7 @@ function fillConsumers() {
 $("cons-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const body = { heatOffFrom: +$("c-off-from").value, heatOffTo: +$("c-off-to").value, tDhw: +$("c-dhw").value, tHeat: +$("c-heat").value };
-  try { state.settings = await api("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); $("c-status").textContent = "Сохранено"; render(); }
+  try { state.settings = await api("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); $("c-status").textContent = "Saved"; render(); }
   catch (err) { $("c-status").textContent = err.message; }
   setTimeout(() => { $("c-status").textContent = ""; }, 3000);
 });
@@ -1922,14 +1925,14 @@ $("sp-logo-file").onchange = async (e) => {
   $("sp-err").textContent = "";
   try {
     const url = URL.createObjectURL(f), img = new Image();
-    await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error("Не удалось открыть картинку")); img.src = url; });
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error("Could not open the picture")); img.src = url; });
     URL.revokeObjectURL(url);
     const k = Math.min(1, 128 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
     c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
     let data = c.toDataURL("image/webp", 0.85);
     if (!data.startsWith("data:image/webp")) data = c.toDataURL("image/png");
-    if (data.length > 120000) throw new Error("Логотип слишком большой");
+    if (data.length > 120000) throw new Error("The logo is too large");
     $("sp-logo").value = data; showLogo();
   } catch (err) { $("sp-err").textContent = err.message; }
 };
@@ -1938,9 +1941,9 @@ $("sp-rows").addEventListener("click", async (e) => {
   if (d.spEdit) { fillSupplier(supById(d.spEdit)); $("sp-form").scrollIntoView({ behavior: "smooth", block: "center" }); $("sp-short").focus(); }
   if (d.spDel) {
     const b = e.target;
-    if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Точно удалить?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "Удалить"; } }, 3000); return; }
+    if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Delete for sure?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "Delete"; } }, 3000); return; }
     try { await api("/api/suppliers?id=" + encodeURIComponent(d.spDel), { method: "DELETE" }); state.suppliers = state.suppliers.filter((x) => x.id !== d.spDel); render(); }
-    catch (err) { $("sp-err").textContent = err.message; delete b.dataset.armed; b.textContent = "Удалить"; }
+    catch (err) { $("sp-err").textContent = err.message; delete b.dataset.armed; b.textContent = "Delete"; }
   }
 });
 document.addEventListener("click", async (e) => {
@@ -1953,13 +1956,13 @@ document.addEventListener("click", async (e) => {
     fillRefuel(null);
     $("rf-date").value = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
     $("rf-liters").value = Math.round(rf.liters); rfLast = ["rf-liters"];
-    $("rf-note").value = `по фото: ${fmt(rf.from)}% → ${fmt(rf.to)}%`;
+    $("rf-note").value = `from photos: ${fmt(rf.from)}% → ${fmt(rf.to)}%`;
     $("rf-cancel").hidden = false;
     $("rf-form").scrollIntoView({ behavior: "smooth", block: "center" }); $("rf-liters").focus();
   }
   if (d.rfDel) {
     const b = e.target;
-    if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Точно удалить?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "Удалить"; } }, 3000); return; }
+    if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Delete for sure?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "Delete"; } }, 3000); return; }
     try { await api("/api/refuels?id=" + encodeURIComponent(d.rfDel), { method: "DELETE" }); state.refuels = state.refuels.filter((r) => r.id !== d.rfDel); render(); }
     catch (err) { b.textContent = err.message; }
   }
@@ -1975,47 +1978,50 @@ $("m-thr").addEventListener("change", async (e) => {
 });
 
 const PP_FIELDS = [
-  ["Модель / марка", "например: Chemet CITI-4850"],
-  ["Заводской номер", ""],
-  ["Объём по паспорту", "например: 4,85 м³"],
-  ["Рабочее давление, МПа", "например: 1,6"],
-  ["Расчётное давление, МПа", "например: 1,8"],
-  ["Масса, кг", ""],
-  ["Год выпуска", ""],
-  ["Исполнение", "подземный, горизонтальный…"],
-  ["Габариты", "длина × диаметр"],
-  ["Уровнемер", "марка, тип"],
-  ["Дата установки", ""],
-  ["Монтажная организация", ""],
+  ["\u041c\u043e\u0434\u0435\u043b\u044c / \u043c\u0430\u0440\u043a\u0430", "Model / brand", "e.g. Chemet CITI-4850"],
+  ["\u0417\u0430\u0432\u043e\u0434\u0441\u043a\u043e\u0439 \u043d\u043e\u043c\u0435\u0440", "Serial number", ""],
+  ["\u041e\u0431\u044a\u0451\u043c \u043f\u043e \u043f\u0430\u0441\u043f\u043e\u0440\u0442\u0443", "Volume per passport", "e.g. 4.85 m³"],
+  ["\u0420\u0430\u0431\u043e\u0447\u0435\u0435 \u0434\u0430\u0432\u043b\u0435\u043d\u0438\u0435, \u041c\u041f\u0430", "Working pressure, MPa", "e.g. 1.6"],
+  ["\u0420\u0430\u0441\u0447\u0451\u0442\u043d\u043e\u0435 \u0434\u0430\u0432\u043b\u0435\u043d\u0438\u0435, \u041c\u041f\u0430", "Design pressure, MPa", "e.g. 1.8"],
+  ["\u041c\u0430\u0441\u0441\u0430, \u043a\u0433", "Weight, kg", ""],
+  ["\u0413\u043e\u0434 \u0432\u044b\u043f\u0443\u0441\u043a\u0430", "Year of manufacture", ""],
+  ["\u0418\u0441\u043f\u043e\u043b\u043d\u0435\u043d\u0438\u0435", "Design", "underground, horizontal…"],
+  ["\u0413\u0430\u0431\u0430\u0440\u0438\u0442\u044b", "Dimensions", "length × diameter"],
+  ["\u0423\u0440\u043e\u0432\u043d\u0435\u043c\u0435\u0440", "Level gauge", "brand, type"],
+  ["\u0414\u0430\u0442\u0430 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438", "Installation date", ""],
+  ["\u041c\u043e\u043d\u0442\u0430\u0436\u043d\u0430\u044f \u043e\u0440\u0433\u0430\u043d\u0438\u0437\u0430\u0446\u0438\u044f", "Installer", ""],
 ];
-const PP_OLD = { "Рабочее давление, МПа": "Рабочее давление", "Масса, кг": "Масса", "Год выпуска": "Год изготовления" };
-const PP_KEYS = new Set([...PP_FIELDS.map((f) => f[0]), ...Object.values(PP_OLD), "Производитель"]);
-const PP_MOUNT = "Монтажная организация";
+const PP_LABEL = new Map(PP_FIELDS.map(([k, l]) => [k, l]));
+const ppLabel = (k) => PP_LABEL.get(k) || k;
+const PP_OLD = { "\u0420\u0430\u0431\u043e\u0447\u0435\u0435 \u0434\u0430\u0432\u043b\u0435\u043d\u0438\u0435, \u041c\u041f\u0430": "\u0420\u0430\u0431\u043e\u0447\u0435\u0435 \u0434\u0430\u0432\u043b\u0435\u043d\u0438\u0435", "\u041c\u0430\u0441\u0441\u0430, \u043a\u0433": "\u041c\u0430\u0441\u0441\u0430", "\u0413\u043e\u0434 \u0432\u044b\u043f\u0443\u0441\u043a\u0430": "\u0413\u043e\u0434 \u0438\u0437\u0433\u043e\u0442\u043e\u0432\u043b\u0435\u043d\u0438\u044f" };
+const PP_MAKER = "\u041f\u0440\u043e\u0438\u0437\u0432\u043e\u0434\u0438\u0442\u0435\u043b\u044c", PP_MODEL = PP_FIELDS[0][0];
+const PP_KEYS = new Set([...PP_FIELDS.map((f) => f[0]), ...Object.values(PP_OLD), PP_MAKER]);
+const PP_MOUNT = PP_FIELDS[11][0];
 const passport = () => state.passport || (state.passport = { params: [], text: "", photos: [] });
 const ppRaw = (k) => passport().params.find((p) => p.k === k)?.v || "";
 const ppVal = (k) => {
-  if (k === "Модель / марка") { const a = ppRaw("Производитель"), b = ppRaw(k); return a && !b.startsWith(a) ? [a, b].filter(Boolean).join(" ") : b; }
+  if (k === PP_MODEL) { const a = ppRaw(PP_MAKER), b = ppRaw(k); return a && !b.startsWith(a) ? [a, b].filter(Boolean).join(" ") : b; }
   return ppRaw(k) || (PP_OLD[k] ? ppRaw(PP_OLD[k]) : "");
 };
-const ppTitle = () => ppVal("Модель / марка");
+const ppTitle = () => ppVal(PP_MODEL);
 const jsonPut = (path, body) => api(path, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
-const PP_YEAR = "Год выпуска", PP_DATE = "Дата установки";
+const PP_YEAR = PP_FIELDS[6][0], PP_DATE = PP_FIELDS[10][0];
 function ppDateIso(v) {
   if (!v || /^\d{4}-\d\d-\d\d$/.test(v)) return v;
   const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(v.trim());
   return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : null;
 }
 function ppParamRow(k, v, custom, ph = "") {
-  if (custom) return `<div class="pp-custom"><label><span class="label">Наименование</span><input data-pk placeholder="Клапан" value="${esc(k)}"></label><label><span class="label">Значение</span><input data-pv value="${esc(v)}"></label><button type="button" class="link danger" data-pp-rm title="Убрать параметр" aria-label="Убрать параметр">✕</button></div>`;
+  if (custom) return `<div class="pp-custom"><label><span class="label">Name</span><input data-pk placeholder="Valve" value="${esc(k)}"></label><label><span class="label">Value</span><input data-pv value="${esc(v)}"></label><button type="button" class="link danger" data-pp-rm title="Remove parameter" aria-label="Remove parameter">✕</button></div>`;
   const iso = k === PP_DATE ? ppDateIso(v) : null;
-  const attrs = k === PP_YEAR ? ` inputmode="numeric" maxlength="4" data-pp-year placeholder="например: 2019"` : iso != null ? ` type="date"` : ` placeholder="${esc(ph)}"`;
-  return `<span class="k">${esc(k)}</span><input data-pv data-key="${esc(k)}" value="${esc(iso != null ? iso : v)}"${attrs}><span></span>`;
+  const attrs = k === PP_YEAR ? ` inputmode="numeric" maxlength="4" data-pp-year placeholder="e.g. 2019"` : iso != null ? ` type="date"` : ` placeholder="${esc(ph)}"`;
+  return `<span class="k">${esc(ppLabel(k))}</span><input data-pv data-key="${esc(k)}" value="${esc(iso != null ? iso : v)}"${attrs}><span></span>`;
 }
 function renderPassportForm() {
   const P = passport();
   const custom = P.params.filter((p) => !PP_KEYS.has(p.k));
-  $("pp-params").innerHTML = PP_FIELDS.map(([k, ph]) => (k === PP_MOUNT ? `<span class="k">${esc(k)}</span><select data-pp-mount aria-label="${esc(k)}"></select><span></span>` : "") + ppParamRow(k, ppVal(k), false, ph)).join("")
+  $("pp-params").innerHTML = PP_FIELDS.map(([k, , ph]) => (k === PP_MOUNT ? `<span class="k">${esc(ppLabel(k))}</span><select data-pp-mount aria-label="${esc(ppLabel(k))}"></select><span></span>` : "") + ppParamRow(k, ppVal(k), false, ph)).join("")
     + custom.map((p) => ppParamRow(p.k, p.v, true)).join("");
   ppInput(PP_MOUNT).previousElementSibling.textContent = "";
   $("pp-text").value = P.text || "";
@@ -2026,22 +2032,22 @@ function renderPassportOrgs() {
   const sel = $("pp-params").querySelector("[data-pp-mount]"), inp = ppInput(PP_MOUNT), v = inp.value.trim();
   const sup = state.suppliers || [], hit = sup.find((x) => x.short === v);
   const own = sel.value === "own" || (!!v && !hit);
-  sel.innerHTML = `<option value="">— не указана —</option>` + sup.map((x) => `<option value="${esc(x.id)}">${esc(x.short)}</option>`).join("") + `<option value="own">своя…</option>`;
+  sel.innerHTML = `<option value="" data-ctx="f">— not set —</option>` + sup.map((x) => `<option value="${esc(x.id)}">${esc(x.short)}</option>`).join("") + `<option value="own">other…</option>`;
   sel.value = own ? "own" : hit ? hit.id : "";
   inp.hidden = !own;
   inp.previousElementSibling.hidden = inp.nextElementSibling.hidden = !own;
-  inp.placeholder = "название организации";
+  inp.placeholder = "company name";
 }
 function renderPassportPhotos() {
   const P = passport();
   $("pp-photos").innerHTML = P.photos.map((ph, i) => `
     <div class="pp-card">
       <img loading="lazy" src="${imgUrl("pthumb", ph.file)}" alt="${esc(ph.caption || ph.file)}" data-pp-open="${i}">
-      <input data-pp-cap="${esc(ph.file)}" value="${esc(ph.caption)}" placeholder="подпись" aria-label="Подпись к фото">
-      <div class="pp-act"><button type="button" class="link danger" data-pp-del="${esc(ph.file)}">Удалить</button></div>
+      <input data-pp-cap="${esc(ph.file)}" value="${esc(ph.caption)}" placeholder="caption" aria-label="Photo caption">
+      <div class="pp-act"><button type="button" class="link danger" data-pp-del="${esc(ph.file)}">Delete</button></div>
     </div>`).join("");
   const n = P.params.length;
-  $("pp-sum").textContent = [ppTitle(), P.photos.length ? `${P.photos.length} фото` : "", n ? `${n} параметр${n % 10 === 1 && n % 100 !== 11 ? "" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "а" : "ов"}` : ""].filter(Boolean).join(" · ");
+  $("pp-sum").textContent = [ppTitle(), P.photos.length ? T("{n} photo", { n: P.photos.length }) : "", n ? `${n} ${PL(n, "parameter", "parameters")}` : ""].filter(Boolean).join(" · ");
 }
 function renderPassport() { renderPassportForm(); renderPassportPhotos(); }
 const ppStatus = (t) => { $("pp-status").textContent = t; clearTimeout(ppStatus.t); ppStatus.t = setTimeout(() => { $("pp-status").textContent = ""; }, 3000); };
@@ -2070,7 +2076,7 @@ $("pp-form").addEventListener("submit", async (e) => {
     const k = v.dataset.key ?? v.closest(".pp-custom").querySelector("[data-pk]").value;
     if (k.trim() && v.value.trim()) params.push({ k: k.trim(), v: v.value.trim() });
   }
-  try { state.passport = await jsonPut("/api/passport", { params, text: $("pp-text").value }); renderPassport(); render(); ppStatus("Сохранено"); }
+  try { state.passport = await jsonPut("/api/passport", { params, text: $("pp-text").value }); renderPassport(); render(); ppStatus("Saved"); }
   catch (err) { ppStatus(err.message); }
 });
 $("pp-photos").addEventListener("change", async (e) => {
@@ -2084,7 +2090,7 @@ $("pp-photos").addEventListener("click", async (e) => {
   if (d.ppOpen != null) ppView(+d.ppOpen);
   if (d.ppDel) {
     const b = e.target;
-    if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Точно удалить?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "Удалить"; } }, 3000); return; }
+    if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Delete for sure?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "Delete"; } }, 3000); return; }
     try { state.passport = await api("/api/passport/photo?file=" + encodeURIComponent(d.ppDel), { method: "DELETE" }); renderPassportPhotos(); }
     catch (err) { b.textContent = err.message; }
   }
@@ -2094,7 +2100,7 @@ async function uploadPassport(files) {
   const status = (msg) => { note.textContent = msg || was; if (window.gasStatus) window.gasStatus(msg); };
   let i = 0;
   for (const f of files) {
-    status(`Загружаю ${++i} из ${files.length}: ${f.name}`);
+    status(`Uploading ${++i} of ${files.length}: ${f.name}`);
     try { state.passport = await api("/api/passport/photo?name=" + encodeURIComponent(f.name), { method: "POST", body: f }); renderPassportPhotos(); }
     catch (err) { status(`${f.name}: ${err.message}`); await new Promise((r) => setTimeout(r, 1500)); }
   }
@@ -2143,7 +2149,7 @@ document.querySelectorAll("section[data-panel]").forEach((sec) => {
   const wrap = document.createElement("div"); wrap.className = "fold-title";
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "fold"; btn.innerHTML = FOLD_ICON;
-  btn.setAttribute("aria-label", "Свернуть или развернуть панель");
+  btn.setAttribute("aria-label", "Collapse or expand the panel");
   head.insertBefore(wrap, h2); wrap.append(btn, h2);
   const toggle = () => setFold([sec.dataset.panel], !sec.classList.contains("folded"));
   btn.onclick = toggle; h2.onclick = toggle;
@@ -2154,15 +2160,17 @@ document.querySelectorAll("[data-fold-all]").forEach((b) => b.onclick = () =>
 
 let profiles = [];
 const curProfile = () => profiles.find((p) => p.id === view.profile) || profiles[0];
+const MAIN_NAMES = ["Main", "\u041e\u0441\u043d\u043e\u0432\u043d\u043e\u0439"];
+const pfName = (p) => (p.id === "default" && MAIN_NAMES.includes(p.name) ? "Main" : p.name);
 function renderProfiles() {
-  $("pf-sel").innerHTML = profiles.map((p) => `<option value="${esc(p.id)}"${p.id === view.profile ? " selected" : ""}>${esc(p.name)}</option>`).join("");
+  $("pf-sel").innerHTML = profiles.map((p) => `<option value="${esc(p.id)}"${p.id === view.profile ? " selected" : ""}>${esc(pfName(p))}</option>`).join("");
   $("pf-del").hidden = $("pf-main").hidden = view.profile === "default";
-  document.title = profiles.length > 1 ? `Газгольдер — ${curProfile().name}` : "Газгольдер";
+  document.title = profiles.length > 1 ? `Gazgolder — ${curProfile().name}` : "Gazgolder";
 }
 async function loadProfile() {
-  $("sub").textContent = "Загрузка данных…";
+  $("sub").textContent = "Loading data…";
   try { state = await api("/api/data"); fillSettings(); fillConsumers(); renderPassport(); render(); fillRefuel(null); }
-  catch (err) { $("sub").textContent = "Не удалось загрузить данные: " + err.message; }
+  catch (err) { $("sub").textContent = "Could not load data: " + err.message; }
 }
 async function switchProfile(id) {
   view.profile = id; view.annualMonth = null; saveView();
@@ -2170,10 +2178,16 @@ async function switchProfile(id) {
   renderProfiles(); await loadProfile();
 }
 $("pf-sel").addEventListener("change", (e) => switchProfile(e.target.value));
+if (window.gasI18n && !window.gasFetch) {
+  const I = window.gasI18n, other = I.lang === "ru" ? "en" : "ru";
+  $("lang-tg").textContent = I.NAMES[other];
+  $("lang-tg").hidden = false;
+  $("lang-tg").onclick = () => { I.setLang(other); const u = new URL(location.href); u.searchParams.delete("lang"); location.href = u.href; };
+}
 const svcPeriod = (s) => {
-  const m = /^\s*(\d+)?\s*([а-яёa-z]*)/i.exec(String(s || "").trim().toLowerCase()), w = m[2], n = m[1] ? +m[1] : w ? 1 : 0;
-  if ((!n && !w) || (!m[1] && /^(нет|no)/.test(w))) return null;
-  const unit = /^(д|сут|day)/.test(w) ? "day" : /^(м|mon)/.test(w) ? "month" : /^(г|л|y)/.test(w) || !w ? "year" : "";
+  const m = /^\s*(\d+)?\s*([\u0430-\u044f\u0451a-z]*)/i.exec(String(s || "").trim().toLowerCase()), w = m[2], n = m[1] ? +m[1] : w ? 1 : 0;
+  if ((!n && !w) || (!m[1] && /^(\u043d\u0435\u0442|no)/.test(w))) return null;
+  const unit = /^(\u0434|\u0441\u0443\u0442|d)/.test(w) ? "day" : /^(\u043c|mo)/.test(w) ? "month" : /^(\u0433|\u043b|y)/.test(w) || !w ? "year" : "";
   return unit && n >= 1 && n <= 999 ? { n, unit } : undefined;
 };
 async function askNum(text, def, ok, check) {
@@ -2182,28 +2196,28 @@ async function askNum(text, def, ok, check) {
     if (s == null) return null;
     const n = parseFloat(String(s).replace(",", "."));
     if (Number.isFinite(n) && check(n)) return n;
-    v = s; await uiSay("Неверное значение: «" + s + "»");
+    v = s; await uiSay("Invalid value: «" + s + "»");
   }
 }
 $("pf-new").addEventListener("click", async () => {
-  const name = await uiPrompt("Название новой ёмкости (например, «Дача»):", "", { ok: "Далее" });
+  const name = await uiPrompt("Name of the new tank (e.g. «Cottage»):", "", { ok: "Next" });
   if (!name || !name.trim()) return;
-  const volume = await askNum("Объём ёмкости, л:", 4600, "Далее", (n) => n > 0);
+  const volume = await askNum("Tank volume, L:", 4600, "Next", (n) => n > 0);
   if (volume == null) return;
-  const minPct = await askNum("Мин. уровень, % (ниже — пора заправляться):", 20, "Далее", (n) => n >= 0 && n <= 99);
+  const minPct = await askNum("Min. level, % (below it, time to refill):", 20, "Next", (n) => n >= 0 && n <= 99);
   if (minPct == null) return;
-  const maxPct = await askNum("Макс. уровень, % (до скольких заправлять):", 85, "Далее", (n) => n > minPct && n <= 100);
+  const maxPct = await askNum("Max. level, % (fill up to):", 85, "Next", (n) => n > minPct && n <= 100);
   if (maxPct == null) return;
-  const minDelivery = await askNum("Мин. доставка, л:", Math.min(2000, volume), "Далее", (n) => n >= 0);
+  const minDelivery = await askNum("Min. delivery, L:", Math.min(2000, volume), "Next", (n) => n >= 0);
   if (minDelivery == null) return;
-  const leadDays = await askNum("Запас на заправку, дн. (за сколько дней до минимума напомнить):", 14, "Далее", (n) => n >= 0 && n <= 180);
+  const leadDays = await askNum("Refill lead, days (how many days before the minimum to remind):", 14, "Next", (n) => n >= 0 && n <= 180);
   if (leadDays == null) return;
   let servicePeriod;
-  for (let v = "1 год"; servicePeriod === undefined;) {
-    const s = await uiPrompt("Период ТО (например, «1 год», «6 месяцев»; пусто — ТО не проводится):", v, { ok: "Создать" });
+  for (let v = "1 year"; servicePeriod === undefined;) {
+    const s = await uiPrompt("Service interval (e.g. “1 year”, “6 months”; empty: no service):", v, { ok: "Create" });
     if (s == null) return;
     servicePeriod = svcPeriod(s);
-    if (servicePeriod === undefined) { v = s; await uiSay("Неверный период ТО: «" + s + "»"); }
+    if (servicePeriod === undefined) { v = s; await uiSay("Invalid service interval: «" + s + "»"); }
   }
   try {
     const p = await api("/api/profiles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, volume }) });
@@ -2224,22 +2238,22 @@ $("pf-imp-file").addEventListener("change", async (e) => {
   dlg.returnValue = "cancel"; dlg.showModal();
   const mode = await new Promise((res) => dlg.addEventListener("close", () => res(dlg.returnValue), { once: true }));
   if (mode !== "new" && mode !== "replace") return;
-  if (mode === "replace" && !(await uiAsk(`Заменить все данные ёмкости «${cur.name}» данными из архива ${f.name}?\nСтарые файлы будут перенесены в profiles/.deleted.`, { ok: "Заменить", danger: true }))) return;
+  if (mode === "replace" && !(await uiAsk(T("Replace all data of tank «{name}» with the archive {file}?\nOld files will be moved to profiles/.deleted.", { name: cur.name, file: f.name }), { ok: "Replace", danger: true }))) return;
   const btn = $("pf-imp"), label = btn.textContent;
-  btn.disabled = true; btn.textContent = "импорт…";
+  btn.disabled = true; btn.textContent = "importing…";
   try {
     const q = "/api/import?name=" + encodeURIComponent(f.name) + (mode === "replace" ? "&replace=" + encodeURIComponent(cur.id) : "");
     const r = await api(q, { method: "POST", headers: { "Content-Type": "application/zip" }, body: f });
     profiles = (await api("/api/profiles")).profiles;
     await switchProfile(r.id);
-    const cnt = `показаний ${r.readings}, заправок ${r.refuels}, файлов ${r.files}`;
-    uiSay(r.backup ? `Данные ёмкости «${r.name}» заменены: ${cnt}.\nПрежние файлы — в папке ${r.backup}.` : `Добавлена ёмкость «${r.name}»: ${cnt}.`);
+    const cnt = T("readings {r}, refuels {f}, files {n}", { r: r.readings, f: r.refuels, n: r.files });
+    uiSay(r.backup ? T("Data of tank «{name}» replaced: {cnt}.\nThe previous files are in {dir}.", { name: r.name, cnt, dir: r.backup }) : T("Tank «{name}» added: {cnt}.", { name: r.name, cnt }));
     if (r.main) await makeMain(r.id);
   } catch (err) { uiSay(err.message); }
   finally { btn.disabled = false; btn.textContent = label; }
 });
 $("pf-ren").addEventListener("click", async () => {
-  const cur = curProfile(), name = await uiPrompt("Новое название ёмкости:", cur.name, { ok: "Сохранить" });
+  const cur = curProfile(), name = await uiPrompt("New tank name:", cur.name, { ok: "Save" });
   if (!name || !name.trim() || name === cur.name) return;
   try { const p = await api("/api/profiles", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: cur.id, name }) }); cur.name = p.name; renderProfiles(); }
   catch (err) { uiSay(err.message); }
@@ -2247,7 +2261,7 @@ $("pf-ren").addEventListener("click", async () => {
 async function makeMain(id) {
   const p = profiles.find((x) => x.id === id), main = profiles.find((x) => x.id === "default");
   if (!p || id === "default") return false;
-  if (!(await uiAsk(`Сделать «${p.name}» основной ёмкостью?\nДанные «${p.name}» и «${main.name}» поменяются местами: «${p.name}» станет основной, «${main.name}» — обычной ёмкостью, её можно будет удалить.`, { ok: "Сделать основной" }))) return false;
+  if (!(await uiAsk(T("Make «{a}» the main tank?\nThe data of «{a}» and «{b}» will swap places: «{a}» becomes the main tank, «{b}» becomes a regular tank that can be deleted.", { a: p.name, b: main.name }), { ok: "Make main" }))) return false;
   try { profiles = (await api("/api/profiles/main", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) })).profiles; }
   catch (err) { uiSay(err.message); return false; }
   if (window.gasOnMain) window.gasOnMain(id);
@@ -2257,15 +2271,15 @@ async function makeMain(id) {
 $("pf-main").addEventListener("click", () => makeMain(view.profile));
 $("pf-del").addEventListener("click", async () => {
   const cur = curProfile();
-  if (cur.id === "default" || !(await uiAsk(`Удалить ёмкость «${cur.name}»?\nФото и таблицы не стираются — папка переносится в profiles/.deleted, её можно вернуть вручную.`, { ok: "Удалить", danger: true }))) return;
+  if (cur.id === "default" || !(await uiAsk(T("Delete tank «{name}»?\nPhotos and tables are not erased: the folder moves to profiles/.deleted and can be restored by hand.", { name: cur.name }), { ok: "Delete", danger: true }))) return;
   try { await api("/api/profiles?id=" + encodeURIComponent(cur.id), { method: "DELETE" }); profiles = profiles.filter((p) => p.id !== cur.id); await switchProfile("default"); }
   catch (err) { uiSay(err.message); }
 });
 
 (async () => {
-  if (window.gasReady) try { await window.gasReady; } catch (e) { $("sub").textContent = "Ошибка хранилища: " + e.message; }
+  if (window.gasReady) try { await window.gasReady; } catch (e) { $("sub").textContent = "Storage error: " + e.message; }
   try { profiles = (await api("/api/profiles")).profiles; } catch {}
-  if (!Array.isArray(profiles) || !profiles.length) profiles = [{ id: "default", name: "Основной" }];
+  if (!Array.isArray(profiles) || !profiles.length) profiles = [{ id: "default", name: "Main" }];
   if (!profiles.some((p) => p.id === view.profile)) view.profile = "default";
   renderProfiles(); await loadProfile();
 })();

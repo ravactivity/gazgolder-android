@@ -41,19 +41,19 @@ test("making a tank the main one swaps its data, photos and name with the main t
   const ids = {};
   for (const side of ["server", "mobile"]) {
     await call(side, "PUT", "/api/settings", { volume: 4600 });
-    await call(side, "POST", "/api/readings", { date: "2026-10-01", time: "09:00", level: 55, note: "дом" });
-    const b = (await call(side, "POST", "/api/profiles", { name: "Дача", volume: 2700 })).body;
+    await call(side, "POST", "/api/readings", { date: "2026-10-01", time: "09:00", level: 55, note: "house" });
+    const b = (await call(side, "POST", "/api/profiles", { name: "Cottage", volume: 2700 })).body;
     ids[side] = b.id;
     const up = (await call(side, "POST", `/api/upload?name=gauge.jpg&p=${b.id}`, JPEG)).body;
-    await call(side, "POST", `/api/readings?p=${b.id}`, { file: up.file, date: "2026-10-02", time: "10:00", level: 70, note: "дача" });
+    await call(side, "POST", `/api/readings?p=${b.id}`, { file: up.file, date: "2026-10-02", time: "10:00", level: 70, note: "cottage" });
     await call(side, "POST", `/api/refuels?p=${b.id}`, { id: "rf1", date: "2026-09-01", liters: 1000, price: 40 });
-    await call(side, "POST", `/api/services?p=${b.id}`, { id: "t1", date: "2026-08-01", works: "осмотр" });
+    await call(side, "POST", `/api/services?p=${b.id}`, { id: "t1", date: "2026-08-01", works: "inspection" });
   }
   const norm = (o, side) => JSON.parse(JSON.stringify(o).split(ids[side]).join("{dacha}"));
 
   const [already, alreadyM] = await both("POST", "/api/profiles/main", { id: "default" });
   assert.deepEqual(alreadyM, already);
-  assert.deepEqual(already, { status: 400, body: { error: "Эта ёмкость уже основная" } });
+  assert.deepEqual(already, { status: 400, body: { error: "This tank is already the main one" } });
   const [missing, missingM] = await both("POST", "/api/profiles/main", { id: "nope" });
   assert.equal(missing.status, 404);
   assert.deepEqual(missingM, missing);
@@ -67,15 +67,15 @@ test("making a tank the main one swaps its data, photos and name with the main t
   const m = await call("mobile", "POST", "/api/profiles/main", { id: ids.mobile });
   assert.equal(s.status, 200, JSON.stringify(s.body));
   assert.deepEqual(norm(m, "mobile"), norm(s, "server"));
-  assert.deepEqual(s.body.profiles.map((p) => p.name), ["Дача", "Основной"]);
+  assert.deepEqual(s.body.profiles.map((p) => p.name), ["Cottage", "Main"]);
 
   for (const side of ["server", "mobile"]) {
     const main = (await call(side, "GET", "/api/data")).body, other = (await call(side, "GET", `/api/data?p=${ids[side]}`)).body;
     assert.equal(main.settings.volume, 2700, side);
-    assert.deepEqual(main.readings.map((r) => r.note), ["дача"], side);
+    assert.deepEqual(main.readings.map((r) => r.note), ["cottage"], side);
     assert.equal(main.refuels.length, 1, side);
     assert.equal(other.settings.volume, 4600, side);
-    assert.deepEqual(other.readings.map((r) => r.note), ["дом"], side);
+    assert.deepEqual(other.readings.map((r) => r.note), ["house"], side);
     assert.equal(other.refuels.length, 0, side);
     assert.deepEqual(main.services.map((x) => x.id), ["t1"], side);
     assert.deepEqual(other.services, [], side);
@@ -100,6 +100,6 @@ test("making a tank the main one swaps its data, photos and name with the main t
   assert.equal(existsSync(join(root, "gas_levels.csv")) && existsSync(join(root, "app", "server.py")), true);
   const gone = [await call("server", "DELETE", `/api/profiles?id=${ids.server}`), await call("mobile", "DELETE", `/api/profiles?id=${ids.mobile}`)];
   assert.deepEqual(gone.map((g) => g.status), [200, 200]);
-  assert.deepEqual((await call("server", "GET", "/api/data")).body.readings.map((r) => r.note), ["дача"]);
-  assert.deepEqual((await call("mobile", "GET", "/api/profiles")).body.profiles, [{ id: "default", name: "Дача" }]);
+  assert.deepEqual((await call("server", "GET", "/api/data")).body.readings.map((r) => r.note), ["cottage"]);
+  assert.deepEqual((await call("mobile", "GET", "/api/profiles")).body.profiles, [{ id: "default", name: "Cottage" }]);
 });

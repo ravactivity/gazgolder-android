@@ -33,7 +33,7 @@ public class SharedNamesTest {
     public void namesKeepTheDateAndAreSafe() {
         assertEquals("IMG-20261108-WA0003.jpg", SharedNames.clean("IMG-20261108-WA0003.jpg", "jpg", 1));
         assertEquals("photo_2026-11-08_18-21-03.jpeg", SharedNames.clean("photo_2026-11-08_18-21-03.jpeg", "jpg", 1));
-        assertEquals("снимок (1).png", SharedNames.clean("снимок (1).png", "png", 1));
+        assertEquals("\u0441\u043d\u0438\u043c\u043e\u043a (1).png", SharedNames.clean("\u0441\u043d\u0438\u043c\u043e\u043a (1).png", "png", 1));
         assertEquals("PXL_20261108.jpg", SharedNames.clean("PXL_20261108.heic", "convert", 1));
         assertEquals("evil.jpg", SharedNames.clean("../../files/evil.jpg", "jpg", 1));
         assertEquals("a_b_c.jpg", SharedNames.clean("a:b*c.jpg", "jpg", 1));

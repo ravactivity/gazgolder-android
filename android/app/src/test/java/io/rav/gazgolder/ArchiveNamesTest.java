@@ -14,22 +14,23 @@ import java.util.List;
 public class ArchiveNamesTest {
     @Test
     public void namesAreSafeAndCarryTheTankId() {
-        assertEquals("Дача_у_реки", ArchiveNames.safe("Дача у реки"));
+        assertEquals("Riverside_cottage", ArchiveNames.safe("Riverside cottage"));
+        assertEquals("\u0414\u0430\u0447\u0430_1", ArchiveNames.safe("\u0414\u0430\u0447\u0430 1"));
         assertEquals("a_b_c", ArchiveNames.safe("a/b\\c"));
         assertEquals("gazgolder", ArchiveNames.safe(""));
         assertEquals("gazgolder", ArchiveNames.safe(null));
         assertEquals(60, ArchiveNames.safe("x".repeat(80)).length());
-        assertEquals("gazgolder-Дом-default-2026-03-07.zip", ArchiveNames.fileName("Дом", "default", 2026, 3, 7, true));
-        assertEquals("gazgolder-Дом-p1-2026-11-04-no-photos.zip", ArchiveNames.fileName("Дом", "p1", 2026, 11, 4, false));
+        assertEquals("gazgolder-House-default-2026-03-07.zip", ArchiveNames.fileName("House", "default", 2026, 3, 7, true));
+        assertEquals("gazgolder-House-p1-2026-11-04-no-photos.zip", ArchiveNames.fileName("House", "p1", 2026, 11, 4, false));
     }
 
     @Test
     public void onlyOwnOldArchivesAreDeleted() {
-        String prefix = ArchiveNames.prefix("Дача", "p1");
+        String prefix = ArchiveNames.prefix("Cottage", "p1");
         List<String> names = Arrays.asList(
-                "gazgolder-Дача-p1-2026-01-01.zip", "gazgolder-Дача-p1-2026-03-01.zip", "gazgolder-Дача-p1-2026-02-01-no-photos.zip",
-                "gazgolder-Дача-p12-2026-01-01.zip", "gazgolder-Дача-p1-backup.zip", "notes.txt", null);
-        assertEquals(Collections.singletonList("gazgolder-Дача-p1-2026-01-01.zip"), ArchiveNames.toDelete(names, prefix, 2));
+                "gazgolder-Cottage-p1-2026-01-01.zip", "gazgolder-Cottage-p1-2026-03-01.zip", "gazgolder-Cottage-p1-2026-02-01-no-photos.zip",
+                "gazgolder-Cottage-p12-2026-01-01.zip", "gazgolder-Cottage-p1-backup.zip", "notes.txt", null);
+        assertEquals(Collections.singletonList("gazgolder-Cottage-p1-2026-01-01.zip"), ArchiveNames.toDelete(names, prefix, 2));
         assertTrue(ArchiveNames.toDelete(names, prefix, 3).isEmpty());
         assertEquals(3, ArchiveNames.toDelete(names, prefix, 0).size());
     }
@@ -48,10 +49,10 @@ public class ArchiveNamesTest {
     public void signatureChangesWithFilesAndOptions() {
         List<String[]> a = Collections.singletonList(new String[]{"gas_levels.csv", "10", "1"});
         List<String[]> b = Collections.singletonList(new String[]{"gas_levels.csv", "11", "1"});
-        assertEquals(ArchiveNames.signature("Дом", true, a), ArchiveNames.signature("Дом", true, a));
-        assertNotEquals(ArchiveNames.signature("Дом", true, a), ArchiveNames.signature("Дом", true, b));
-        assertNotEquals(ArchiveNames.signature("Дом", true, a), ArchiveNames.signature("Дом", false, a));
-        assertNotEquals(ArchiveNames.signature("Дом", true, a), ArchiveNames.signature("Дача", true, a));
+        assertEquals(ArchiveNames.signature("House", true, a), ArchiveNames.signature("House", true, a));
+        assertNotEquals(ArchiveNames.signature("House", true, a), ArchiveNames.signature("House", true, b));
+        assertNotEquals(ArchiveNames.signature("House", true, a), ArchiveNames.signature("House", false, a));
+        assertNotEquals(ArchiveNames.signature("House", true, a), ArchiveNames.signature("Cottage", true, a));
     }
 
     @Test

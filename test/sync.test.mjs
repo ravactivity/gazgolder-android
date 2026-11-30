@@ -66,10 +66,10 @@ test("service records travel between phones; a tank without them gets no service
   const B = await device(cloud, "me@example.com");
   await B.sync.syncAll();
   assert.equal(await B.fs.exists("data/default/services.json"), false);
-  await A.call("POST", "/api/services?p=default", { id: "t1", date: "2026-10-02", cost: 900, works: "осмотр" });
+  await A.call("POST", "/api/services?p=default", { id: "t1", date: "2026-10-02", cost: 900, works: "inspection" });
   await A.sync.syncAll();
   await B.sync.syncAll();
-  assert.deepEqual((await B.data()).services.map((x) => [x.id, x.cost, x.works]), [["t1", 900, "осмотр"]]);
+  assert.deepEqual((await B.data()).services.map((x) => [x.id, x.cost, x.works]), [["t1", 900, "inspection"]]);
   await B.call("DELETE", "/api/services?p=default&id=t1");
   await B.sync.syncAll();
   await A.sync.syncAll();
@@ -99,7 +99,7 @@ test("two phones of one account: data, photos, edits and deletes travel both way
   assert.deepEqual(await B.fs.read("data/default/gas_levels.csv"), await A.fs.read("data/default/gas_levels.csv"));
 
   await B.call("DELETE", "/api/readings?p=default&id=" + encodeURIComponent("manual:2026-10-05T09:00:00"));
-  await A.call("POST", "/api/readings?p=default", { date: "2026-10-09", time: "08:00", level: 55, note: "А" });
+  await A.call("POST", "/api/readings?p=default", { date: "2026-10-09", time: "08:00", level: 55, note: "A" });
   await B.sync.syncAll();
   await A.sync.syncAll();
   await B.sync.syncAll();
@@ -107,15 +107,15 @@ test("two phones of one account: data, photos, edits and deletes travel both way
 
   const dataFiles = [...cloud.files.values()].filter((f) => f.appProperties.gazgolder === "data");
   assert.equal(dataFiles.length, 1);
-  assert.equal(dataFiles[0].name, "Gazgolder — Основной.json");
+  assert.equal(dataFiles[0].name, "Gazgolder — Main.json");
   assert.equal([...cloud.files.values()].filter((f) => f.appProperties.gazgolder === "photo").length, 1);
 });
 
 test("suppliers travel with the data: added, edited, deleted; one used in refuels is never dropped", async () => {
   const cloud = fakeCloud();
   const A = await device(cloud, "me@example.com");
-  await A.call("POST", "/api/suppliers", { id: "gs", short: "Газ-Сервис", phone: "+7 900 000-00-00" });
-  await A.call("POST", "/api/suppliers", { id: "pl", short: "ПропанЛайн" });
+  await A.call("POST", "/api/suppliers", { id: "gs", short: "Gas Service", phone: "+7 900 000-00-00" });
+  await A.call("POST", "/api/suppliers", { id: "pl", short: "PropaneLine" });
   await A.call("POST", "/api/refuels?p=default", { id: "r1", date: "2026-09-01", liters: 2000, price: 40, supplier: "gs" });
   await A.sync.syncAll();
   const B = await device(cloud, "me@example.com");
@@ -124,9 +124,9 @@ test("suppliers travel with the data: added, edited, deleted; one used in refuel
   assert.deepEqual(d.suppliers.map((x) => x.id), ["gs", "pl"]);
   assert.equal(d.refuels[0].supplier, "gs");
 
-  await B.call("POST", "/api/suppliers", { id: "gs", short: "Газ-Сервис", phone: "+7 900 111-11-11" });
+  await B.call("POST", "/api/suppliers", { id: "gs", short: "Gas Service", phone: "+7 900 111-11-11" });
   await B.call("DELETE", "/api/suppliers?id=pl");
-  await B.call("POST", "/api/suppliers", { id: "nv", short: "Новый" });
+  await B.call("POST", "/api/suppliers", { id: "nv", short: "New" });
   await B.sync.syncAll();
   await A.sync.syncAll();
   d = await A.data();
@@ -144,12 +144,12 @@ test("suppliers travel with the data: added, edited, deleted; one used in refuel
 test("a second tank created on one phone appears on the other; deleting it locally stops its sync", async () => {
   const cloud = fakeCloud();
   const A = await device(cloud, "me@example.com"), B = await device(cloud, "me@example.com");
-  const { id } = await A.call("POST", "/api/profiles", { name: "Дача", volume: 1000 });
+  const { id } = await A.call("POST", "/api/profiles", { name: "Cottage", volume: 1000 });
   await A.call("POST", `/api/readings?p=${id}`, { date: "2026-10-01", time: "09:00", level: 40 });
   await A.sync.syncAll();
   const r = await B.sync.syncAll();
   assert.equal(r.created.length, 1);
-  const prof = (await B.call("GET", "/api/profiles")).profiles.find((p) => p.name === "Дача");
+  const prof = (await B.call("GET", "/api/profiles")).profiles.find((p) => p.name === "Cottage");
   assert.ok(prof);
   assert.equal((await B.data(prof.id)).settings.volume, 1000);
   await B.call("DELETE", "/api/profiles?id=" + prof.id);
@@ -162,11 +162,11 @@ test("renaming a tank travels through the data file", async () => {
   const cloud = fakeCloud();
   const A = await device(cloud, "me@example.com"), B = await device(cloud, "me@example.com");
   await A.sync.syncAll(); await B.sync.syncAll();
-  await A.call("PUT", "/api/profiles", { id: "default", name: "Дом" });
+  await A.call("PUT", "/api/profiles", { id: "default", name: "House" });
   await A.sync.syncAll(); await B.sync.syncAll();
-  assert.equal((await B.call("GET", "/api/profiles")).profiles[0].name, "Дом");
-  assert.ok([...cloud.files.values()].some((f) => f.name === "Gazgolder — Дом.json"));
-  assert.deepEqual([...cloud.files.values()].filter((f) => f.appProperties.gazgolder === "tank").map((f) => f.name), ["Дом"]);
+  assert.equal((await B.call("GET", "/api/profiles")).profiles[0].name, "House");
+  assert.ok([...cloud.files.values()].some((f) => f.name === "Gazgolder — House.json"));
+  assert.deepEqual([...cloud.files.values()].filter((f) => f.appProperties.gazgolder === "tank").map((f) => f.name), ["House"]);
 });
 
 test("shared access: the partner picks the file, both edit, photos need a one-time grant", async () => {
@@ -190,7 +190,7 @@ test("shared access: the partner picks the file, both edit, photos need a one-ti
   assert.deepEqual(r.errors, {});
   assert.equal(r.needAccess, 1);
   const shared = (await partner.call("GET", "/api/profiles")).profiles.find((p) => p.id === joined[0]);
-  assert.equal(shared.name, "Основной");
+  assert.equal(shared.name, "Main");
   assert.deepEqual((await partner.data(joined[0])).readings.map((x) => x.level), [70]);
   assert.deepEqual((await partner.data("default")).readings.map((x) => x.level), [11]);
 
@@ -234,7 +234,7 @@ test("many members: an invitee shares further, has an own tank shared back, and 
   assert.ok(await B.fs.exists(`media/${bShared}/img/a1.jpg`));
 
   await B.sync.share(bShared, "c@example.com");
-  await assert.rejects(B.sync.share(bShared, "a@example.com"), /уже есть доступ/);
+  await assert.rejects(B.sync.share(bShared, "a@example.com"), /already has access/);
   await B.sync.syncAll();
   await A.sync.syncAll();
   const cShared = await joinTank(C, "c@example.com", aFile);
@@ -251,7 +251,7 @@ test("many members: an invitee shares further, has an own tank shared back, and 
   assert.ok(await A.fs.exists("media/default/img/c1.jpg"));
   assert.ok(await B.fs.exists(`media/${bShared}/img/c1.jpg`));
 
-  const { id: bOwn } = await B.call("POST", "/api/profiles", { name: "Баня", volume: 300 });
+  const { id: bOwn } = await B.call("POST", "/api/profiles", { name: "Sauna", volume: 300 });
   await B.call("POST", `/api/readings?p=${bOwn}`, { date: "2026-10-03", time: "09:00", level: 50 });
   await B.sync.syncAll();
   await B.sync.share(bOwn, "a@example.com");
@@ -262,9 +262,9 @@ test("many members: an invitee shares further, has an own tank shared back, and 
   await A.call("POST", `/api/readings?p=${aBanya}`, { date: "2026-10-04", time: "09:00", level: 45 });
   await A.sync.syncAll(); await C.sync.syncAll();
   assert.deepEqual(await levels(C, cBanya), [50, 45]);
-  assert.equal((await A.call("GET", "/api/profiles")).profiles.find((p) => p.id === aBanya).name, "Баня");
+  assert.equal((await A.call("GET", "/api/profiles")).profiles.find((p) => p.id === aBanya).name, "Sauna");
 
-  await assert.rejects(B.sync.unshare(bShared, "c@example.com"), /только владелец/);
+  await assert.rejects(B.sync.unshare(bShared, "c@example.com"), /Only the tank's owner/);
   assert.equal(await B.sync.canManage(bShared), false);
   assert.equal(await A.sync.canManage("default"), true);
   const bst = await B.sync.loadState(bShared);
@@ -300,15 +300,15 @@ test("the owner's removal from one phone is not undone by the owner's other phon
 test("Drive folders are named after the tanks; tanks with the same name stay separate", async () => {
   const cloud = fakeCloud();
   const A = await device(cloud, "me@example.com");
-  const t1 = (await A.call("POST", "/api/profiles", { name: "Дача", volume: 1000 })).id;
-  const t2 = (await A.call("POST", "/api/profiles", { name: "Дача", volume: 2000 })).id;
+  const t1 = (await A.call("POST", "/api/profiles", { name: "Cottage", volume: 1000 })).id;
+  const t2 = (await A.call("POST", "/api/profiles", { name: "Cottage", volume: 2000 })).id;
   await A.sync.syncAll();
   const folders = [...cloud.files.values()].filter((f) => f.appProperties.gazgolder === "tank").map((f) => f.name).sort();
-  assert.deepEqual(folders, ["Дача", "Дача", "Основной"]);
+  assert.deepEqual(folders, ["Cottage", "Cottage", "Main"]);
   assert.notEqual((await A.sync.loadState(t1)).fileId, (await A.sync.loadState(t2)).fileId);
   const B = await device(cloud, "me@example.com");
   await B.sync.syncAll();
-  const dachas = (await B.call("GET", "/api/profiles")).profiles.filter((p) => p.name === "Дача");
+  const dachas = (await B.call("GET", "/api/profiles")).profiles.filter((p) => p.name === "Cottage");
   assert.equal(dachas.length, 2);
   assert.deepEqual((await Promise.all(dachas.map((p) => B.data(p.id)))).map((d) => d.settings.volume).sort(), [1000, 2000]);
 });
@@ -330,17 +330,17 @@ test("a data file trashed on Drive is not recreated silently", async () => {
 test("a tank excluded from sync is not uploaded, and including it again relinks the same file", async () => {
   const cloud = fakeCloud();
   const A = await device(cloud, "me@example.com");
-  const { id } = await A.call("POST", "/api/profiles", { name: "Личная", volume: 500 });
+  const { id } = await A.call("POST", "/api/profiles", { name: "Private", volume: 500 });
   await A.sync.setExcluded(id, true);
   await A.sync.syncAll();
   const names = () => [...cloud.files.values()].filter((f) => f.appProperties.gazgolder === "data").map((f) => f.name).sort();
-  assert.deepEqual(names(), ["Gazgolder — Основной.json"]);
+  assert.deepEqual(names(), ["Gazgolder — Main.json"]);
   await A.sync.setExcluded("default", true);
   await A.call("POST", "/api/readings?p=default", { date: "2026-10-01", time: "09:00", level: 40 });
   await A.sync.syncAll();
   await A.sync.setExcluded("default", false);
   await A.sync.syncAll();
-  assert.deepEqual(names(), ["Gazgolder — Основной.json"]);
+  assert.deepEqual(names(), ["Gazgolder — Main.json"]);
   const B = await device(cloud, "me@example.com");
   await B.sync.syncAll();
   assert.deepEqual((await B.data()).readings.map((r) => r.level), [40]);
@@ -366,12 +366,12 @@ test("two phones that both had data before the first sync share the same files; 
   const cloud = fakeCloud();
   const A = await device(cloud, "me@example.com");
   await A.call("POST", "/api/readings?p=default", { date: "2026-10-01", time: "09:00", level: 40 });
-  const { id } = await A.call("POST", "/api/profiles", { name: "Дача", volume: 1000 });
+  const { id } = await A.call("POST", "/api/profiles", { name: "Cottage", volume: 1000 });
   await A.sync.syncAll();
   const fs = gasStorage.memFS(), be = gasBackend.createBackend(fs, {});
   await be.init();
   await be.gasFetch("/api/readings?p=default", { method: "POST", body: JSON.stringify({ date: "2026-10-02", time: "09:00", level: 38 }) });
-  await be.gasFetch("/api/profiles", { method: "POST", body: JSON.stringify({ name: "Дача" }) });
+  await be.gasFetch("/api/profiles", { method: "POST", body: JSON.stringify({ name: "Cottage" }) });
   const en = gasSync.createSync({ backend: be, fs, drive: cloud.client("me@example.com") });
   await en.saveConfig({ ...(await en.loadConfig()), enabled: true, account: "me@example.com" });
   const r = await en.syncAll();
@@ -379,12 +379,12 @@ test("two phones that both had data before the first sync share the same files; 
   assert.equal(r.created.length, 0);
   const data = [...cloud.files.values()].filter((f) => f.appProperties.gazgolder === "data");
   assert.equal(data.length, 2);
-  assert.ok(data.some((f) => f.name === "Gazgolder — Основной.json"));
+  assert.ok(data.some((f) => f.name === "Gazgolder — Main.json"));
   const d = JSON.parse(await (await be.gasFetch("/api/data?p=default")).text());
   assert.deepEqual(d.readings.map((x) => x.level), [40, 38]);
   await A.sync.syncAll();
   assert.equal((await A.data(id)).settings.volume, 1000);
-  assert.equal((await A.call("GET", "/api/profiles")).profiles[0].name, "Основной");
+  assert.equal((await A.call("GET", "/api/profiles")).profiles[0].name, "Main");
 });
 
 test("sync is off by default and does nothing", async () => {
@@ -399,9 +399,9 @@ test("sync is off by default and does nothing", async () => {
 
 test("parseRemote rejects foreign and newer files", () => {
   const enc = (o) => new TextEncoder().encode(JSON.stringify(o));
-  assert.throws(() => gasSync.parseRemote(enc({ hello: 1 })), /не файл синхронизации/);
-  assert.throws(() => gasSync.parseRemote(enc({ format: "gazgolder-sync", version: 99, tables: {} })), /более новой версией/);
-  const r = gasSync.parseRemote(enc({ format: "gazgolder-sync", version: 1, name: "Х", tables: { "refuels.csv": "x" }, photos: { "img/a.jpg": { id: "abcdefghijk" }, "../x": { id: "abcdefghijk" } }, members: ["A@B.CO", "bad"] }));
+  assert.throws(() => gasSync.parseRemote(enc({ hello: 1 })), /not a Gazgolder sync file/);
+  assert.throws(() => gasSync.parseRemote(enc({ format: "gazgolder-sync", version: 99, tables: {} })), /newer version/);
+  const r = gasSync.parseRemote(enc({ format: "gazgolder-sync", version: 1, name: "X", tables: { "refuels.csv": "x" }, photos: { "img/a.jpg": { id: "abcdefghijk" }, "../x": { id: "abcdefghijk" } }, members: ["A@B.CO", "bad"] }));
   assert.deepEqual(Object.keys(r.photos), ["img/a.jpg"]);
   assert.deepEqual(r.members, ["a@b.co"]);
 });
@@ -409,7 +409,7 @@ test("parseRemote rejects foreign and newer files", () => {
 test("errors: one failing tank is reported without stopping others; a consent problem stops the run", async () => {
   const cloud = fakeCloud();
   const A = await device(cloud, "me@example.com");
-  const { id } = await A.call("POST", "/api/profiles", { name: "Дача" });
+  const { id } = await A.call("POST", "/api/profiles", { name: "Cottage" });
   await A.sync.syncAll();
   const bad = (await A.sync.loadState(id)).fileId;
   const base = cloud.client("me@example.com");
@@ -439,9 +439,9 @@ test("forget with ignore keeps a tank off Drive until it is linked again", async
   await A.sync.syncAll();
   assert.equal([...cloud.files.values()].filter((f) => f.appProperties.gazgolder === "data").length, 2);
   assert.ok((await A.sync.loadConfig()).ignored.length >= 1);
-  await assert.rejects(A.sync.share("nope", "x@example.com"), /не синхронизируется/);
-  await assert.rejects(A.sync.share("default", "bad"), /Неверный адрес/);
-  await assert.rejects(A.sync.share("default", "me@example.com"), /собственный адрес/);
+  await assert.rejects(A.sync.share("nope", "x@example.com"), /not synced/);
+  await assert.rejects(A.sync.share("default", "bad"), /Invalid e-mail address/);
+  await assert.rejects(A.sync.share("default", "me@example.com"), /your own address/);
   assert.deepEqual(await A.sync.unshare("nope", "x@example.com"), []);
   assert.equal(await A.sync.canManage("nope"), false);
   assert.deepEqual(await A.sync.join([]), []);

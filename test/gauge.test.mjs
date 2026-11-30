@@ -71,7 +71,7 @@ test("too few digits gives a clear reason instead of a guess", () => {
   ocr.lines = ocr.lines.slice(0, 2);
   const R = G.readGauge(ocr, pixel);
   assert.equal(R.ok, false);
-  assert.match(R.reason, /Не нашёл цифры шкалы/);
+  assert.match(R.reason, /Scale digits not found/);
 });
 
 test("valueAt interpolates between detected digits", () => {
