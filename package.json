@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0",
-    "acorn": "^8.19.0"
+    "acorn": "^8.19.2"
   },
   "engines": {
     "node": ">=22"
